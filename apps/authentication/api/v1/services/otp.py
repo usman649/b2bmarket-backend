@@ -1,0 +1,67 @@
+from apps.authentication.api.v1.repositories.otp import OTPRepository
+from apps.authentication.api.v1.serializers.otp import (
+    OTPResendSerializer,
+    OTPSerializer,
+)
+from apps.authentication.api.v1.services.user_manager import UserManager
+from apps.authentication.api.v1.utils.otp import send_verification_email, verify_code
+from apps.authentication.models import User
+from apps.core.exceptions import ObjectNotFoundException, ValidationError
+from apps.core.services import BaseService
+
+
+class OTPService(BaseService):
+    def __init__(self, request):
+        super().__init__(request)
+        self.db = OTPRepository
+
+    def verify(self, *args, **kwargs):
+        serializer = OTPSerializer(
+            data=self.request.data, context={"request": self.request}
+        )
+        serializer.is_valid(raise_exception=True)
+
+        email = serializer.validated_data.get("email")
+        otp_code = serializer.validated_data.get("otp_code")
+
+        is_valid = verify_code(email, otp_code)
+
+        if not is_valid:
+            raise ValidationError(message="Invalid or expired OTP code.")
+
+        user = User.objects.filter(email=email).first()
+        if not user:
+            return ObjectNotFoundException(message="User not found")
+
+        user.is_verified = True
+        user.save(update_fields=["is_verified"])
+
+        token = UserManager.get_tokens_for_user(user)
+
+        return self.get_response_object(
+            obj={"result": token},
+            context={"request": self.request},
+        )
+
+    def resend(self, *args, **kwargs):
+        serializer = OTPResendSerializer(
+            data=self.request.data, context={"request": self.request}
+        )
+        serializer.is_valid(raise_exception=True)
+
+        email = serializer.validated_data.get("email")
+
+        user = User.objects.filter(email=email, is_verified=False).first()
+
+        if not user:
+            raise ObjectNotFoundException(
+                message="User not found or already verified",
+                message_key="user_not_found_or_already_verified",
+            )
+
+        send_verification_email(email)
+
+        return self.get_response_object(
+            obj={"result": "OTP code was resent to the user"},
+            context={"request": self.request},
+        )
