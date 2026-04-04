@@ -48,6 +48,8 @@ INSTALLED_APPS = [
 
     'apps.authentication',
     'apps.core',
+    'apps.company',
+
 
     "rest_framework",
     "drf_yasg",
