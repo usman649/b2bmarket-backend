@@ -3,7 +3,7 @@ from django.contrib import admin
 from .models import (
     Company,
     CompanyCertificate,
-    CompanyGalleryItem,
+    CompanyGallery,
     CompanyMember,
     CompanyMemberPermission,
     Industry,
@@ -28,8 +28,8 @@ class CompanyCertificateInline(admin.TabularInline):
     extra = 1
 
 
-class CompanyGalleryItemInline(admin.TabularInline):
-    model = CompanyGalleryItem
+class CompanyGalleryInline(admin.TabularInline):
+    model = CompanyGallery
     extra = 1
 
 
@@ -52,7 +52,7 @@ class CompanyAdmin(admin.ModelAdmin):
 
     inlines = (
         CompanyCertificateInline,
-        CompanyGalleryItemInline,
+        CompanyGalleryInline,
         CompanyMemberInline,
     )
 
@@ -63,8 +63,8 @@ class CompanyCertificateAdmin(admin.ModelAdmin):
     search_fields = ("title", "company__name")
 
 
-@admin.register(CompanyGalleryItem)
-class CompanyGalleryItemAdmin(admin.ModelAdmin):
+@admin.register(CompanyGallery)
+class CompanyGalleryAdmin(admin.ModelAdmin):
     list_display = ("id", "company", "title")
     search_fields = ("title", "company__name")
 

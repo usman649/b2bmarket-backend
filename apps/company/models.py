@@ -94,7 +94,7 @@ class CompanyCertificate(CreatedUpdatedAbstractModel):
         return f"{self.title} -> {self.company.name}"
 
 
-class CompanyGalleryItem(CreatedUpdatedAbstractModel):
+class CompanyGallery(CreatedUpdatedAbstractModel):
     company = models.ForeignKey(
         Company,
         on_delete=models.CASCADE,
