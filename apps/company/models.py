@@ -38,6 +38,7 @@ class Company(CreatedUpdatedAbstractModel):
 
     phone = models.CharField(max_length=30, blank=True)
     email = models.EmailField(blank=True)
+    social_links = models.JSONField(default=list)
     logo = models.FileField(upload_to="companies/logos/", blank=True, null=True)
     cover = models.FileField(upload_to="companies/covers/", blank=True, null=True)
     avg_answer_time = models.CharField(max_length=100, blank=True)
