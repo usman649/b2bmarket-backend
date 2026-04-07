@@ -5,8 +5,8 @@ from apps.product.models import (
     AttributeOption,
     Category,
     Product,
-    ProductMedia,
     ProductVariant,
+    ProductVariantMedia,
     UnitOfMeasure,
 )
 
@@ -32,11 +32,9 @@ class ProductAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("name",)}
 
 
-@admin.register(ProductMedia)
-class ProductMediaAdmin(admin.ModelAdmin):
-    list_display = ("id", "product", "product_media_type", "user")
-    list_filter = ("product_media_type",)
-    search_fields = ("product__name",)
+class ProductVariantMediaInline(admin.TabularInline):
+    model = ProductVariantMedia
+    extra = 1
 
 
 @admin.register(ProductVariant)
@@ -52,6 +50,8 @@ class ProductVariantAdmin(admin.ModelAdmin):
     list_filter = ("is_active",)
     search_fields = ("product__name", "sku_variant")
 
+    inlines = [ProductVariantMediaInline]
+
 
 @admin.register(Attribute)
 class AttributeAdmin(admin.ModelAdmin):
@@ -63,6 +63,6 @@ class AttributeAdmin(admin.ModelAdmin):
 
 @admin.register(AttributeOption)
 class AttributeOptionAdmin(admin.ModelAdmin):
-    list_display = ("id", "attribute", "key", "value", "is_active")
+    list_display = ("id", "attribute", "value", "is_active")
     list_filter = ("is_active",)
     search_fields = ("key", "value", "attribute__name")

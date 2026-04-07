@@ -6,6 +6,7 @@ from apps.core.models import CreatedUpdatedAbstractModel
 
 class Category(CreatedUpdatedAbstractModel):
     code = models.CharField(max_length=20, unique=True)
+    slug = models.SlugField(max_length=255, unique=True)
     parent = models.ForeignKey(
         "self",
         null=True,
@@ -18,6 +19,10 @@ class Category(CreatedUpdatedAbstractModel):
 
     name = models.CharField(max_length=255)
 
+    class Meta:
+        verbose_name = "Category"
+        verbose_name_plural = "Categories"
+
     def __str__(self):
         return f"{self.code} — {self.name}"
 
@@ -25,6 +30,10 @@ class Category(CreatedUpdatedAbstractModel):
 class UnitOfMeasure(models.Model):
     name = models.CharField(max_length=64)
     symbol = models.CharField(max_length=16)
+
+    class Meta:
+        verbose_name = "Unit of measure"
+        verbose_name_plural = "Unit of measures"
 
     def __str__(self):
         return self.symbol
@@ -44,8 +53,12 @@ class Product(CreatedUpdatedAbstractModel):
     name = models.CharField(max_length=255)
     description = models.TextField()
     slug = models.SlugField(max_length=255, unique=True)
-    owner = models.ForeignKey("company.Company", on_delete=models.CASCADE)
-    category = models.ForeignKey("product.Category", on_delete=models.CASCADE)
+    owner = models.ForeignKey(
+        "company.Company", on_delete=models.CASCADE, related_name="owner_products"
+    )
+    category = models.ForeignKey(
+        "product.Category", on_delete=models.CASCADE, related_name="category_products"
+    )
     sku = models.CharField(max_length=255)
     product_type = models.CharField(
         max_length=20,
@@ -66,7 +79,10 @@ class Product(CreatedUpdatedAbstractModel):
     is_active = models.BooleanField(default=True)
     moq = models.PositiveIntegerField()
     moq_unit = models.ForeignKey(
-        "product.UnitOfMeasure", on_delete=models.SET_NULL
+        "product.UnitOfMeasure",
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="moq_unit_products",
     )  # dona / metr / kg / rulon / set / juft ...
     lead_time_min = models.PositiveSmallIntegerField(
         blank=True, default=0
@@ -75,26 +91,45 @@ class Product(CreatedUpdatedAbstractModel):
         blank=True, default=0
     )  # Ishlab chiqarish muddati max (kun)
 
+    class Meta:
+        verbose_name = "Product"
+        verbose_name_plural = "Products"
 
-class ProductMedia(CreatedUpdatedAbstractModel):
+    def __str__(self):
+        return self.name
+
+
+class ProductVariantMedia(CreatedUpdatedAbstractModel):
     class ProductMediaType(models.TextChoices):
-        PHOTO = "photo", "Foto"
-        VIDEO = "video", "Video"
+        PHOTO = "photo", _("Photo")
+        VIDEO = "video", _("Video")
 
-    user = models.ForeignKey("authentication.User", on_delete=models.CASCADE)
-    product = models.ForeignKey("product.Product", on_delete=models.CASCADE)
+    user = models.ForeignKey(
+        "authentication.User",
+        on_delete=models.CASCADE,
+        related_name="user_product_variant_medias",
+    )
+    product_variant = models.ForeignKey(
+        "product.ProductVariant",
+        on_delete=models.CASCADE,
+        related_name="product_variant_medias",
+    )
     file = models.FileField(upload_to="products/files/")
     product_media_type = models.CharField(
         max_length=10, choices=ProductMediaType.choices, default=ProductMediaType.PHOTO
     )
 
+    class Meta:
+        verbose_name = "Product variant media"
+        verbose_name_plural = "Product variant medias"
+
     def __str__(self):
-        return self.product.name
+        return f"{self.user} - {self.product_variant.product.name} - {self.file}"
 
 
 class ProductVariant(CreatedUpdatedAbstractModel):
     product = models.ForeignKey(
-        Product, on_delete=models.CASCADE, related_name="variants"
+        Product, on_delete=models.CASCADE, related_name="product_variants"
     )
     sku_variant = models.CharField(
         max_length=150,
@@ -102,10 +137,10 @@ class ProductVariant(CreatedUpdatedAbstractModel):
     )
 
     options = models.ManyToManyField(
-        "product.AttributeOption",
-        blank=True,
+        "product.AttributeOption", blank=True, related_name="options_product_variants"
     )
 
+    slug = models.SlugField(max_length=255, unique=True)
     color = models.CharField(max_length=100, blank=True)
     size = models.CharField(max_length=100, blank=True)
     material = models.CharField(max_length=100, blank=True)
@@ -123,14 +158,12 @@ class ProductVariant(CreatedUpdatedAbstractModel):
 
     is_active = models.BooleanField(default=True)
 
+    class Meta:
+        verbose_name = "Product variant"
+        verbose_name_plural = "Product variants"
 
-class AttributeOption(CreatedUpdatedAbstractModel):
-    attribute = models.ForeignKey(
-        "product.Attribute", on_delete=models.CASCADE, related_name="options"
-    )
-    key = models.CharField(max_length=255)
-    value = models.CharField(max_length=255)
-    is_active = models.BooleanField(default=True)
+    def __str__(self):
+        return f"{self.product.name} - {self.color} - {self.size} - {self.material}"
 
 
 class Attribute(CreatedUpdatedAbstractModel):
@@ -147,7 +180,6 @@ class Attribute(CreatedUpdatedAbstractModel):
             "boolean",
             _("Boolean"),
         )
-        TEMPLATE = "template", _("Template / suggested text")
 
     name = models.CharField(
         max_length=200,
@@ -155,7 +187,7 @@ class Attribute(CreatedUpdatedAbstractModel):
     attribute_type = models.CharField(
         max_length=20, choices=AttributeType.choices, default=AttributeType.TEXT
     )
-    unit = models.CharField(max_length=50, blank=True)
+    unit = models.ForeignKey("product.Product", on_delete=models.SET_NULL, null=True)
 
     categories = models.ManyToManyField(
         "product.Category",
@@ -167,5 +199,24 @@ class Attribute(CreatedUpdatedAbstractModel):
     )
     is_active = models.BooleanField(default=True)
 
+    class Meta:
+        verbose_name = "Attribute"
+        verbose_name_plural = "Attributes"
+
     def __str__(self):
-        return f"{self.name}"
+        return f"{self.categories} - {self.name}"
+
+
+class AttributeOption(CreatedUpdatedAbstractModel):
+    attribute = models.ForeignKey(
+        "product.Attribute", on_delete=models.CASCADE, related_name="attribute_options"
+    )
+    value = models.CharField(max_length=255)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "Attribute option"
+        verbose_name_plural = "Attribute options"
+
+    def __str__(self):
+        return f"{self.attribute} - {self.value}"
