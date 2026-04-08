@@ -48,6 +48,7 @@ INSTALLED_APPS = [
 
     'apps.authentication',
     'apps.core',
+    'apps.product',
     'apps.company',
 
 
