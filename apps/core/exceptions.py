@@ -152,3 +152,11 @@ class UserAlreadyExistsException(BaseAPIException):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+class ObjectIsNotAvailableException(BaseAPIException):
+    status_code = status.HTTP_400_BAD_REQUEST
+    default_message = _("The object is not available")
+    default_message_key = "object_is_not_available"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)

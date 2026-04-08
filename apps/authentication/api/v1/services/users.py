@@ -9,7 +9,7 @@ from apps.authentication.api.v1.utils.otp import send_verification_email
 from apps.authentication.models import User
 from apps.core.exceptions import UserAlreadyExistsException
 from apps.core.services import BaseService
-
+from apps.product.utils import merge_session_to_db,merge_session_to_db_cart
 
 class UserService(BaseService):
     def __init__(self, request):
@@ -30,6 +30,8 @@ class UserService(BaseService):
         serializer_class.is_valid(raise_exception=True)
 
         user = serializer_class.validated_data.get("user")
+        merge_session_to_db(user,request=self.request)
+        merge_session_to_db_cart(user,request=self.request)
         token = UserManager.get_tokens_for_user(user)
 
         return self.get_response_object(
