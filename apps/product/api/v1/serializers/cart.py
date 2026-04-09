@@ -4,7 +4,7 @@ from apps.product.api.v1.serializers.product import ProductSerializer
 
 
 class CartCreateSerializer(serializers.Serializer):
-    product = serializers.IntegerField()
+    product_id = serializers.IntegerField()
     quantity = serializers.IntegerField()
 
 class CartUpdateSerializer(serializers.Serializer):
