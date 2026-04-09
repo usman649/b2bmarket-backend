@@ -116,10 +116,8 @@ class Product(CreatedUpdatedAbstractModel):
         verbose_name_plural = "Products"
 
     def save(self, *args, **kwargs):
-        if not self.id:
-            super().save(*args, **kwargs)
-
-        self.slug = f"{slugify(self.name)}-{self.id}"
+        ms = int(time.time())
+        self.slug = f"{slugify(self.name)}-{ms}"
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -190,10 +188,8 @@ class ProductVariant(CreatedUpdatedAbstractModel):
         verbose_name_plural = "Product variants"
 
     def save(self, *args, **kwargs):
-        if not self.id:
-            super().save(*args, **kwargs)
-
-        self.slug = f"{slugify(self.name)}-{self.id}"
+        ms = int(time.time())
+        self.slug = f"{slugify(self.name)}-{ms}"
         super().save(*args, **kwargs)
 
     def __str__(self):
