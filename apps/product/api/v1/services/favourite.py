@@ -20,33 +20,34 @@ class FavouriteService(BaseService):
     serializer_class = FavouriteCreateSerializer
 
     def post(self,*args, **kwargs):
-        product = self.request.data.get('product')
-        product_model = Product.objects.filter(id=product).first()
+        product_id = self.request.data.get('product_id')
+        product_model = Product.objects.filter(id=product_id).first()
 
         if not product_model:
             raise ObjectNotFoundException("Object not found")
 
         if self.request.user.is_authenticated:
             if Favourite.objects.filter(
-                    user=self.request.user.id, product_id=product
+                    user=self.request.user.id, product_id=product_id
             ).exists():
                 raise ObjectAlreadyExistsException("Object already exists")
 
-            Favourite.objects.create(
+            favourite = Favourite.objects.create(
                 user=self.request.user,product=product_model
             )
         else:
             if Favourite.objects.filter(
-                    session_key=self.request.session.session_key,product_id=product
+                    session_key=self.request.session.session_key,product_id=product_id
             ).exists():
                 raise ObjectAlreadyExistsException("Object already exists")
 
-            Favourite.objects.create(
+            favourite = Favourite.objects.create(
                 session_key=get_session_key(request=self.request),product=product_model
             )
 
         return self.get_response_object(
-            product_model,
+            favourite,
+            self.response_serializer_class,
             context={'request': self.request},
             status_code=status.HTTP_201_CREATED,
         )
@@ -68,7 +69,8 @@ class FavouriteService(BaseService):
             self.response_serializer_class,
             context={'request': self.request},
             many=True,
-            status_code=status.HTTP_200_OK,
+            status_code=status.HTTP_200_OK
+
         )
 
 

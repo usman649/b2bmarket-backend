@@ -10,7 +10,7 @@ class CartCreateSerializer(serializers.Serializer):
 class CartUpdateSerializer(serializers.Serializer):
     quantity = serializers.IntegerField()
 
-class CartListSerializer(serializers.Serializer):
+class CartListSerializer(serializers.ModelSerializer):
     quantity = serializers.IntegerField()
     product = ProductSerializer(read_only=True)
 
