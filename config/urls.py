@@ -45,6 +45,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", include("apps.core.api.urls")),
     path("api/", include("apps.authentication.api.urls")),
+    path("api/", include("apps.product.api.urls")),
     re_path(r"static/(?P<path>.*)$", serve, {"document_root": settings.STATIC_ROOT}),
     re_path(r"media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
 ]

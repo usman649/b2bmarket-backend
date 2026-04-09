@@ -152,3 +152,12 @@ class UserAlreadyExistsException(BaseAPIException):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+
+class MissingFieldException(BaseAPIException):
+    status_code = status.HTTP_400_BAD_REQUEST
+    default_message = _("This field is missing")
+    default_message_key = "this_field_is_missing"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)

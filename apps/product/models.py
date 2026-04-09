@@ -1,30 +1,50 @@
+import time
+
 from django.db import models
+from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import CreatedUpdatedAbstractModel
 
 
 class Category(CreatedUpdatedAbstractModel):
-    code = models.CharField(max_length=20, unique=True)
+    image = models.FileField(upload_to="categories/files/", null=True)
+    code = models.CharField(max_length=255, unique=True)
     slug = models.SlugField(max_length=255, unique=True)
     parent = models.ForeignKey(
         "self",
         null=True,
         blank=True,
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         related_name="children",
     )
     level = models.PositiveSmallIntegerField()
     is_leaf = models.BooleanField(default=False)
 
     name = models.CharField(max_length=255)
+    is_active = models.BooleanField(default=True)
 
     class Meta:
         verbose_name = "Category"
         verbose_name_plural = "Categories"
 
+    def save(self, *args, **kwargs):
+        ms = int(time.time())
+        self.slug = f"{slugify(self.name)}-{ms}"
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.code} — {self.name}"
+
+    def get_breadcrumbs(self):
+        breadcrumbs = []
+        current = self
+
+        while current:
+            breadcrumbs.append(current)
+            current = current.parent
+
+        return list(reversed(breadcrumbs))
 
 
 class UnitOfMeasure(models.Model):
@@ -95,6 +115,13 @@ class Product(CreatedUpdatedAbstractModel):
         verbose_name = "Product"
         verbose_name_plural = "Products"
 
+    def save(self, *args, **kwargs):
+        if not self.id:
+            super().save(*args, **kwargs)
+
+        self.slug = f"{slugify(self.name)}-{self.id}"
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return self.name
 
@@ -162,6 +189,13 @@ class ProductVariant(CreatedUpdatedAbstractModel):
         verbose_name = "Product variant"
         verbose_name_plural = "Product variants"
 
+    def save(self, *args, **kwargs):
+        if not self.id:
+            super().save(*args, **kwargs)
+
+        self.slug = f"{slugify(self.name)}-{self.id}"
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.product.name} - {self.color} - {self.size} - {self.material}"
 
@@ -187,7 +221,9 @@ class Attribute(CreatedUpdatedAbstractModel):
     attribute_type = models.CharField(
         max_length=20, choices=AttributeType.choices, default=AttributeType.TEXT
     )
-    unit = models.ForeignKey("product.Product", on_delete=models.SET_NULL, null=True)
+    unit = models.ForeignKey(
+        "product.UnitOfMeasure", on_delete=models.SET_NULL, null=True
+    )
 
     categories = models.ManyToManyField(
         "product.Category",
