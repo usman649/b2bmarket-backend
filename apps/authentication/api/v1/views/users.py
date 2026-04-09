@@ -5,6 +5,7 @@ from rest_framework.views import APIView
 from apps.authentication.api.v1.serializers.users import (
     UserLoginSerializer,
     UserMeSerializer,
+    UserRefreshTokenSerializer,
     UserRegisterSerializer,
 )
 from apps.authentication.api.v1.services.users import UserService
@@ -48,3 +49,18 @@ class UserLoginView(APIView):
     )
     def post(self, request, *args, **kwargs):
         return UserService(request=request).login()
+
+
+class UserRefreshTokenView(APIView):
+    permission_classes = [AllowAny]
+
+    @swagger_auto_schema(
+        responses={201: ServiceDefaultResponseSerializer},
+        request_body=UserRefreshTokenSerializer,
+        tags=["User"],
+        operation_description="Refresh access and refresh tokens using"
+        "a valid refresh token."
+        "The old refresh token will be blacklisted and cannot be used again.",
+    )
+    def post(self, request, *args, **kwargs):
+        return UserService(request=request).refresh_token(*args, **kwargs)

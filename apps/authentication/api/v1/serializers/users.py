@@ -50,3 +50,7 @@ class UserSerializer(serializers.ModelSerializer):
             "full_name",
             "email",
         )
+
+
+class UserRefreshTokenSerializer(serializers.Serializer):
+    refresh_token = serializers.CharField()

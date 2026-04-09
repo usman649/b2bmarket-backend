@@ -152,3 +152,12 @@ class UserAlreadyExistsException(BaseAPIException):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+
+class InvalidAuthCredentialsException(BaseAPIException):
+    status_code = status.HTTP_400_BAD_REQUEST
+    default_message = _("Invalid authentication credentials")
+    default_message_key = "invalid_credentials"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
