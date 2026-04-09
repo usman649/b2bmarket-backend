@@ -8,4 +8,9 @@ urlpatterns = [
     path("users/login/", views.UserLoginView.as_view(), name="users-login"),
     path("users/otp/resend/", views.OTPResendView.as_view(), name="users-otp-resend"),
     path("users/me/", views.UserMeView.as_view(), name="users-me"),
+    path(
+        "users/token-refresh/",
+        views.UserRefreshTokenView.as_view(),
+        name="users-token-refresh",
+    ),
 ]
