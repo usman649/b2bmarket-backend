@@ -23,17 +23,17 @@ class CartService(BaseService):
 
 
     def post(self,*args, **kwargs):
-        product = self.request.data.get('product')
+        product_id = self.request.data.get('product_id')
         quantity = self.request.data.get('quantity')
-        product_model = Product.objects.filter(id=product).first()
-        product_variant = ProductVariant.objects.filter(product_id=product).first()
+        product_model = Product.objects.filter(id=product_id).first()
+        product_variant = ProductVariant.objects.filter(product_id=product_id).first()
 
         if not product_model:
             raise ObjectNotFoundException("Object not found")
 
         if self.request.user.is_authenticated:
             if Cart.objects.filter(
-                    user=self.request.user.id, product_id=product, quantity=quantity
+                    user=self.request.user.id, product_id=product_id, quantity=quantity
             ).exists():
                 raise ObjectAlreadyExistsException("Object already exists")
 
@@ -44,7 +44,7 @@ class CartService(BaseService):
             )
         else:
             if Cart.objects.filter(
-                    session_key=self.request.session.session_key,product_id=product, quantity=quantity
+                    session_key=self.request.session.session_key,product_id=product_id, quantity=quantity
             ).exists():
                 raise ObjectAlreadyExistsException("Object already exists")
 
