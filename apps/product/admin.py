@@ -7,7 +7,7 @@ from apps.product.models import (
     Product,
     ProductVariant,
     ProductVariantMedia,
-    UnitOfMeasure,
+    UnitOfMeasure, Cart, Favourite,
 )
 
 
@@ -66,3 +66,16 @@ class AttributeOptionAdmin(admin.ModelAdmin):
     list_display = ("id", "attribute", "value", "is_active")
     list_filter = ("is_active",)
     search_fields = ("key", "value", "attribute__name")
+
+
+@admin.register(Favourite)
+class FavouriteAdmin(admin.ModelAdmin):
+    list_display = ("id", "user", "product", "session_key")
+    list_filter = ("user", "product", "session_key")
+    search_fields = ("user", "product", "session_key")
+
+@admin.register(Cart)
+class CartAdmin(admin.ModelAdmin):
+    list_display = ("id", "user", "product", "session_key",'quantity')
+    list_filter = ("user", "product", "session_key")
+    search_fields = ("user", "product", "session_key")

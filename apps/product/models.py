@@ -189,7 +189,7 @@ class ProductVariant(CreatedUpdatedAbstractModel):
 
     def save(self, *args, **kwargs):
         ms = int(time.time())
-        self.slug = f"{slugify(self.name)}-{ms}"
+        self.slug = f"{slugify(self.product.name)}-{ms}"
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -252,3 +252,70 @@ class AttributeOption(CreatedUpdatedAbstractModel):
 
     def __str__(self):
         return f"{self.attribute} - {self.value}"
+
+class Favourite(CreatedUpdatedAbstractModel):
+    user = models.ForeignKey(
+        "authentication.User",
+        on_delete=models.CASCADE,
+        related_name="favourite_user",
+        blank=True,
+        null=True,
+    )
+    product = models.ForeignKey(
+        "Product",
+        on_delete=models.CASCADE,
+        related_name="favourite_product",
+    )
+    session_key = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True,
+    )
+
+    def __str__(self):
+        if self.user:
+            return f"{self.user} - {self.product}"
+        return f"Guest({self.session_key}) - {self.product}"
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "product"],
+                condition=models.Q(user__isnull=False),
+                name="unique_user_product",
+            ),
+            models.UniqueConstraint(
+                fields=["session_key", "product"],
+                condition=models.Q(session_key__isnull=False),
+                name="unique_session_product",
+            ),
+        ]
+        ordering = ("-created_at",)
+
+
+class Cart(CreatedUpdatedAbstractModel):
+    user = models.ForeignKey(
+        "authentication.User",
+        on_delete=models.CASCADE,
+        related_name="cart_user",
+        blank=True,
+        null=True,
+    )
+    product = models.ForeignKey(
+        "Product",
+        on_delete=models.CASCADE,
+        related_name="cart_product",
+        blank=True,
+        null=True,
+    )
+    quantity = models.PositiveIntegerField(default=0)
+    session_key = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True,
+    )
+
+    def __str__(self):
+        if self.user:
+            return f"{self.user} - {self.product}"
+        return f"Guest({self.session_key}) - {self.product}"

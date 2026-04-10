@@ -16,6 +16,7 @@ from apps.core.exceptions import (
     UserAlreadyExistsException,
 )
 from apps.core.services import BaseService
+from apps.product.utils import merge_session_to_db_cart, merge_session_to_db
 
 
 class UserService(BaseService):
@@ -38,6 +39,8 @@ class UserService(BaseService):
 
         user = serializer_class.validated_data.get("user")
         token = UserManager.get_tokens_for_user(user)
+        merge_session_to_db(user, request=self.request)
+        merge_session_to_db_cart(user, request=self.request)
 
         return self.get_response_object(
             obj={
