@@ -1,13 +1,20 @@
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
+
 from apps.authentication.api.v1.repositories.users import UserRepository
 from apps.authentication.api.v1.serializers.users import (
     UserLoginSerializer,
     UserMeSerializer,
+    UserRefreshTokenSerializer,
     UserRegisterSerializer,
 )
 from apps.authentication.api.v1.services.user_manager import UserManager
 from apps.authentication.api.v1.utils.otp import send_verification_email
 from apps.authentication.models import User
-from apps.core.exceptions import UserAlreadyExistsException
+from apps.core.exceptions import (
+    InvalidAuthCredentialsException,
+    UserAlreadyExistsException,
+)
 from apps.core.services import BaseService
 
 
@@ -59,3 +66,37 @@ class UserService(BaseService):
             obj={"result": "OTP code was sent to the user"},
             context={"request": self.request},
         )
+
+    def refresh_token(self, *args, **kwargs):
+        serializer = UserRefreshTokenSerializer(
+            data=self.request.data, context={"request": self.request}
+        )
+        serializer.is_valid(raise_exception=True)
+
+        refresh_token = serializer.validated_data.get("refresh_token")
+
+        try:
+            refresh = RefreshToken(refresh_token)
+            refresh.blacklist()
+
+            user_id = refresh.payload.get("user_id")
+            user = User.objects.get(id=user_id)
+
+            new_refresh = RefreshToken.for_user(user)
+            new_access_token = str(new_refresh.access_token)
+            new_refresh_token = str(new_refresh)
+
+            return self.get_response_object(
+                obj={
+                    "result": {
+                        "access_token": new_access_token,
+                        "refresh_token": new_refresh_token,
+                    },
+                },
+                context={"request": self.request},
+            )
+
+        except TokenError:
+            raise InvalidAuthCredentialsException(
+                message="Invalid refresh token."
+            ) from None
