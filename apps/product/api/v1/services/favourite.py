@@ -1,6 +1,5 @@
 from apps.core.services import BaseService
 from rest_framework import status
-from apps.product.utils import get_session_key
 from apps.core.exceptions import (
     ObjectNotFoundException,
     ObjectAlreadyExistsException
@@ -37,12 +36,12 @@ class FavouriteService(BaseService):
             )
         else:
             if Favourite.objects.filter(
-                    session_key=self.request.session.session_key,product_id=product_id
+                    session_key = self.request.COOKIES.get('sessionid'),product_id=product_id
             ).exists():
                 raise ObjectAlreadyExistsException("Object already exists")
 
             favourite = Favourite.objects.create(
-                session_key=get_session_key(request=self.request),product=product_model
+                session_key = self.request.COOKIES.get('sessionid'), product=product_model
             )
 
         return self.get_response_object(
@@ -57,9 +56,9 @@ class FavouriteService(BaseService):
             favourite = Favourite.objects.filter(
                 user=self.request.user,
             ).select_related('product')
-        elif self.request.session.session_key:
+        elif self.request.COOKIES.get('sessionid'):
             favourite = Favourite.objects.filter(
-                session_key=self.request.session.session_key
+                session_key = self.request.COOKIES.get('sessionid')
             ).select_related('product')
         else:
             favourite = Favourite.objects.none()
@@ -87,7 +86,7 @@ class FavouriteDeleteService(BaseService):
             ).first()
         else:
             favourite = Favourite.objects.filter(
-                session_key=self.request.session.session_key,
+                session_key = self.request.COOKIES.get('sessionid'),
                 product_id=self.product_id
             ).first()
 

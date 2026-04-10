@@ -3,9 +3,11 @@ from apps.product.models import Cart
 from apps.product.api.v1.serializers.product import ProductSerializer
 
 
-class CartCreateSerializer(serializers.Serializer):
-    product_id = serializers.IntegerField()
-    quantity = serializers.IntegerField()
+class CartCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Cart
+        fields = ('id','product','quantity')
+
 
 class CartUpdateSerializer(serializers.Serializer):
     quantity = serializers.IntegerField()

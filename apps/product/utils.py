@@ -5,18 +5,12 @@ from apps.product.models import (
 )
 
 
-def get_session_key(request):
-    if not request.session.session_key:
-        request.session.create()
-    return request.session.session_key
-
-
 @transaction.atomic
 def merge_session_to_db(user,request):
-    if not request.session.session_key:
+    if not request.COOKIES.get('sessionid'):
         return
     session_favourite = Favourite.objects.filter(
-        session_key=request.session.session_key
+        session_key=request.COOKIES.get('sessionid')
     )
 
     existing_id = set(
@@ -34,10 +28,10 @@ def merge_session_to_db(user,request):
 
 @transaction.atomic
 def merge_session_to_db_cart(user,request):
-    if not request.session.session_key:
+    if not  request.COOKIES.get('sessionid'):
         return
     session_cart = Cart.objects.filter(
-        session_key=request.session.session_key
+        session_key=request.COOKIES.get('sessionid')
     )
 
     existing_id = set(
