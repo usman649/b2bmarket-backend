@@ -13,7 +13,7 @@ from apps.product.models import (
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ("id", "code", "name", "parent", "level", "is_leaf")
+    list_display = ("id", "code", "name", "parent", "level", "is_leaf", "is_active")
     search_fields = ("code", "name")
     list_filter = ("is_leaf", "level")
 
