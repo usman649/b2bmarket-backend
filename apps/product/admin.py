@@ -7,7 +7,7 @@ from apps.product.models import (
     Product,
     ProductVariant,
     ProductVariantMedia,
-    UnitOfMeasure, Cart, Favourite,
+    UnitOfMeasure, Cart, Favourite, CartItem,
 )
 
 
@@ -76,6 +76,12 @@ class FavouriteAdmin(admin.ModelAdmin):
 
 @admin.register(Cart)
 class CartAdmin(admin.ModelAdmin):
-    list_display = ("id", "user", "product", "session_key",'quantity')
-    list_filter = ("user", "product", "session_key")
-    search_fields = ("user", "product", "session_key")
+    list_display = ("id", "user", "session_key")
+    list_filter = ("user", "session_key")
+    search_fields = ("user", "session_key")
+
+@admin.register(CartItem)
+class CartItemAdmin(admin.ModelAdmin):
+    list_display = ("id", "cart", "product", "quantity")
+    list_filter = ("cart", "product")
+    search_fields = ("cart", "product")

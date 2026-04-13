@@ -12,3 +12,4 @@ class FavouriteListSerializer(serializers.Serializer):
 
 class FavouriteCreateSerializer(serializers.Serializer):
     product_id = serializers.IntegerField()
+    is_favourite = serializers.BooleanField()

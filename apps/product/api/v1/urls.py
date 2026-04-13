@@ -6,7 +6,7 @@ from apps.product.api.v1.views.categories import (
     CategoryChildListUpdateDeleteView,
     CategoryListCreateView,
 )
-from apps.product.api.v1.views.favourite import FavouriteAPIView, FavouriteDeleteAPIView
+from apps.product.api.v1.views.favourite import FavouriteAPIView
 
 urlpatterns = [
     path(
@@ -27,14 +27,11 @@ urlpatterns = [
     path('favourite/',
          FavouriteAPIView.as_view(),
          name='favourite'),
-    path('favourite/<int:pk>/',
-         FavouriteDeleteAPIView.as_view(),
-         name='favourite-delete'),
     path('cart/',
          CartAPIView.as_view(),
          name='cart'),
     path('cart/<int:pk>/',
          CartUpdateDeleteAPIView.as_view(),
-         name='cart-delete'),
+         name='cart-delete-update'),
 ]
 

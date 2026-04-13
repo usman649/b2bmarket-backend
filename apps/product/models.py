@@ -301,14 +301,6 @@ class Cart(CreatedUpdatedAbstractModel):
         blank=True,
         null=True,
     )
-    product = models.ForeignKey(
-        "Product",
-        on_delete=models.CASCADE,
-        related_name="cart_product",
-        blank=True,
-        null=True,
-    )
-    quantity = models.PositiveIntegerField(default=0)
     session_key = models.CharField(
         max_length=255,
         blank=True,
@@ -317,5 +309,20 @@ class Cart(CreatedUpdatedAbstractModel):
 
     def __str__(self):
         if self.user:
-            return f"{self.user} - {self.product}"
-        return f"Guest({self.session_key}) - {self.product}"
+            return f"{self.user}"
+        return f"Guest({self.session_key})"
+
+
+class CartItem(CreatedUpdatedAbstractModel):
+    cart = models.ForeignKey('Cart', on_delete=models.CASCADE)
+    product = models.ForeignKey(
+        "Product",
+        on_delete=models.CASCADE,
+        related_name="cart_product",
+        blank=True,
+        null=True,
+    )
+    quantity = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return f"{self.cart} - {self.product} - {self.quantity}"

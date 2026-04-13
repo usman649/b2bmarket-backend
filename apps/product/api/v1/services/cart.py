@@ -11,7 +11,7 @@ from apps.core.services import BaseService
 from apps.product.api.v1.repositories.cart import CartRepository
 from apps.product.api.v1.serializers.cart import (
     CartCreateSerializer,
-    CartListSerializer, CartUpdateSerializer,
+    CartListSerializer, CartUpdateSerializer, CartItemSerializer,
 )
 
 
@@ -33,61 +33,43 @@ class CartService(BaseService):
         quantity = serializer.validated_data.get("quantity")
 
         product_variant = self.db.get_product_variant(product)
-
-        if not product_variant:
-            raise ObjectIsNotAvailableException("Object is not available")
-
-        if quantity > product_variant.stock_quantity:
+        if not product_variant or quantity > product_variant.stock_quantity:
             raise ObjectIsNotAvailableException("Object is not available")
 
         if self.request.user.is_authenticated:
-            if self.db.cart_product_exists(
-                product=product,
-                user=self.request.user,
-            ):
-                raise ObjectAlreadyExistsException("Object already exists")
-
-            cart = self.db.create_cart(
-                user=self.request.user,
-                product=product,
-                quantity=quantity,
-            )
-
-            response = self.get_response_object(
-                cart,
-                CartListSerializer,
-                context={"request": self.request},
-                status_code=status.HTTP_201_CREATED,
-            )
+            cart = self.db.get_cart(user=self.request.user.id)
+            if not cart:
+                cart = self.db.create_cart(user=self.request.user)
         else:
             session_key = self.request.COOKIES.get("sessionid")
-
             if not session_key:
                 session_key = str(uuid.uuid4())
 
-            if self.db.cart_product_exists(
-                product=product,
-                session_key=session_key,
-            ):
-                raise ObjectAlreadyExistsException("Object already exists")
+            cart = self.db.get_cart(session_key=session_key)
+            if not cart:
+                cart = self.db.create_cart(session_key=session_key)
 
-            cart = self.db.create_cart(
-                session_key=session_key,
-                product=product,
-                quantity=quantity,
-            )
+        if self.db.cart_product_exists(product=product, cart=cart):
+            raise ObjectAlreadyExistsException("Object already exists")
 
-            response = self.get_response_object(
-                cart,
-                CartListSerializer,
-                context={"request": self.request},
-                status_code=status.HTTP_201_CREATED,
-            )
+        cart_item = self.db.create_cart_item(
+            cart=cart,
+            product=product,
+            quantity=quantity,
+        )
 
+        response = self.get_response_object(
+            cart_item,
+            CartItemSerializer,
+            context={"request": self.request},
+            status_code=status.HTTP_201_CREATED,
+        )
+
+        if not self.request.user.is_authenticated:
             response.set_cookie(
                 "sessionid",
                 session_key,
-                max_age=60*60*24*10,
+                max_age=60 * 60 * 24 * 10,
                 httponly=True,
                 samesite="Lax",
             )
@@ -111,20 +93,20 @@ class CartService(BaseService):
 
     def delete(self, *args, **kwargs):
         if self.request.user.is_authenticated:
-            cart = self.db.get_cart_by_product(
+            cart_item = self.db.get_cart_by_product(
                 product_id=self.product_id,
                 user=self.request.user,
             )
         else:
-            cart = self.db.get_cart_by_product(
+            cart_item = self.db.get_cart_by_product(
                 product_id=self.product_id,
                 session_key=self.request.COOKIES.get("sessionid"),
             )
 
-        if not cart:
+        if not cart_item:
             raise ObjectNotFoundException("Object not found")
 
-        cart.delete()
+        cart_item.delete()
 
         return self.get_response_object(
             context={"request": self.request},
@@ -138,17 +120,17 @@ class CartService(BaseService):
         )
 
         if self.request.user.is_authenticated:
-            cart = self.db.get_cart_by_product(
+            cart_item = self.db.get_cart_by_product(
                 product_id=self.product_id,
                 user=self.request.user,
             )
         else:
-            cart = self.db.get_cart_by_product(
+            cart_item = self.db.get_cart_by_product(
                 product_id=self.product_id,
                 session_key=self.request.COOKIES.get("sessionid"),
             )
 
-        if not cart:
+        if not cart_item:
             raise ObjectNotFoundException("Object not found")
 
         if not product_variant:
@@ -157,10 +139,10 @@ class CartService(BaseService):
         if int(quantity) > product_variant.stock_quantity:
             raise ObjectIsNotAvailableException("Object is not available")
 
-        cart = self.db.update_cart_quantity(cart, quantity)
+        cart_item = self.db.update_cart_quantity(cart_item, quantity)
 
         return self.get_response_object(
-            cart,
+            cart_item,
             CartUpdateSerializer,
             context={"request": self.request},
             status_code=status.HTTP_200_OK,
