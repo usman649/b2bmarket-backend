@@ -47,7 +47,7 @@ class Category(CreatedUpdatedAbstractModel):
         return list(reversed(breadcrumbs))
 
 
-class UnitOfMeasure(models.Model):
+class UnitOfMeasure(CreatedUpdatedAbstractModel):
     name = models.CharField(max_length=64)
     symbol = models.CharField(max_length=16)
 
@@ -179,8 +179,6 @@ class ProductVariant(CreatedUpdatedAbstractModel):
     moq_override = models.PositiveIntegerField(blank=True, default=0)
     stock_quantity = models.PositiveIntegerField(blank=True, default=0)
 
-    image = models.FileField(upload_to="products/variants/", null=True, blank=True)
-
     is_active = models.BooleanField(default=True)
 
     class Meta:
@@ -189,7 +187,7 @@ class ProductVariant(CreatedUpdatedAbstractModel):
 
     def save(self, *args, **kwargs):
         ms = int(time.time())
-        self.slug = f"{slugify(self.name)}-{ms}"
+        self.slug = f"{slugify(self.product.name)}-{ms}"
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -229,7 +227,6 @@ class Attribute(CreatedUpdatedAbstractModel):
     is_filterable = models.BooleanField(
         default=True,
     )
-    is_active = models.BooleanField(default=True)
 
     class Meta:
         verbose_name = "Attribute"
@@ -244,7 +241,6 @@ class AttributeOption(CreatedUpdatedAbstractModel):
         "product.Attribute", on_delete=models.CASCADE, related_name="attribute_options"
     )
     value = models.CharField(max_length=255)
-    is_active = models.BooleanField(default=True)
 
     class Meta:
         verbose_name = "Attribute option"

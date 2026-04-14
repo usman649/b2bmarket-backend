@@ -55,14 +55,13 @@ class ProductVariantAdmin(admin.ModelAdmin):
 
 @admin.register(Attribute)
 class AttributeAdmin(admin.ModelAdmin):
-    list_display = ("id", "name", "attribute_type", "is_filterable", "is_active")
-    list_filter = ("attribute_type", "is_filterable", "is_active")
+    list_display = ("id", "name", "attribute_type", "is_filterable")
+    list_filter = ("attribute_type", "is_filterable")
     search_fields = ("name",)
     filter_horizontal = ("categories",)
 
 
 @admin.register(AttributeOption)
 class AttributeOptionAdmin(admin.ModelAdmin):
-    list_display = ("id", "attribute", "value", "is_active")
-    list_filter = ("is_active",)
+    list_display = ("id", "attribute", "value")
     search_fields = ("key", "value", "attribute__name")
