@@ -1,10 +1,12 @@
 from django.urls import path
 
+from apps.product.api.v1.views.cart import CartAPIView, CartUpdateDeleteAPIView
 from apps.product.api.v1.views.categories import (
     CategoryBreadcrumbView,
     CategoryChildListUpdateDeleteView,
     CategoryListCreateView,
 )
+from apps.product.api.v1.views.favourite import FavouriteAPIView
 from apps.product.api.v1.views.product_variants import (
     ProductVariantCreateView,
     ProductVariantUpdateView,
@@ -61,5 +63,11 @@ urlpatterns = [
         "unit-of-measure/<int:id>/",
         UnitOfMeasureUpdateDeleteView.as_view(),
         name="unit-of-measure-update-delete",
+    ),
+    # favourite and cart
+    path("favourite/", FavouriteAPIView.as_view(), name="favourite"),
+    path("cart/", CartAPIView.as_view(), name="cart"),
+    path(
+        "cart/<int:pk>/", CartUpdateDeleteAPIView.as_view(), name="cart-delete-update"
     ),
 ]

@@ -3,7 +3,10 @@ from django.contrib import admin
 from apps.product.models import (
     Attribute,
     AttributeOption,
+    Cart,
+    CartItem,
     Category,
+    Favourite,
     Product,
     ProductVariant,
     ProductVariantMedia,
@@ -65,3 +68,24 @@ class AttributeAdmin(admin.ModelAdmin):
 class AttributeOptionAdmin(admin.ModelAdmin):
     list_display = ("id", "attribute", "value")
     search_fields = ("key", "value", "attribute__name")
+
+
+@admin.register(Favourite)
+class FavouriteAdmin(admin.ModelAdmin):
+    list_display = ("id", "user", "product", "session_key")
+    list_filter = ("user", "product", "session_key")
+    search_fields = ("user", "product", "session_key")
+
+
+@admin.register(Cart)
+class CartAdmin(admin.ModelAdmin):
+    list_display = ("id", "user", "session_key")
+    list_filter = ("user", "session_key")
+    search_fields = ("user", "session_key")
+
+
+@admin.register(CartItem)
+class CartItemAdmin(admin.ModelAdmin):
+    list_display = ("id", "cart", "product", "quantity")
+    list_filter = ("cart", "product")
+    search_fields = ("cart", "product")
