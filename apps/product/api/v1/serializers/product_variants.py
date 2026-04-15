@@ -102,6 +102,28 @@ class ProductVariantCreateUpdateSerializer(serializers.ModelSerializer):
 
         variant.options.set(option_ids)
 
+    def update(self, instance, validated_data):
+        files = validated_data.pop("medias", [])
+        options = validated_data.pop("options", [])
+        attributes_data = validated_data.pop("attributes", [])
+
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        instance.save()
+
+        if options:
+            instance.options.set(options)
+
+        if files:
+            instance.product_variant_medias.all().delete()
+            self._handle_medias(instance, files)
+
+        if attributes_data:
+            instance.options.clear()
+            self._handle_attributes(instance, attributes_data)
+
+        return instance
+
     def create(self, validated_data):
         files = validated_data.pop("medias", [])
         attributes_data = validated_data.pop("attributes", [])
