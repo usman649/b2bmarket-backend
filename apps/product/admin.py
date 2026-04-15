@@ -3,11 +3,14 @@ from django.contrib import admin
 from apps.product.models import (
     Attribute,
     AttributeOption,
+    Cart,
+    CartItem,
     Category,
+    Favourite,
     Product,
     ProductVariant,
     ProductVariantMedia,
-    UnitOfMeasure, Cart, Favourite, CartItem,
+    UnitOfMeasure,
 )
 
 
@@ -55,16 +58,15 @@ class ProductVariantAdmin(admin.ModelAdmin):
 
 @admin.register(Attribute)
 class AttributeAdmin(admin.ModelAdmin):
-    list_display = ("id", "name", "attribute_type", "is_filterable", "is_active")
-    list_filter = ("attribute_type", "is_filterable", "is_active")
+    list_display = ("id", "name", "attribute_type", "is_filterable")
+    list_filter = ("attribute_type", "is_filterable")
     search_fields = ("name",)
     filter_horizontal = ("categories",)
 
 
 @admin.register(AttributeOption)
 class AttributeOptionAdmin(admin.ModelAdmin):
-    list_display = ("id", "attribute", "value", "is_active")
-    list_filter = ("is_active",)
+    list_display = ("id", "attribute", "value")
     search_fields = ("key", "value", "attribute__name")
 
 
@@ -74,11 +76,13 @@ class FavouriteAdmin(admin.ModelAdmin):
     list_filter = ("user", "product", "session_key")
     search_fields = ("user", "product", "session_key")
 
+
 @admin.register(Cart)
 class CartAdmin(admin.ModelAdmin):
     list_display = ("id", "user", "session_key")
     list_filter = ("user", "session_key")
     search_fields = ("user", "session_key")
+
 
 @admin.register(CartItem)
 class CartItemAdmin(admin.ModelAdmin):

@@ -1,0 +1,68 @@
+from drf_yasg import openapi
+from drf_yasg.utils import swagger_auto_schema
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.views import APIView
+
+from apps.product.api.v1.serializers.products import (
+    ProductCreateUpdateSerializer,
+    ProductDetailSerializer,
+    ProductListSerializer,
+)
+from apps.product.api.v1.services.products import ProductService
+
+
+class ProductListCreateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @swagger_auto_schema(
+        responses={200: ProductListSerializer},
+        tags=["Product"],
+        operation_description="API to get all products with pagination",
+        manual_parameters=[
+            openapi.Parameter(
+                name="category",
+                in_=openapi.IN_QUERY,
+                description="Filter products by category ID",
+                type=openapi.TYPE_INTEGER,
+            ),
+        ],
+    )
+    def get(self, request, *args, **kwargs):
+        return ProductService(request=request).get_products(*args, **kwargs)
+
+    @swagger_auto_schema(
+        responses={201: ProductListSerializer},
+        request_body=ProductCreateUpdateSerializer,
+        tags=["Product"],
+        operation_description="API to create product",
+    )
+    def post(self, request, *args, **kwargs):
+        return ProductService(request=request).create_product(*args, **kwargs)
+
+
+class ProductDetailUpdateDeleteView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @swagger_auto_schema(
+        responses={201: ProductDetailSerializer},
+        tags=["Product"],
+        operation_description="API to get certain product",
+    )
+    def get(self, request, *args, **kwargs):
+        return ProductService(request=request).get_product(*args, **kwargs)
+
+    @swagger_auto_schema(
+        tags=["Product"],
+        operation_description="API to delete certain product",
+    )
+    def delete(self, request, *args, **kwargs):
+        return ProductService(request=request).delete_product(*args, **kwargs)
+
+    @swagger_auto_schema(
+        responses={200: ProductListSerializer},
+        request_body=ProductCreateUpdateSerializer,
+        tags=["Product"],
+        operation_description="API to update certain product",
+    )
+    def patch(self, request, *args, **kwargs):
+        return ProductService(request=request).update_product(*args, **kwargs)

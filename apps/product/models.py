@@ -47,7 +47,7 @@ class Category(CreatedUpdatedAbstractModel):
         return list(reversed(breadcrumbs))
 
 
-class UnitOfMeasure(models.Model):
+class UnitOfMeasure(CreatedUpdatedAbstractModel):
     name = models.CharField(max_length=64)
     symbol = models.CharField(max_length=16)
 
@@ -179,8 +179,6 @@ class ProductVariant(CreatedUpdatedAbstractModel):
     moq_override = models.PositiveIntegerField(blank=True, default=0)
     stock_quantity = models.PositiveIntegerField(blank=True, default=0)
 
-    image = models.FileField(upload_to="products/variants/", null=True, blank=True)
-
     is_active = models.BooleanField(default=True)
 
     class Meta:
@@ -229,7 +227,6 @@ class Attribute(CreatedUpdatedAbstractModel):
     is_filterable = models.BooleanField(
         default=True,
     )
-    is_active = models.BooleanField(default=True)
 
     class Meta:
         verbose_name = "Attribute"
@@ -244,7 +241,6 @@ class AttributeOption(CreatedUpdatedAbstractModel):
         "product.Attribute", on_delete=models.CASCADE, related_name="attribute_options"
     )
     value = models.CharField(max_length=255)
-    is_active = models.BooleanField(default=True)
 
     class Meta:
         verbose_name = "Attribute option"
@@ -252,6 +248,7 @@ class AttributeOption(CreatedUpdatedAbstractModel):
 
     def __str__(self):
         return f"{self.attribute} - {self.value}"
+
 
 class Favourite(CreatedUpdatedAbstractModel):
     user = models.ForeignKey(
@@ -266,11 +263,7 @@ class Favourite(CreatedUpdatedAbstractModel):
         on_delete=models.CASCADE,
         related_name="favourite_product",
     )
-    session_key = models.CharField(
-        max_length=255,
-        blank=True,
-        null=True,
-    )
+    session_key = models.CharField(max_length=255, blank=True, default="")
 
     def __str__(self):
         if self.user:
@@ -301,11 +294,7 @@ class Cart(CreatedUpdatedAbstractModel):
         blank=True,
         null=True,
     )
-    session_key = models.CharField(
-        max_length=255,
-        blank=True,
-        null=True,
-    )
+    session_key = models.CharField(max_length=255, blank=True, default="")
 
     def __str__(self):
         if self.user:
@@ -314,7 +303,7 @@ class Cart(CreatedUpdatedAbstractModel):
 
 
 class CartItem(CreatedUpdatedAbstractModel):
-    cart = models.ForeignKey('Cart', on_delete=models.CASCADE)
+    cart = models.ForeignKey("Cart", on_delete=models.CASCADE)
     product = models.ForeignKey(
         "Product",
         on_delete=models.CASCADE,

@@ -7,8 +7,19 @@ from apps.product.api.v1.views.categories import (
     CategoryListCreateView,
 )
 from apps.product.api.v1.views.favourite import FavouriteAPIView
+from apps.product.api.v1.views.product_variants import (
+    ProductVariantCreateView,
+    ProductVariantUpdateView,
+    UnitOfMeasureListCreateView,
+    UnitOfMeasureUpdateDeleteView,
+)
+from apps.product.api.v1.views.products import (
+    ProductDetailUpdateDeleteView,
+    ProductListCreateView,
+)
 
 urlpatterns = [
+    # categories
     path(
         "category/",
         CategoryListCreateView.as_view(),
@@ -24,14 +35,39 @@ urlpatterns = [
         CategoryBreadcrumbView.as_view(),
         name="category-breadcrumb",
     ),
-    path('favourite/',
-         FavouriteAPIView.as_view(),
-         name='favourite'),
-    path('cart/',
-         CartAPIView.as_view(),
-         name='cart'),
-    path('cart/<int:pk>/',
-         CartUpdateDeleteAPIView.as_view(),
-         name='cart-delete-update'),
+    # products
+    path("", ProductListCreateView.as_view(), name="product-list-create"),
+    path(
+        "<int:id>/",
+        ProductDetailUpdateDeleteView.as_view(),
+        name="product-detail-update-delete",
+    ),
+    # product variants
+    path(
+        "variant/",
+        ProductVariantCreateView.as_view(),
+        name="product-variant-create",
+    ),
+    path(
+        "variant/<int:id>/",
+        ProductVariantUpdateView.as_view(),
+        name="product-variant-update",
+    ),
+    # unit of measure
+    path(
+        "unit-of-measure/",
+        UnitOfMeasureListCreateView.as_view(),
+        name="unit-of-measure-list-create",
+    ),
+    path(
+        "unit-of-measure/<int:id>/",
+        UnitOfMeasureUpdateDeleteView.as_view(),
+        name="unit-of-measure-update-delete",
+    ),
+    # favourite and cart
+    path("favourite/", FavouriteAPIView.as_view(), name="favourite"),
+    path("cart/", CartAPIView.as_view(), name="cart"),
+    path(
+        "cart/<int:pk>/", CartUpdateDeleteAPIView.as_view(), name="cart-delete-update"
+    ),
 ]
-
