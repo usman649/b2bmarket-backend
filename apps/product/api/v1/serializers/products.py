@@ -52,7 +52,6 @@ class AttributeBaseSerializer(serializers.Serializer):
 class AttributeOptionWithAttributeSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     value = serializers.CharField()
-    is_active = serializers.BooleanField()
     attribute = AttributeBaseSerializer()
 
 
@@ -64,6 +63,9 @@ class ProductVariantBaseSerializer(serializers.Serializer):
     size = serializers.CharField()
     material = serializers.CharField()
     price_override = serializers.DecimalField(max_digits=55, decimal_places=2)
+    medias = ProductVariantMediaBaseSerializer(
+        many=True, source="product_variant_medias"
+    )
     moq_override = serializers.IntegerField()
     stock_quantity = serializers.IntegerField()
     options = AttributeOptionWithAttributeSerializer(many=True)
@@ -89,18 +91,14 @@ class ProductListSerializer(serializers.Serializer):
     lead_time_min = serializers.IntegerField()
     lead_time_max = serializers.IntegerField()
     industries = IndustryBaseSerializer(many=True, source="owner.industries")
-    product_variants = ProductVariantBaseSerializer(many=True)
-    product_variant_medias = serializers.SerializerMethodField()
+    variants = ProductVariantBaseSerializer(many=True, source="product_variants")
+    image = serializers.FileField()
     updated_at = serializers.DateTimeField()
     created_at = serializers.DateTimeField()
 
     def get_product_variants(self, obj):
         active_variants = obj.product_variants.filter(is_active=True)
         return ProductVariantBaseSerializer(active_variants, many=True).data
-
-    def get_product_variant_medias(self, obj):
-        medias = ProductVariantMedia.objects.filter(product_variant__product=obj)
-        return ProductVariantMediaBaseSerializer(medias, many=True).data
 
 
 class ProductCreateUpdateSerializer(serializers.ModelSerializer):

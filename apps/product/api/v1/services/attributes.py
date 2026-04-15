@@ -15,7 +15,7 @@ class AttributeService(BaseService):
             data=self.request.query_params,
             queryset=unfiltered_attributes,
             request=self.request,
-        )
+        ).qs
         return self.get_paginated_response(
             filtered_attributes,
             AttributeListSerializer,
