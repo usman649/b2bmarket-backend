@@ -80,6 +80,7 @@ class Product(CreatedUpdatedAbstractModel):
         "product.Category", on_delete=models.CASCADE, related_name="category_products"
     )
     sku = models.CharField(max_length=255)
+    image = models.FileField(upload_to="products/files/", null=True)
     product_type = models.CharField(
         max_length=20,
         choices=ProductType.choices,

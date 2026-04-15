@@ -1,5 +1,6 @@
 from django.urls import path
 
+from apps.product.api.v1.views.attributes import AttributeListView
 from apps.product.api.v1.views.cart import CartAPIView, CartUpdateDeleteAPIView
 from apps.product.api.v1.views.categories import (
     CategoryBreadcrumbView,
@@ -69,5 +70,11 @@ urlpatterns = [
     path("cart/", CartAPIView.as_view(), name="cart"),
     path(
         "cart/<int:pk>/", CartUpdateDeleteAPIView.as_view(), name="cart-delete-update"
+    ),
+    # attributes
+    path(
+        "attribute/",
+        AttributeListView.as_view(),
+        name="attribute-list",
     ),
 ]

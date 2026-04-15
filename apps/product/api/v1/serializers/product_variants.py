@@ -65,19 +65,38 @@ class ProductVariantCreateUpdateSerializer(serializers.ModelSerializer):
             )
 
     def _handle_attributes(self, variant, attributes_data):
+        """
+        Expected format per attribute:
+        {
+            "name": "Color",
+            "attribute_type": "select",
+            "unit": 3,
+            "is_filterable": true,
+            "option": "Red"
+        }
+        """
         option_ids = []
 
         for attr_data in attributes_data:
-            options = attr_data.pop("options", [])
+            option_value = attr_data.get("option")
+            unit_id = attr_data.get("unit")
+            is_filterable = attr_data.get("is_filterable", True)
 
             attribute, _ = Attribute.objects.get_or_create(
                 name=attr_data["name"],
-                defaults={"attribute_type": attr_data.get("attribute_type", "text")},
+                defaults={
+                    "attribute_type": attr_data.get(
+                        "attribute_type", Attribute.AttributeType.TEXT
+                    ),
+                    "unit_id": unit_id,
+                    "is_filterable": is_filterable,
+                },
             )
 
-            for opt in options:
-                option, _ = AttributeOption.objects.get_or_create(
-                    attribute=attribute, value=opt
+            if option_value:
+                option = AttributeOption.objects.create(
+                    attribute=attribute,
+                    value=option_value,
                 )
                 option_ids.append(option.id)
 
@@ -85,39 +104,15 @@ class ProductVariantCreateUpdateSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         files = validated_data.pop("medias", [])
-        options = validated_data.pop("options", [])
         attributes_data = validated_data.pop("attributes", [])
 
         variant = ProductVariant.objects.create(**validated_data)
-        variant.options.set(options)
         self._handle_medias(variant, files)
 
         if attributes_data:
             self._handle_attributes(variant, attributes_data)
 
         return variant
-
-    def update(self, instance, validated_data):
-        files = validated_data.pop("medias", [])
-        options = validated_data.pop("options", [])
-        attributes_data = validated_data.pop("attributes", [])
-
-        for attr, value in validated_data.items():
-            setattr(instance, attr, value)
-        instance.save()
-
-        if options:
-            instance.options.set(options)
-
-        if files:
-            instance.product_variant_medias.all().delete()
-            self._handle_medias(instance, files)
-
-        if attributes_data:
-            instance.options.clear()
-            self._handle_attributes(instance, attributes_data)
-
-        return instance
 
 
 class ProductVariantListSerializer(serializers.Serializer):
