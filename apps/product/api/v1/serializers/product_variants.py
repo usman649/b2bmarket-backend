@@ -106,14 +106,14 @@ class ProductVariantCreateUpdateSerializer(serializers.ModelSerializer):
             setattr(instance, attr, value)
         instance.save()
 
-        if options is not None:
+        if options:
             instance.options.set(options)
 
-        if files is not None:
+        if files:
             instance.product_variant_medias.all().delete()
             self._handle_medias(instance, files)
 
-        if attributes_data is not None:
+        if attributes_data:
             instance.options.clear()
             self._handle_attributes(instance, attributes_data)
 
