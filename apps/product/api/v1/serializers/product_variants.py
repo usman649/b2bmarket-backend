@@ -2,7 +2,11 @@ import mimetypes
 
 from rest_framework import serializers
 
-from apps.core.exceptions import ValidationError
+from apps.core.exceptions import ObjectNotFoundException, ValidationError
+from apps.product.api.v1.serializers.attribute_options import (
+    AttributeOptionCreateUpdateSerializer,
+)
+from apps.product.api.v1.serializers.attributes import AttributeCreateUpdateSerializer
 from apps.product.models import (
     Attribute,
     AttributeOption,
@@ -65,54 +69,89 @@ class ProductVariantCreateUpdateSerializer(serializers.ModelSerializer):
             )
 
     def _handle_attributes(self, variant, attributes_data):
-        """
-        Expected format per attribute:
-        {
-            "name": "Color",
-            "attribute_type": "select",
-            "unit": 3,
-            "is_filterable": true,
-            "option": "Red"
-        }
-        """
         option_ids = []
 
         for attr_data in attributes_data:
+            attribute_id = attr_data.get("attribute_id")
+            option_id = attr_data.get("option_id")
             option_value = attr_data.get("option")
-            unit_id = attr_data.get("unit")
-            is_filterable = attr_data.get("is_filterable", True)
 
-            attribute, _ = Attribute.objects.get_or_create(
-                name=attr_data["name"],
-                defaults={
-                    "attribute_type": attr_data.get(
-                        "attribute_type", Attribute.AttributeType.TEXT
-                    ),
-                    "unit_id": unit_id,
-                    "is_filterable": is_filterable,
-                },
-            )
+            attribute_serializer_data = {
+                "name": attr_data.get("name"),
+                "attribute_type": attr_data.get("attribute_type"),
+                "unit": attr_data.get("unit"),
+                "is_filterable": attr_data.get("is_filterable"),
+                "categories": [variant.product.category.id],
+            }
 
-            if option_value:
-                option = AttributeOption.objects.create(
-                    attribute=attribute,
-                    value=option_value,
+            if attribute_id:
+                attribute = Attribute.objects.filter(id=attribute_id).first()
+                if not attribute:
+                    raise ObjectNotFoundException(
+                        message=f"Attribute with id {attribute_id} not found",
+                        message_key="attribute_not_found",
+                    )
+                serializer = AttributeCreateUpdateSerializer(
+                    instance=attribute,
+                    data=attribute_serializer_data,
+                    partial=True,
+                    context={"request": self.context.get("request")},
                 )
+                serializer.is_valid(raise_exception=True)
+                attribute = serializer.save()
+            elif Attribute.objects.filter(
+                name=attr_data.get("name"),
+                attribute_type=attr_data.get("attribute_type"),
+                unit_id=attr_data.get("unit"),
+            ).exists():
+                attribute = Attribute.objects.filter(
+                    name=attr_data.get("name"),
+                    attribute_type=attr_data.get("attribute_type"),
+                    unit_id=attr_data.get("unit"),
+                ).first()
+            else:
+                serializer = AttributeCreateUpdateSerializer(
+                    data=attribute_serializer_data,
+                    context={"request": self.context.get("request")},
+                )
+                serializer.is_valid(raise_exception=True)
+                attribute = serializer.save()
+
+            if option_id:
+                option = AttributeOption.objects.filter(id=option_id).first()
+                if not option:
+                    raise ObjectNotFoundException(
+                        message=f"Attribute option with id {option_id} not found",
+                        message_key="attribute_option_not_found",
+                    )
+                if option_value:
+                    option_serializer = AttributeOptionCreateUpdateSerializer(
+                        instance=option,
+                        data={"value": option_value, "attribute": attribute.id},
+                        partial=True,
+                        context={"request": self.context.get("request")},
+                    )
+                    option_serializer.is_valid(raise_exception=True)
+                    option_serializer.save()
+                option_ids.append(option.id)
+            elif option_value:
+                option_serializer = AttributeOptionCreateUpdateSerializer(
+                    data={"value": option_value, "attribute": attribute.id},
+                    context={"request": self.context.get("request")},
+                )
+                option_serializer.is_valid(raise_exception=True)
+                option = option_serializer.save()
                 option_ids.append(option.id)
 
         variant.options.set(option_ids)
 
     def update(self, instance, validated_data):
         files = validated_data.pop("medias", [])
-        options = validated_data.pop("options", [])
         attributes_data = validated_data.pop("attributes", [])
 
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         instance.save()
-
-        if options:
-            instance.options.set(options)
 
         if files:
             instance.product_variant_medias.all().delete()

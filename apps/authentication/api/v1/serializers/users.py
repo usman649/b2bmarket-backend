@@ -9,6 +9,7 @@ class UserMeSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     full_name = serializers.CharField()
     email = serializers.CharField()
+    role = serializers.ChoiceField(choices=User.Roles.choices)
 
 
 class UserLoginSerializer(serializers.Serializer):
