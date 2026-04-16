@@ -46,7 +46,6 @@ class AttributeBaseSerializer(serializers.Serializer):
     attribute_type = serializers.ChoiceField(choices=Attribute.AttributeType.choices)
     unit = UnitOfMeasureBaseSerialzer()
     is_filterable = serializers.BooleanField()
-    attribute_options = AttributeOptionBaseSerializer(many=True)
 
 
 class AttributeOptionWithAttributeSerializer(serializers.Serializer):
