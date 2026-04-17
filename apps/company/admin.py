@@ -48,7 +48,6 @@ class CompanyAdmin(admin.ModelAdmin):
     list_display = ("id", "name", "status", "region")
     search_fields = ("name", "phone", "email")
     list_filter = ("status", "region")
-    prepopulated_fields = {"slug": ("name",)}
 
     inlines = (
         CompanyCertificateInline,

@@ -31,8 +31,7 @@ class UnitOfMeasureAdmin(admin.ModelAdmin):
 class ProductAdmin(admin.ModelAdmin):
     list_display = ("id", "name", "owner", "category", "price_type", "is_active")
     list_filter = ("is_active", "price_type", "product_type")
-    search_fields = ("name", "slug", "sku")
-    prepopulated_fields = {"slug": ("name",)}
+    search_fields = ("name", "sku")
 
 
 class ProductVariantMediaInline(admin.TabularInline):

@@ -11,7 +11,6 @@ class CategoryBaseSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     image = serializers.CharField()
     code = serializers.CharField()
-    slug = serializers.CharField()
     parent = serializers.IntegerField()
     level = serializers.IntegerField()
     is_leaf = serializers.BooleanField()
@@ -57,7 +56,6 @@ class AttributeOptionWithAttributeSerializer(serializers.Serializer):
 class ProductVariantBaseSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     sku_variant = serializers.CharField()
-    slug = serializers.CharField()
     color = serializers.CharField()
     size = serializers.CharField()
     material = serializers.CharField()
@@ -78,7 +76,6 @@ class IndustryBaseSerializer(serializers.Serializer):
 class ProductListSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     name = serializers.CharField()
-    slug = serializers.CharField()
     sku = serializers.CharField()
     product_type = serializers.ChoiceField(choices=Product.ProductType.choices)
     price_type = serializers.ChoiceField(choices=Product.PriceType.choices)

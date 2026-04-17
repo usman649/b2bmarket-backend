@@ -1,5 +1,4 @@
 from django.db import models
-from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
 from apps.authentication.models import User
@@ -28,7 +27,6 @@ class Company(CreatedUpdatedAbstractModel):
         BLOCKED = "blocked", _("Blocked")
 
     name = models.CharField(max_length=255, db_index=True)
-    slug = models.SlugField(max_length=280, unique=True, blank=True)
 
     status = models.CharField(
         max_length=20,
@@ -74,11 +72,6 @@ class Company(CreatedUpdatedAbstractModel):
         indexes = [
             models.Index(fields=["region", "status"]),
         ]
-
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = slugify(self.name)
-        super().save(*args, **kwargs)
 
     def __str__(self) -> str:
         return self.name

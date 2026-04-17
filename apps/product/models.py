@@ -1,7 +1,4 @@
-import time
-
 from django.db import models
-from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import CreatedUpdatedAbstractModel
@@ -10,7 +7,6 @@ from apps.core.models import CreatedUpdatedAbstractModel
 class Category(CreatedUpdatedAbstractModel):
     image = models.FileField(upload_to="categories/files/", null=True)
     code = models.CharField(max_length=255, unique=True)
-    slug = models.SlugField(max_length=255, unique=True)
     parent = models.ForeignKey(
         "self",
         null=True,
@@ -27,11 +23,6 @@ class Category(CreatedUpdatedAbstractModel):
     class Meta:
         verbose_name = "Category"
         verbose_name_plural = "Categories"
-
-    def save(self, *args, **kwargs):
-        ms = int(time.time())
-        self.slug = f"{slugify(self.name)}-{ms}"
-        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.code} — {self.name}"
@@ -72,7 +63,6 @@ class Product(CreatedUpdatedAbstractModel):
 
     name = models.CharField(max_length=255)
     description = models.TextField()
-    slug = models.SlugField(max_length=255, unique=True)
     owner = models.ForeignKey(
         "company.Company", on_delete=models.CASCADE, related_name="owner_products"
     )
@@ -115,11 +105,6 @@ class Product(CreatedUpdatedAbstractModel):
     class Meta:
         verbose_name = "Product"
         verbose_name_plural = "Products"
-
-    def save(self, *args, **kwargs):
-        ms = int(time.time())
-        self.slug = f"{slugify(self.name)}-{ms}"
-        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name
@@ -165,8 +150,6 @@ class ProductVariant(CreatedUpdatedAbstractModel):
     options = models.ManyToManyField(
         "product.AttributeOption", blank=True, related_name="options_product_variants"
     )
-
-    slug = models.SlugField(max_length=255, unique=True)
     color = models.CharField(max_length=100, blank=True)
     size = models.CharField(max_length=100, blank=True)
     material = models.CharField(max_length=100, blank=True)
@@ -185,11 +168,6 @@ class ProductVariant(CreatedUpdatedAbstractModel):
     class Meta:
         verbose_name = "Product variant"
         verbose_name_plural = "Product variants"
-
-    def save(self, *args, **kwargs):
-        ms = int(time.time())
-        self.slug = f"{slugify(self.product.name)}-{ms}"
-        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.product.name} - {self.color} - {self.size} - {self.material}"
