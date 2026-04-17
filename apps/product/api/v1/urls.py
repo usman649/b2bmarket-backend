@@ -3,6 +3,8 @@ from django.urls import path
 from apps.product.api.v1.views.attribute import (
     AttributeCreateListView,
     AttributeDetailUpdateDeleteView,
+)
+from apps.product.api.v1.views.attribute_option import (
     AttributeOptionCreateListView,
     AttributeOptionDetailUpdateDeleteView,
 )
