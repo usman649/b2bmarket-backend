@@ -65,7 +65,7 @@ class AttributeAdmin(admin.ModelAdmin):
 
 @admin.register(AttributeOption)
 class AttributeOptionAdmin(admin.ModelAdmin):
-    list_display = ("id", "attribute", "value")
+    list_display = ("id", "attribute__name", "value")
     search_fields = ("key", "value", "attribute__name")
 
 

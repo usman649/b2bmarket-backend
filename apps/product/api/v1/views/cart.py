@@ -1,18 +1,20 @@
-from rest_framework.views import APIView
-from rest_framework.permissions import AllowAny
 from drf_yasg.utils import swagger_auto_schema
-from apps.product.api.v1.services.cart import (
-    CartService,
-)
+from rest_framework.permissions import AllowAny
+from rest_framework.views import APIView
+
 from apps.product.api.v1.serializers.cart import (
     CartCreateSerializer,
     CartListSerializer,
-    CartUpdateSerializer
+    CartUpdateSerializer,
+)
+from apps.product.api.v1.services.cart import (
+    CartService,
 )
 
 
 class CartAPIView(APIView):
     permission_classes = [AllowAny]
+
     @swagger_auto_schema(
         request_body=CartCreateSerializer,
         responses={200: CartListSerializer},
@@ -25,13 +27,13 @@ class CartAPIView(APIView):
         responses={200: CartListSerializer},
         tags=["Cart"],
     )
-
     def get(self, request, *args, **kwargs):
         return CartService(request=request).get()
 
 
 class CartUpdateDeleteAPIView(APIView):
     permission_classes = [AllowAny]
+
     @swagger_auto_schema(
         request_body=CartUpdateSerializer,
         responses={200: CartListSerializer},

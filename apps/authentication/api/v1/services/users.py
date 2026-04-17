@@ -16,7 +16,7 @@ from apps.core.exceptions import (
     UserAlreadyExistsException,
 )
 from apps.core.services import BaseService
-from apps.product.utils import merge_session_to_db_cart, merge_session_to_db
+from apps.product.utils import merge_session_to_db, merge_session_to_db_cart
 
 
 class UserService(BaseService):
