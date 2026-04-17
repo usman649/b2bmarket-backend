@@ -1,4 +1,4 @@
-from apps.product.models import Cart, ProductVariant, CartItem
+from apps.product.models import Cart, CartItem, ProductVariant
 
 
 class CartRepository:
@@ -75,16 +75,13 @@ class CartRepository:
 
         return Cart.objects.filter(**filters).first()
 
-
     def update_cart_quantity(self, cart, quantity):
         cart.quantity = quantity
         cart.save(update_fields=["quantity"])
         return cart
 
-
     def get_product_variant(self, product):
         return ProductVariant.objects.filter(product=product).first()
-
 
     def get_product_variant_by_product_id(self, product_id):
         return ProductVariant.objects.filter(product_id=product_id).first()
