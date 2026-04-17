@@ -8,9 +8,9 @@ class FavouriteRepository:
     def favourite_exists(self, product_id, user=None, session_key=None):
         filters = {"product_id": product_id}
 
-        if user :
+        if user:
             filters["user"] = user
-        elif session_key :
+        elif session_key:
             filters["session_key"] = session_key
         else:
             return False
@@ -20,7 +20,7 @@ class FavouriteRepository:
     def create_favourite(self, product, user=None, session_key=None):
         data = {"product": product}
 
-        if user :
+        if user:
             data["user"] = user
         elif session_key:
             data["session_key"] = session_key
@@ -44,7 +44,7 @@ class FavouriteRepository:
 
         if user:
             filters["user"] = user
-        elif session_key :
+        elif session_key:
             filters["session_key"] = session_key
         else:
             return None

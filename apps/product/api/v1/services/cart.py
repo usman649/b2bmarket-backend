@@ -11,12 +11,13 @@ from apps.core.services import BaseService
 from apps.product.api.v1.repositories.cart import CartRepository
 from apps.product.api.v1.serializers.cart import (
     CartCreateSerializer,
-    CartListSerializer, CartUpdateSerializer, CartItemSerializer,
+    CartItemSerializer,
+    CartListSerializer,
+    CartUpdateSerializer,
 )
 
 
 class CartService(BaseService):
-
     def __init__(self, request, product_id=None):
         super().__init__(request)
         self.db = CartRepository()
