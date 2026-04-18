@@ -133,5 +133,5 @@ class ProductSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     name = serializers.CharField()
     description = serializers.CharField()
-    owner = serializers.IntegerField()
-    category = serializers.IntegerField()
+    owner = serializers.IntegerField(read_only=True, source="owner.id")
+    category = serializers.IntegerField(read_only=True, source="category.id")
