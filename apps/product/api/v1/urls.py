@@ -1,10 +1,12 @@
 from django.urls import path
 
-from apps.product.api.v1.views.attribute import (
-    AttributeCreateListView,
-    AttributeDetailUpdateDeleteView,
+from apps.product.api.v1.views.attribute_options import (
     AttributeOptionCreateListView,
     AttributeOptionDetailUpdateDeleteView,
+)
+from apps.product.api.v1.views.attributes import (
+    AttributeCreateListView,
+    AttributeDetailUpdateDeleteView,
 )
 from apps.product.api.v1.views.cart import CartAPIView, CartUpdateDeleteAPIView
 from apps.product.api.v1.views.categories import (

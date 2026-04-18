@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from apps.product.api.v1.serializers.categories import CategoryListSerializer
-from apps.product.models import Attribute, AttributeOption
+from apps.product.models import Attribute
 
 
 class AttributeCreateUpdateSerializer(serializers.ModelSerializer):
@@ -24,19 +24,3 @@ class AttributeListSerializer(serializers.Serializer):
     unit = serializers.CharField()
     categories = CategoryListSerializer(read_only=True, many=True)
     is_filterable = serializers.BooleanField()
-
-
-class AttributeOptionCreateUpdateSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = AttributeOption
-        fields = [
-            "id",
-            "attribute",
-            "value",
-        ]
-
-
-class AttributeOptionListSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    attribute = AttributeListSerializer(read_only=True)
-    value = serializers.CharField()
