@@ -1,10 +1,10 @@
 from apps.core.exceptions import ObjectNotFoundException
-from apps.product.models import ProductVariant, UnitOfMeasure
+from apps.product.models import Unit, Variant
 
 
 class ProductVariantRepository:
     def get_product_variant(self, product_variant_id):
-        product_variant = ProductVariant.objects.filter(id=product_variant_id).first()
+        product_variant = Variant.objects.filter(id=product_variant_id).first()
         if not product_variant:
             raise ObjectNotFoundException(
                 message="Product variant not found",
@@ -16,11 +16,11 @@ class ProductVariantRepository:
 
 class UnitOfMeasureRepository:
     def get_units_of_measure(self):
-        units_of_measure = UnitOfMeasure.objects.all()
+        units_of_measure = Unit.objects.all()
         return units_of_measure
 
     def get_unit_of_measure(self, unit_of_measure_id):
-        unit_of_measure = UnitOfMeasure.objects.filter(id=unit_of_measure_id).first()
+        unit_of_measure = Unit.objects.filter(id=unit_of_measure_id).first()
         if not unit_of_measure:
             raise ObjectNotFoundException(
                 message="Unit of measure not found",

@@ -3,7 +3,7 @@ from rest_framework import serializers
 from apps.product.models import (
     Attribute,
     Product,
-    ProductVariantMedia,
+    VariantMedia,
 )
 
 
@@ -30,9 +30,7 @@ class ProductVariantMediaBaseSerializer(serializers.Serializer):
     user = serializers.IntegerField(source="user.id")
     product_variant = serializers.IntegerField(source="product_variant.id")
     file = serializers.FileField()
-    product_media_type = serializers.ChoiceField(
-        choices=ProductVariantMedia.ProductMediaType.choices
-    )
+    product_media_type = serializers.ChoiceField(choices=VariantMedia.MediaType.choices)
 
 
 class AttributeOptionBaseSerializer(serializers.Serializer):
@@ -44,7 +42,7 @@ class AttributeOptionBaseSerializer(serializers.Serializer):
 class AttributeBaseSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     name = serializers.CharField()
-    attribute_type = serializers.ChoiceField(choices=Attribute.AttributeType.choices)
+    attribute_type = serializers.ChoiceField(choices=Attribute.Type.choices)
     unit = UnitOfMeasureBaseSerialzer()
     is_filterable = serializers.BooleanField()
     is_active = serializers.BooleanField()
@@ -96,7 +94,7 @@ class ProductListSerializer(serializers.Serializer):
     created_at = serializers.DateTimeField()
 
     def get_product_variant_medias(self, obj):
-        medias = ProductVariantMedia.objects.filter(product_variant__product=obj)
+        medias = VariantMedia.objects.filter(product_variant__product=obj)
         return ProductVariantMediaBaseSerializer(medias, many=True).data
 
 

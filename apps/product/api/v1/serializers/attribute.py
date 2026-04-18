@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from apps.product.api.v1.serializers.categories import CategoryListSerializer
-from apps.product.models import Attribute, AttributeOption
+from apps.product.models import Attribute, AttributeValue
 
 
 class AttributeCreateUpdateSerializer(serializers.ModelSerializer):
@@ -28,7 +28,7 @@ class AttributeListSerializer(serializers.Serializer):
 
 class AttributeOptionCreateUpdateSerializer(serializers.ModelSerializer):
     class Meta:
-        model = AttributeOption
+        model = AttributeValue
         fields = [
             "id",
             "attribute",
