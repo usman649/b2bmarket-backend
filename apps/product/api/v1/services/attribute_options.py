@@ -1,8 +1,8 @@
 from rest_framework import status
 
 from apps.core.services import BaseService
-from apps.product.api.v1.repositories.attribute_option import AttributeOptionRepository
-from apps.product.api.v1.serializers.attribute_option import (
+from apps.product.api.v1.repositories.attribute_options import AttributeOptionRepository
+from apps.product.api.v1.serializers.attribute_options import (
     AttributeOptionCreateUpdateSerializer,
     AttributeOptionListSerializer,
 )

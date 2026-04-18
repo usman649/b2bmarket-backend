@@ -1,10 +1,10 @@
 from rest_framework import status
 
 from apps.core.services import BaseService
-from apps.product.api.v1.repositories.attribute import (
+from apps.product.api.v1.repositories.attributes import (
     AttributeRepository,
 )
-from apps.product.api.v1.serializers.attribute import (
+from apps.product.api.v1.serializers.attributes import (
     AttributeCreateUpdateSerializer,
     AttributeListSerializer,
 )

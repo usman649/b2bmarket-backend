@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.product.api.v1.serializers.attribute import AttributeListSerializer
+from apps.product.api.v1.serializers.attributes import AttributeListSerializer
 from apps.product.models import AttributeOption
 
 

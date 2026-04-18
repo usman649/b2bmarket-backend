@@ -2,11 +2,11 @@ from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
-from apps.product.api.v1.serializers.attribute_option import (
+from apps.product.api.v1.serializers.attribute_options import (
     AttributeOptionCreateUpdateSerializer,
     AttributeOptionListSerializer,
 )
-from apps.product.api.v1.services.attribute_option import (
+from apps.product.api.v1.services.attribute_options import (
     AttributeOptionService,
 )
 
