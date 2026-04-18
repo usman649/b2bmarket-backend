@@ -129,7 +129,9 @@ class ProductDetailSerializer(ProductListSerializer):
     category = CategoryBaseSerializer(read_only=True)
 
 
-class ProductSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Product
-        fields = ["id", "name", "description", "slug", "owner", "category"]
+class ProductSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    description = serializers.CharField()
+    owner = serializers.IntegerField()
+    category = serializers.IntegerField()
