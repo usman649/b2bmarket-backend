@@ -5,10 +5,10 @@ from rest_framework import serializers
 from apps.core.exceptions import ValidationError
 from apps.product.models import (
     Attribute,
-    AttributeOption,
-    ProductVariant,
-    ProductVariantMedia,
-    UnitOfMeasure,
+    AttributeValue,
+    Unit,
+    Variant,
+    VariantMedia,
 )
 
 
@@ -26,7 +26,7 @@ class ProductVariantCreateUpdateSerializer(serializers.ModelSerializer):
     )
 
     class Meta:
-        model = ProductVariant
+        model = Variant
         fields = (
             "id",
             "product",
@@ -45,9 +45,9 @@ class ProductVariantCreateUpdateSerializer(serializers.ModelSerializer):
     def _get_product_media_type(self, file):
         mime, _ = mimetypes.guess_type(file.name)
         if mime and mime.startswith("image/"):
-            return ProductVariantMedia.ProductMediaType.PHOTO
+            return VariantMedia.ProductMediaType.PHOTO
         elif mime and mime.startswith("video/"):
-            return ProductVariantMedia.ProductMediaType.VIDEO
+            return VariantMedia.ProductMediaType.VIDEO
         raise ValidationError(
             message="File should be photo or video",
             message_key="file_should_be_photo_or_video",
@@ -57,7 +57,7 @@ class ProductVariantCreateUpdateSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         for file in files:
             product_media_type = self._get_product_media_type(file)
-            ProductVariantMedia.objects.create(
+            VariantMedia.objects.create(
                 product_variant=variant,
                 user=request.user,
                 file=file,
@@ -76,7 +76,7 @@ class ProductVariantCreateUpdateSerializer(serializers.ModelSerializer):
             )
 
             for opt in options:
-                option, _ = AttributeOption.objects.get_or_create(
+                option, _ = AttributeValue.objects.get_or_create(
                     attribute=attribute, value=opt
                 )
                 option_ids.append(option.id)
@@ -88,7 +88,7 @@ class ProductVariantCreateUpdateSerializer(serializers.ModelSerializer):
         options = validated_data.pop("options", [])
         attributes_data = validated_data.pop("attributes", [])
 
-        variant = ProductVariant.objects.create(**validated_data)
+        variant = Variant.objects.create(**validated_data)
         variant.options.set(options)
         self._handle_medias(variant, files)
 
@@ -142,5 +142,5 @@ class UnitOfMeasureListSerializer(serializers.Serializer):
 
 class UnitOfMeasureCreateUpdateSerializer(serializers.ModelSerializer):
     class Meta:
-        model = UnitOfMeasure
+        model = Unit
         fields = ("id", "name", "symbol")
