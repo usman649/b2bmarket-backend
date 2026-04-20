@@ -38,16 +38,72 @@ class Category(CreatedUpdatedAbstractModel):
         return list(reversed(breadcrumbs))
 
 
-class UnitOfMeasure(CreatedUpdatedAbstractModel):
-    name = models.CharField(max_length=64)
-    symbol = models.CharField(max_length=16)
+class Unit(CreatedUpdatedAbstractModel):
+    class Unit(models.TextChoices):
+        PCS = "pcs", _("Pieces")
+        SET = "set", _("Set")
+        PAIR = "pair", _("Pair")
+        PACK = "pack", _("Pack")
+        BOX = "box", _("Box")
+
+        KG = "kg", _("Kilogram")
+        G = "g", _("Gram")
+        TON = "ton", _("Ton")
+
+        M = "m", _("Meter")
+        CM = "cm", _("Centimeter")
+        MM = "mm", _("Millimeter")
+
+        M2 = "m2", _("Square meter")
+
+        L = "l", _("Liter")
+        ML = "ml", _("Milliliter")
+
+    unit = models.CharField(max_length=50, choices=Unit.choices, default=Unit.PCS)
 
     class Meta:
-        verbose_name = "Unit of measure"
-        verbose_name_plural = "Unit of measures"
+        verbose_name = "Unit"
+        verbose_name_plural = "Units"
 
     def __str__(self):
-        return self.symbol
+        return self.unit
+
+
+class AttributeUnit(CreatedUpdatedAbstractModel):
+    class Unit(models.TextChoices):
+        KB = "kb", _("Kilobyte")
+        MB = "mb", _("Megabyte")
+        GB = "gb", _("Gigabyte")
+        TB = "tb", _("Terabyte")
+
+        INCH = "inch", _("Inch")
+
+        W = "w", _("Watt")
+        KW = "kw", _("Kilowatt")
+        MAH = "mah", _("mAh")
+
+        HZ = "hz", _("Hertz")
+        KHZ = "khz", _("Kilohertz")
+        MHZ = "mhz", _("Megahertz")
+        GHZ = "ghz", _("Gigahertz")
+
+        C = "c", _("Celsius")
+
+        S = "s", _("Second")
+        MIN = "min", _("Minute")
+        H = "h", _("Hour")
+
+        MM = "mm", _("Millimeter")
+        CM = "cm", _("Centimeter")
+
+    unit = models.CharField(max_length=50, choices=Unit.choices, default=Unit.GB)
+
+    class Meta:
+        verbose_name = "Attribute unit"
+        verbose_name_plural = "Attribute units"
+
+    def __str__(self):
+        return self.unit
 
 
 class Product(CreatedUpdatedAbstractModel):
@@ -62,12 +118,14 @@ class Product(CreatedUpdatedAbstractModel):
         ON_REQUEST = "on_request", _("On request")  # Narx so'rov bo'yicha
 
     name = models.CharField(max_length=255)
-    description = models.TextField()
     owner = models.ForeignKey(
         "company.Company", on_delete=models.CASCADE, related_name="owner_products"
     )
     category = models.ForeignKey(
-        "product.Category", on_delete=models.CASCADE, related_name="category_products"
+        "product.Category",
+        on_delete=models.CASCADE,
+        related_name="category_products",
+        null=True,
     )
     sku = models.CharField(max_length=255)
     image = models.FileField(upload_to="products/files/", null=True)
@@ -90,7 +148,7 @@ class Product(CreatedUpdatedAbstractModel):
     is_active = models.BooleanField(default=True)
     moq = models.PositiveIntegerField()
     moq_unit = models.ForeignKey(
-        "product.UnitOfMeasure",
+        "product.Unit",
         on_delete=models.SET_NULL,
         null=True,
         related_name="moq_unit_products",
@@ -110,8 +168,8 @@ class Product(CreatedUpdatedAbstractModel):
         return self.name
 
 
-class ProductVariantMedia(CreatedUpdatedAbstractModel):
-    class ProductMediaType(models.TextChoices):
+class VariantMedia(CreatedUpdatedAbstractModel):
+    class MediaType(models.TextChoices):
         PHOTO = "photo", _("Photo")
         VIDEO = "video", _("Video")
 
@@ -121,13 +179,13 @@ class ProductVariantMedia(CreatedUpdatedAbstractModel):
         related_name="user_product_variant_medias",
     )
     product_variant = models.ForeignKey(
-        "product.ProductVariant",
+        "product.Variant",
         on_delete=models.CASCADE,
         related_name="product_variant_medias",
     )
     file = models.FileField(upload_to="products/files/")
     product_media_type = models.CharField(
-        max_length=10, choices=ProductMediaType.choices, default=ProductMediaType.PHOTO
+        max_length=10, choices=MediaType.choices, default=MediaType.PHOTO
     )
 
     class Meta:
@@ -138,22 +196,15 @@ class ProductVariantMedia(CreatedUpdatedAbstractModel):
         return f"{self.user} - {self.product_variant.product.name} - {self.file}"
 
 
-class ProductVariant(CreatedUpdatedAbstractModel):
+class Variant(CreatedUpdatedAbstractModel):
     product = models.ForeignKey(
-        Product, on_delete=models.CASCADE, related_name="product_variants"
+        "product.Product", on_delete=models.CASCADE, related_name="product_variants"
     )
+    description = models.TextField(blank=True, default="")
     sku_variant = models.CharField(
         max_length=150,
         blank=True,
     )
-
-    options = models.ManyToManyField(
-        "product.AttributeOption", blank=True, related_name="options_product_variants"
-    )
-    color = models.CharField(max_length=100, blank=True)
-    size = models.CharField(max_length=100, blank=True)
-    material = models.CharField(max_length=100, blank=True)
-
     price_override = models.DecimalField(
         max_digits=14,
         decimal_places=2,
@@ -170,11 +221,11 @@ class ProductVariant(CreatedUpdatedAbstractModel):
         verbose_name_plural = "Product variants"
 
     def __str__(self):
-        return f"{self.product.name} - {self.color} - {self.size} - {self.material}"
+        return f"{self.product.name}"
 
 
 class Attribute(CreatedUpdatedAbstractModel):
-    class AttributeType(models.TextChoices):
+    class Type(models.TextChoices):
         TEXT = "text", _("Text")
         NUMBER = (
             "number",
@@ -192,16 +243,17 @@ class Attribute(CreatedUpdatedAbstractModel):
         max_length=200,
     )
     attribute_type = models.CharField(
-        max_length=20, choices=AttributeType.choices, default=AttributeType.TEXT
+        max_length=20, choices=Type.choices, default=Type.TEXT
     )
     unit = models.ForeignKey(
-        "product.UnitOfMeasure", on_delete=models.SET_NULL, null=True
+        "product.AttributeUnit", on_delete=models.SET_NULL, null=True
     )
 
-    categories = models.ManyToManyField(
+    category = models.ForeignKey(
         "product.Category",
         related_name="attributes",
-        blank=True,
+        on_delete=models.CASCADE,
+        null=True,
     )
     is_filterable = models.BooleanField(
         default=True,
@@ -212,21 +264,45 @@ class Attribute(CreatedUpdatedAbstractModel):
         verbose_name_plural = "Attributes"
 
     def __str__(self):
-        return f"{self.categories} - {self.name}"
+        return f"{self.category} - {self.name}"
 
 
-class AttributeOption(CreatedUpdatedAbstractModel):
+class AttributeValue(CreatedUpdatedAbstractModel):
     attribute = models.ForeignKey(
-        "product.Attribute", on_delete=models.CASCADE, related_name="attribute_options"
+        "product.Attribute", on_delete=models.CASCADE, related_name="attribute_values"
     )
     value = models.CharField(max_length=255)
 
     class Meta:
-        verbose_name = "Attribute option"
-        verbose_name_plural = "Attribute options"
+        verbose_name = "Attribute value"
+        verbose_name_plural = "Attribute values"
 
     def __str__(self):
         return f"{self.attribute} - {self.value}"
+
+
+class Characteristic(CreatedUpdatedAbstractModel):
+    product_variant = models.ForeignKey("product.Variant", on_delete=models.CASCADE)
+    name = models.CharField(max_length=255)
+    value = models.CharField(max_length=255)
+
+    def __str__(self):
+        return self.name
+
+
+class ProductAttributeValue(CreatedUpdatedAbstractModel):
+    product = models.ForeignKey(
+        "product.Variant",
+        on_delete=models.CASCADE,
+        related_name="product_attribute_values",
+    )
+    attribute = models.ForeignKey("product.Attribute", on_delete=models.CASCADE)
+    attribute_value = models.ForeignKey(
+        "product.AttributeValue", on_delete=models.CASCADE
+    )
+
+    class Meta:
+        unique_together = ("product", "attribute", "attribute_value")
 
 
 class Favourite(CreatedUpdatedAbstractModel):

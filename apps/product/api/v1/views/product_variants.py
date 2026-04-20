@@ -5,8 +5,8 @@ from rest_framework.views import APIView
 from apps.product.api.v1.serializers.product_variants import (
     ProductVariantCreateUpdateSerializer,
     ProductVariantListSerializer,
+    UnitListSerializer,
     UnitOfMeasureCreateUpdateSerializer,
-    UnitOfMeasureListSerializer,
 )
 from apps.product.api.v1.services.product_variants import (
     ProductVariantService,
@@ -48,7 +48,7 @@ class UnitOfMeasureListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
     @swagger_auto_schema(
-        responses={200: UnitOfMeasureListSerializer},
+        responses={200: UnitListSerializer},
         tags=["Unit of measure"],
         operation_description="API to get all units of measure",
     )
@@ -58,7 +58,7 @@ class UnitOfMeasureListCreateView(APIView):
         )
 
     @swagger_auto_schema(
-        responses={200: UnitOfMeasureListSerializer},
+        responses={200: UnitListSerializer},
         request_body=UnitOfMeasureCreateUpdateSerializer,
         tags=["Unit of measure"],
         operation_description="API to get all units of measure",
@@ -73,7 +73,7 @@ class UnitOfMeasureUpdateDeleteView(APIView):
     permission_classes = [IsAuthenticated]
 
     @swagger_auto_schema(
-        responses={200: UnitOfMeasureListSerializer},
+        responses={200: UnitListSerializer},
         request_body=UnitOfMeasureCreateUpdateSerializer,
         tags=["Unit of measure"],
         operation_description="API to update certain unit of measure",

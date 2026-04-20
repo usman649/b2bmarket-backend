@@ -1,4 +1,4 @@
-from apps.product.models import Cart, CartItem, ProductVariant
+from apps.product.models import Cart, CartItem, Variant
 
 
 class CartRepository:
@@ -81,7 +81,7 @@ class CartRepository:
         return cart
 
     def get_product_variant(self, product):
-        return ProductVariant.objects.filter(product=product).first()
+        return Variant.objects.filter(product=product).first()
 
     def get_product_variant_by_product_id(self, product_id):
-        return ProductVariant.objects.filter(product_id=product_id).first()
+        return Variant.objects.filter(product_id=product_id).first()

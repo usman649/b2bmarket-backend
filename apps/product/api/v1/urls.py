@@ -1,12 +1,13 @@
 from django.urls import path
 
-from apps.product.api.v1.views.attribute import (
-    AttributeCreateListView,
-    AttributeDetailUpdateDeleteView,
-    AttributeOptionCreateListView,
-    AttributeOptionDetailUpdateDeleteView,
-)
-from apps.product.api.v1.views.attributes import AttributeListView
+# from apps.product.api.v1.views.attribute_options import (
+#     AttributeOptionCreateListView,
+#     AttributeOptionDetailUpdateDeleteView,
+# )
+# from apps.product.api.v1.views.attributes import (
+#     AttributeCreateListView,
+#     AttributeDetailUpdateDeleteView,
+# )
 from apps.product.api.v1.views.cart import CartAPIView, CartUpdateDeleteAPIView
 from apps.product.api.v1.views.categories import (
     CategoryBreadcrumbView,
@@ -78,25 +79,29 @@ urlpatterns = [
         "cart/<int:pk>/", CartUpdateDeleteAPIView.as_view(), name="cart-delete-update"
     ),
     # attributes
-    path(
-        "attribute/",
-        AttributeListView.as_view(),
-        name="attribute-list",
-    ),
-    path("attribute/", AttributeCreateListView.as_view(), name="attribute-list-create"),
-    path(
-        "attribute/<int:id>/",
-        AttributeDetailUpdateDeleteView.as_view(),
-        name="attribute-update-delete",
-    ),
-    path(
-        "attribute/option/",
-        AttributeOptionCreateListView.as_view(),
-        name="attribute-option-list-create",
-    ),
-    path(
-        "attribute/option/<int:id>/",
-        AttributeOptionDetailUpdateDeleteView.as_view(),
-        name="attribute-option-update-delete",
-    ),
+    # path(
+    #     "attribute/",
+    #     AttributeCreateListView.as_view(),
+    #     name="attribute-list",
+    # ),
+    # path(
+    #     "attribute/",
+    #     AttributeCreateListView.as_view(),
+    #     name="attribute-list-create"
+    # ),
+    # path(
+    #     "attribute/<int:id>/",
+    #     AttributeDetailUpdateDeleteView.as_view(),
+    #     name="attribute-update-delete",
+    # ),
+    # path(
+    #     "attribute/option/",
+    #     AttributeOptionCreateListView.as_view(),
+    #     name="attribute-option-list-create",
+    # ),
+    # path(
+    #     "attribute/option/<int:id>/",
+    #     AttributeOptionDetailUpdateDeleteView.as_view(),
+    #     name="attribute-option-update-delete",
+    # ),
 ]

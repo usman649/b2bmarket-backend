@@ -2,15 +2,18 @@ from django.contrib import admin
 
 from apps.product.models import (
     Attribute,
-    AttributeOption,
+    AttributeUnit,
+    AttributeValue,
     Cart,
     CartItem,
     Category,
+    Characteristic,
     Favourite,
     Product,
-    ProductVariant,
-    ProductVariantMedia,
-    UnitOfMeasure,
+    ProductAttributeValue,
+    Unit,
+    Variant,
+    VariantMedia,
 )
 
 
@@ -21,10 +24,18 @@ class CategoryAdmin(admin.ModelAdmin):
     list_filter = ("is_leaf", "level")
 
 
-@admin.register(UnitOfMeasure)
-class UnitOfMeasureAdmin(admin.ModelAdmin):
-    list_display = ("id", "name", "symbol")
-    search_fields = ("name", "symbol")
+@admin.register(Unit)
+class UnitAdmin(admin.ModelAdmin):
+    list_display = ("id", "unit")
+    search_fields = ("unit",)
+    list_filter = ("unit",)
+
+
+@admin.register(AttributeUnit)
+class AttributeUnitAdmin(admin.ModelAdmin):
+    list_display = ("id", "unit")
+    search_fields = ("unit",)
+    list_filter = ("unit",)
 
 
 @admin.register(Product)
@@ -34,13 +45,13 @@ class ProductAdmin(admin.ModelAdmin):
     search_fields = ("name", "sku")
 
 
-class ProductVariantMediaInline(admin.TabularInline):
-    model = ProductVariantMedia
+class VariantMediaInline(admin.TabularInline):
+    model = VariantMedia
     extra = 1
 
 
-@admin.register(ProductVariant)
-class ProductVariantAdmin(admin.ModelAdmin):
+@admin.register(Variant)
+class VariantAdmin(admin.ModelAdmin):
     list_display = (
         "id",
         "product",
@@ -52,7 +63,7 @@ class ProductVariantAdmin(admin.ModelAdmin):
     list_filter = ("is_active",)
     search_fields = ("product__name", "sku_variant")
 
-    inlines = [ProductVariantMediaInline]
+    inlines = [VariantMediaInline]
 
 
 @admin.register(Attribute)
@@ -60,13 +71,23 @@ class AttributeAdmin(admin.ModelAdmin):
     list_display = ("id", "name", "attribute_type", "is_filterable")
     list_filter = ("attribute_type", "is_filterable")
     search_fields = ("name",)
-    filter_horizontal = ("categories",)
 
 
-@admin.register(AttributeOption)
-class AttributeOptionAdmin(admin.ModelAdmin):
+@admin.register(AttributeValue)
+class AttributeValueAdmin(admin.ModelAdmin):
     list_display = ("id", "attribute__name", "value")
-    search_fields = ("key", "value", "attribute__name")
+    search_fields = ("value", "attribute__name")
+
+
+@admin.register(Characteristic)
+class CharacteristicAdmin(admin.ModelAdmin):
+    list_display = ("id", "name", "value")
+    search_fields = ("id", "name", "value")
+
+
+@admin.register(ProductAttributeValue)
+class ProductAttributeValue(admin.ModelAdmin):
+    list_display = ("id", "product", "attribute", "attribute_value")
 
 
 @admin.register(Favourite)

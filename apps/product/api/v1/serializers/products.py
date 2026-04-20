@@ -2,75 +2,59 @@ from rest_framework import serializers
 
 from apps.product.models import (
     Attribute,
+    AttributeUnit,
     Product,
-    ProductVariantMedia,
+    Unit,
 )
 
 
 class CategoryBaseSerializer(serializers.Serializer):
     id = serializers.IntegerField()
-    image = serializers.CharField()
-    code = serializers.CharField()
-    parent = serializers.IntegerField()
-    level = serializers.IntegerField()
-    is_leaf = serializers.BooleanField()
     name = serializers.CharField()
-    is_active = serializers.BooleanField
 
 
-class UnitOfMeasureBaseSerialzer(serializers.Serializer):
+class UnitBaseSerialzer(serializers.Serializer):
     id = serializers.IntegerField()
-    name = serializers.CharField()
-    symbol = serializers.CharField()
+    unit = serializers.ChoiceField(choices=Unit.Unit.choices)
 
 
-class ProductVariantMediaBaseSerializer(serializers.Serializer):
+class AttributeUnitBaseSerializer(serializers.Serializer):
     id = serializers.IntegerField()
-    user = serializers.IntegerField(source="user.id")
-    product_variant = serializers.IntegerField(source="product_variant.id")
-    file = serializers.FileField()
-    product_media_type = serializers.ChoiceField(
-        choices=ProductVariantMedia.ProductMediaType.choices
-    )
-
-
-class AttributeOptionBaseSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    value = serializers.CharField()
-
-
-class AttributeBaseSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    name = serializers.CharField()
-    attribute_type = serializers.ChoiceField(choices=Attribute.AttributeType.choices)
-    unit = UnitOfMeasureBaseSerialzer()
-    is_filterable = serializers.BooleanField()
-
-
-class AttributeOptionWithAttributeSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    value = serializers.CharField()
-    attribute = AttributeBaseSerializer()
-
-
-class ProductVariantBaseSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    sku_variant = serializers.CharField()
-    color = serializers.CharField()
-    size = serializers.CharField()
-    material = serializers.CharField()
-    price_override = serializers.DecimalField(max_digits=55, decimal_places=2)
-    medias = ProductVariantMediaBaseSerializer(
-        many=True, source="product_variant_medias"
-    )
-    moq_override = serializers.IntegerField()
-    stock_quantity = serializers.IntegerField()
-    options = AttributeOptionWithAttributeSerializer(many=True)
+    unit = serializers.ChoiceField(choices=AttributeUnit.Unit.choices)
 
 
 class IndustryBaseSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     name = serializers.CharField()
+
+
+class AttributeValueBaseSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    value = serializers.CharField()
+
+
+class ProductAttributeValueSerializer(serializers.Serializer):
+    id = serializers.IntegerField(source="attribute.id")
+    name = serializers.CharField(source="attribute.name")
+    attribute_type = serializers.ChoiceField(
+        source="attribute.attribute_type", choices=Attribute.Type.choices
+    )
+    unit = AttributeUnitBaseSerializer(source="attribute.unit")
+    category = serializers.IntegerField(source="attribute.category_id")
+    is_filterable = serializers.BooleanField(source="attribute.is_filterable")
+    value = AttributeValueBaseSerializer(source="attribute_value")
+
+
+class VariantBaseSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    moq_override = serializers.IntegerField()
+    price_override = serializers.DecimalField(max_digits=14, decimal_places=2)
+    sku_variant = serializers.CharField()
+    stock_quantity = serializers.IntegerField()
+    attributes = ProductAttributeValueSerializer(
+        many=True, source="product_attribute_values"
+    )
+    is_active = serializers.BooleanField()
 
 
 class ProductListSerializer(serializers.Serializer):
@@ -83,18 +67,14 @@ class ProductListSerializer(serializers.Serializer):
     price_max = serializers.DecimalField(max_digits=55, decimal_places=2)
     image = serializers.FileField()
     moq = serializers.IntegerField()
-    moq_unit = UnitOfMeasureBaseSerialzer()
+    moq_unit = UnitBaseSerialzer()
     lead_time_min = serializers.IntegerField()
     lead_time_max = serializers.IntegerField()
     industries = IndustryBaseSerializer(many=True, source="owner.industries")
-    variants = ProductVariantBaseSerializer(many=True, source="product_variants")
+    variants = serializers.IntegerField(source="product_variants.count")
     image = serializers.FileField()
     updated_at = serializers.DateTimeField()
     created_at = serializers.DateTimeField()
-
-    def get_product_variants(self, obj):
-        active_variants = obj.product_variants.filter(is_active=True)
-        return ProductVariantBaseSerializer(active_variants, many=True).data
 
 
 class ProductCreateUpdateSerializer(serializers.ModelSerializer):
@@ -105,9 +85,6 @@ class ProductCreateUpdateSerializer(serializers.ModelSerializer):
             "name_uz",
             "name_ru",
             "name_en",
-            "description_uz",
-            "description_ru",
-            "description_en",
             "category",
             "sku",
             "image",
@@ -115,13 +92,22 @@ class ProductCreateUpdateSerializer(serializers.ModelSerializer):
             "price_type",
             "price_min",
             "price_max",
-            "is_active",
             "moq",
             "moq_unit",
             "lead_time_min",
             "lead_time_max",
+            "is_active",
         )
 
 
 class ProductDetailSerializer(ProductListSerializer):
-    category = CategoryBaseSerializer(read_only=True)
+    category = CategoryBaseSerializer()
+    variants = VariantBaseSerializer(many=True, source="product_variants")
+
+
+class ProductSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    description = serializers.CharField()
+    owner = serializers.IntegerField(read_only=True, source="owner.id")
+    category = serializers.IntegerField(read_only=True, source="category.id")
