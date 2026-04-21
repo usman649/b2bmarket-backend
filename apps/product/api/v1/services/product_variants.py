@@ -8,8 +8,8 @@ from apps.product.api.v1.repositories.product_variants import (
 from apps.product.api.v1.serializers.product_variants import (
     ProductVariantCreateUpdateSerializer,
     ProductVariantListSerializer,
+    UnitListSerializer,
     UnitOfMeasureCreateUpdateSerializer,
-    UnitOfMeasureListSerializer,
 )
 
 
@@ -59,7 +59,7 @@ class UnitOfMeasureService(BaseService):
         units_of_measure = self.db.get_units_of_measure()
         return self.get_paginated_response(
             units_of_measure,
-            UnitOfMeasureListSerializer,
+            UnitListSerializer,
             context={"request": self.request},
         )
 
@@ -71,7 +71,7 @@ class UnitOfMeasureService(BaseService):
         unit_of_measure = serializer.save()
         return self.get_response_object(
             unit_of_measure,
-            UnitOfMeasureListSerializer,
+            UnitListSerializer,
             context={"request": self.request},
             status_code=status.HTTP_201_CREATED,
         )
@@ -99,6 +99,6 @@ class UnitOfMeasureService(BaseService):
         new_unit_of_measure = serializer.save()
         return self.get_response_object(
             new_unit_of_measure,
-            UnitOfMeasureListSerializer,
+            UnitListSerializer,
             context={"request": self.request},
         )

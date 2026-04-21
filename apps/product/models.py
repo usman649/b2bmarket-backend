@@ -118,7 +118,6 @@ class Product(CreatedUpdatedAbstractModel):
         ON_REQUEST = "on_request", _("On request")  # Narx so'rov bo'yicha
 
     name = models.CharField(max_length=255)
-    description = models.TextField()
     owner = models.ForeignKey(
         "company.Company", on_delete=models.CASCADE, related_name="owner_products"
     )
@@ -129,6 +128,7 @@ class Product(CreatedUpdatedAbstractModel):
         null=True,
     )
     sku = models.CharField(max_length=255)
+    image = models.FileField(upload_to="products/files/", null=True)
     product_type = models.CharField(
         max_length=20,
         choices=ProductType.choices,
@@ -200,6 +200,7 @@ class Variant(CreatedUpdatedAbstractModel):
     product = models.ForeignKey(
         "product.Product", on_delete=models.CASCADE, related_name="product_variants"
     )
+    description = models.TextField(blank=True, default="")
     sku_variant = models.CharField(
         max_length=150,
         blank=True,
@@ -290,7 +291,11 @@ class Characteristic(CreatedUpdatedAbstractModel):
 
 
 class ProductAttributeValue(CreatedUpdatedAbstractModel):
-    product = models.ForeignKey("product.Product", on_delete=models.CASCADE)
+    product = models.ForeignKey(
+        "product.Variant",
+        on_delete=models.CASCADE,
+        related_name="product_attribute_values",
+    )
     attribute = models.ForeignKey("product.Attribute", on_delete=models.CASCADE)
     attribute_value = models.ForeignKey(
         "product.AttributeValue", on_delete=models.CASCADE

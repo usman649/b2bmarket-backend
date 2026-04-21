@@ -10,7 +10,6 @@ class CategoryListSerializer(serializers.Serializer):
     name_ru = serializers.CharField()
     name_en = serializers.CharField()
     code = serializers.CharField()
-    slug = serializers.CharField()
     parent = serializers.IntegerField(source="parent_id", allow_null=True)
     level = serializers.IntegerField()
     is_leaf = serializers.BooleanField()
@@ -36,14 +35,13 @@ class CategoryCreateSerializer(serializers.ModelSerializer):
 class CategoryBreadcrumbHelperSerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
-        fields = ("id", "name", "slug")
+        fields = ("id", "name")
 
 
 class CategoryBreadcrumbSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     name = serializers.CharField()
     parent = serializers.IntegerField()
-    slug = serializers.CharField()
     breadcrumbs = serializers.SerializerMethodField()
 
     def get_breadcrumbs(self, obj):

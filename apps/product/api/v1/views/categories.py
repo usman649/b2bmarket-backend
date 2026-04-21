@@ -16,7 +16,7 @@ class CategoryListCreateView(APIView):
 
     @swagger_auto_schema(
         responses={200: CategoryListSerializer},
-        tags=["Product"],
+        tags=["Category"],
         operation_description="All not children categories list",
     )
     def get(self, request, *args, **kwargs):
@@ -25,7 +25,7 @@ class CategoryListCreateView(APIView):
     @swagger_auto_schema(
         responses={200: CategoryListSerializer},
         request_body=CategoryCreateSerializer,
-        tags=["Product"],
+        tags=["Category"],
         operation_description="API to create category",
     )
     def post(self, request, *args, **kwargs):
@@ -37,7 +37,7 @@ class CategoryChildListUpdateDeleteView(APIView):
 
     @swagger_auto_schema(
         responses={200: CategoryListSerializer},
-        tags=["Product"],
+        tags=["Category"],
         operation_description="All children categories list (according to category ID)",
     )
     def get(self, request, *args, **kwargs):
@@ -46,14 +46,14 @@ class CategoryChildListUpdateDeleteView(APIView):
     @swagger_auto_schema(
         responses={200: CategoryListSerializer},
         request_body=CategoryUpdateSerializer,
-        tags=["Product"],
+        tags=["Category"],
         operation_description="Category update by ID",
     )
     def patch(self, request, *args, **kwargs):
         return CategoryService(request=request).update_category(*args, **kwargs)
 
     @swagger_auto_schema(
-        tags=["Product"], operation_description="Category delete by ID"
+        tags=["Category"], operation_description="Category delete by ID"
     )
     def delete(self, request, *args, **kwargs):
         return CategoryService(request=request).delete_category(*args, **kwargs)
@@ -64,7 +64,7 @@ class CategoryBreadcrumbView(APIView):
 
     @swagger_auto_schema(
         responses={200: CategoryBreadcrumbSerializer},
-        tags=["Product"],
+        tags=["Category"],
         operation_description="API to get breadcrumb of "
         "certain category according to its ID",
     )

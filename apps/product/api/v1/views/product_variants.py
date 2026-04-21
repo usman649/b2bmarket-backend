@@ -5,8 +5,8 @@ from rest_framework.views import APIView
 from apps.product.api.v1.serializers.product_variants import (
     ProductVariantCreateUpdateSerializer,
     ProductVariantListSerializer,
+    UnitListSerializer,
     UnitOfMeasureCreateUpdateSerializer,
-    UnitOfMeasureListSerializer,
 )
 from apps.product.api.v1.services.product_variants import (
     ProductVariantService,
@@ -20,7 +20,7 @@ class ProductVariantCreateView(APIView):
     @swagger_auto_schema(
         responses={201: ProductVariantListSerializer},
         request_body=ProductVariantCreateUpdateSerializer,
-        tags=["Product"],
+        tags=["Product variant"],
         operation_description="API to create product variant for product",
     )
     def post(self, request, *args, **kwargs):
@@ -35,7 +35,7 @@ class ProductVariantUpdateView(APIView):
     @swagger_auto_schema(
         responses={200: ProductVariantListSerializer},
         request_body=ProductVariantCreateUpdateSerializer,
-        tags=["Product"],
+        tags=["Product variant"],
         operation_description="API to update certain product variant of product",
     )
     def patch(self, request, *args, **kwargs):
@@ -48,8 +48,8 @@ class UnitOfMeasureListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
     @swagger_auto_schema(
-        responses={200: UnitOfMeasureListSerializer},
-        tags=["Product"],
+        responses={200: UnitListSerializer},
+        tags=["Unit of measure"],
         operation_description="API to get all units of measure",
     )
     def get(self, request, *args, **kwargs):
@@ -58,9 +58,9 @@ class UnitOfMeasureListCreateView(APIView):
         )
 
     @swagger_auto_schema(
-        responses={200: UnitOfMeasureListSerializer},
+        responses={200: UnitListSerializer},
         request_body=UnitOfMeasureCreateUpdateSerializer,
-        tags=["Product"],
+        tags=["Unit of measure"],
         operation_description="API to get all units of measure",
     )
     def post(self, request, *args, **kwargs):
@@ -73,9 +73,9 @@ class UnitOfMeasureUpdateDeleteView(APIView):
     permission_classes = [IsAuthenticated]
 
     @swagger_auto_schema(
-        responses={200: UnitOfMeasureListSerializer},
+        responses={200: UnitListSerializer},
         request_body=UnitOfMeasureCreateUpdateSerializer,
-        tags=["Product"],
+        tags=["Unit of measure"],
         operation_description="API to update certain unit of measure",
     )
     def patch(self, request, *args, **kwargs):
@@ -84,7 +84,8 @@ class UnitOfMeasureUpdateDeleteView(APIView):
         )
 
     @swagger_auto_schema(
-        tags=["Product"], operation_description="API to delete certain unit of measure"
+        tags=["Unit of measure"],
+        operation_description="API to delete certain unit of measure",
     )
     def delete(self, request, *args, **kwargs):
         return UnitOfMeasureService(request=request).delete_unit_of_measure(
