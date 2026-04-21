@@ -15,6 +15,19 @@ class CategoryService(BaseService):
         super().__init__(request)
         self.db = CategoryRepository()
 
+    def get_public_category(self, *args, **kwargs):
+        category_id = kwargs.get("id")
+        category = self.db.get_public_category(category_id)
+        return self.get_response_object(
+            category, CategoryListSerializer, context={"request": self.request}
+        )
+
+    def get_public_categories(self, *args, **kwargs):
+        categories = self.db.get_public_categories()
+        return self.get_paginated_response(
+            categories, CategoryListSerializer, context={"request": self.request}
+        )
+
     def get_categories(self, *args, **kwargs):
         categories = self.db.get_categories()
         return self.get_paginated_response(

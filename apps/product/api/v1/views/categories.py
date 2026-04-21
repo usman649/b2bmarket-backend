@@ -1,5 +1,5 @@
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.views import APIView
 
 from apps.product.api.v1.serializers.categories import (
@@ -10,6 +10,28 @@ from apps.product.api.v1.serializers.categories import (
 )
 from apps.product.api.v1.services.categories import CategoryService
 
+
+class CategoryPublicDetailView(APIView):
+    permission_classes = [AllowAny]
+
+    @swagger_auto_schema(
+        responses={200: CategoryListSerializer},
+        tags=["Category"],
+        operation_description="Public category detail",
+    )
+    def get(self, request, *args, **kwargs):
+        return CategoryService(request=request).get_public_category(*args, **kwargs)
+
+class CategoriesPublicListView(APIView):
+    permission_classes = [AllowAny]
+
+    @swagger_auto_schema(
+        responses={200: CategoryListSerializer},
+        tags=["Category"],
+        operation_description="All public categories list",
+    )
+    def get(self, request, *args, **kwargs):
+        return CategoryService(request=request).get_public_categories(*args, **kwargs)
 
 class CategoryListCreateView(APIView):
     permission_classes = [IsAuthenticated]
