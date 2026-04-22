@@ -106,6 +106,6 @@ class ActiveCategoryBreadcrumbView(APIView):
     )
 
     def get(self, request, *args, **kwargs):
-        return CategoryService(request=request).get_acitve_category_breadcrumbs(
+        return CategoryService(request=request).get_public_category_breadcrumbs(
             *args, **kwargs
         )

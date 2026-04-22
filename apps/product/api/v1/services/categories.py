@@ -61,9 +61,9 @@ class CategoryService(BaseService):
             category, CategoryBreadcrumbSerializer, context={"request": self.request}
         )
 
-    def get_acitve_category_breadcrumbs(self, *args, **kwargs):
+    def get_public_category_breadcrumbs(self, *args, **kwargs):
         category_id = kwargs.get("id")
-        category = self.db.get_active_category(category_id)
+        category = self.db.get_public_category(category_id)
         return self.get_response_object(
             category, CategoryBreadcrumbSerializer, context={"request": self.request}
         )

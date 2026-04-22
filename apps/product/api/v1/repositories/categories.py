@@ -27,7 +27,7 @@ class CategoryRepository:
             )
         return category
 
-    def get_active_category(self, category_id):
+    def get_public_category(self, category_id):
         category = Category.objects.filter(id=category_id, is_active=True).first()
         if not category:
             raise ObjectNotFoundException(
