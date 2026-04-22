@@ -18,14 +18,14 @@ class CategoryService(BaseService):
     def get_public_child_categories(self, *args, **kwargs):
         category_id = kwargs.get("id")
         categories = self.db.get_public_child_categories(category_id)
-        return self.get_paginated_response(
-            categories, CategoryListSerializer, context={"request": self.request}
+        return self.get_response(
+            categories, CategoryListSerializer, many=True, context={"request": self.request}
         )
 
     def get_public_categories(self, *args, **kwargs):
         categories = self.db.get_public_categories()
-        return self.get_paginated_response(
-            categories, CategoryListSerializer, context={"request": self.request}
+        return self.get_response(
+            categories, CategoryListSerializer, many=True, context={"request": self.request}
         )
 
     def get_categories(self, *args, **kwargs):
@@ -57,6 +57,13 @@ class CategoryService(BaseService):
     def get_category_breadcrumbs(self, *args, **kwargs):
         category_id = kwargs.get("id")
         category = self.db.get_category(category_id)
+        return self.get_response_object(
+            category, CategoryBreadcrumbSerializer, context={"request": self.request}
+        )
+
+    def get_acitve_category_breadcrumbs(self, *args, **kwargs):
+        category_id = kwargs.get("id")
+        category = self.db.get_active_category(category_id)
         return self.get_response_object(
             category, CategoryBreadcrumbSerializer, context={"request": self.request}
         )

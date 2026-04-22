@@ -26,3 +26,11 @@ class CategoryRepository:
                 message="Category not found", message_key="category_not_found"
             )
         return category
+
+    def get_active_category(self, category_id):
+        category = Category.objects.filter(id=category_id, is_active=True).first()
+        if not category:
+            raise ObjectNotFoundException(
+                message="Category not found", message_key="category_not_found"
+            )
+        return category
