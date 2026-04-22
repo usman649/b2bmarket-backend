@@ -17,15 +17,13 @@ from apps.product.api.v1.views.categories import (
     CategoryPublicDetailView,
 )
 from apps.product.api.v1.views.favourite import FavouriteAPIView
-from apps.product.api.v1.views.product_variants import (
-    ProductVariantCreateView,
-    ProductVariantUpdateView,
-    UnitOfMeasureListCreateView,
-    UnitOfMeasureUpdateDeleteView,
-)
 from apps.product.api.v1.views.products import (
     ProductDetailUpdateDeleteView,
     ProductListCreateView,
+)
+from apps.product.api.v1.views.variants import (
+    ProductVariantCreateView,
+    ProductVariantUpdateDeleteView,
 )
 
 urlpatterns = [
@@ -64,25 +62,14 @@ urlpatterns = [
     ),
     # product variants
     path(
-        "variant/",
+        "variants/",
         ProductVariantCreateView.as_view(),
         name="product-variant-create",
     ),
     path(
-        "variant/<int:id>/",
-        ProductVariantUpdateView.as_view(),
-        name="product-variant-update",
-    ),
-    # unit of measure
-    path(
-        "unit-of-measure/",
-        UnitOfMeasureListCreateView.as_view(),
-        name="unit-of-measure-list-create",
-    ),
-    path(
-        "unit-of-measure/<int:id>/",
-        UnitOfMeasureUpdateDeleteView.as_view(),
-        name="unit-of-measure-update-delete",
+        "variants/<int:id>/",
+        ProductVariantUpdateDeleteView.as_view(),
+        name="product-variant-update-delete",
     ),
     # favourite and cart
     path("favourite/", FavouriteAPIView.as_view(), name="favourite"),
