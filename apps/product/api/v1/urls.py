@@ -26,6 +26,7 @@ from apps.product.api.v1.views.product_variants import (
 from apps.product.api.v1.views.products import (
     ProductDetailUpdateDeleteView,
     ProductListCreateView,
+    ProductTopView,
 )
 
 urlpatterns = [
@@ -61,6 +62,11 @@ urlpatterns = [
         "<int:id>/",
         ProductDetailUpdateDeleteView.as_view(),
         name="product-detail-update-delete",
+    ),
+    path(
+        "top/",
+        ProductTopView.as_view(),
+        name="product-top",
     ),
     # product variants
     path(
