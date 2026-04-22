@@ -97,7 +97,7 @@ class CategoryBreadcrumbView(APIView):
             *args, **kwargs
         )
 
-class ActiveCategoryBreadcrumbView(APIView):
+class CategoryPublicBreadcrumbView(APIView):
     permission_classes = [AllowAny]
     @swagger_auto_schema(
         responses={200: CategoryBreadcrumbSerializer},
