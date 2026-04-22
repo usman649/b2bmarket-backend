@@ -20,7 +20,7 @@ class CategoryPublicDetailView(APIView):
         operation_description="Public category detail",
     )
     def get(self, request, *args, **kwargs):
-        return CategoryService(request=request).get_public_category(*args, **kwargs)
+        return CategoryService(request=request).get_public_child_categories(*args, **kwargs)
 
 
 class CategoriesPublicListView(APIView):
