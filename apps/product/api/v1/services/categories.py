@@ -16,7 +16,7 @@ class CategoryService(BaseService):
 
     def get_public_child_categories(self, *args, **kwargs):
         category_id = kwargs.get("id")
-        categories = self.db.get_public_child_categories(category_id)
+        categories = self.db.get_public_category(category_id)
 
         return self.get_response_object(
             categories, CategoriesListSerializer, context={"request": self.request}
@@ -36,7 +36,7 @@ class CategoryService(BaseService):
 
     def get_child_categories(self, *args, **kwargs):
         category_id = kwargs.get("id")
-        child_categories = self.db.get_child_categories(category_id)
+        child_categories = self.db.get_category(category_id)
         return self.get_response_object(
             child_categories, CategoriesListSerializer, context={"request": self.request}
         )

@@ -3,10 +3,6 @@ from apps.product.models import Category
 
 
 class CategoryRepository:
-    def get_public_child_categories(self, category_id):
-        categories = Category.objects.filter(id=category_id, is_active=True).first()
-        return categories
-
     def get_public_categories(self):
         categories = Category.objects.filter(is_active=True, parent__isnull=True)
         return categories
@@ -15,9 +11,6 @@ class CategoryRepository:
         categories = Category.objects.filter(parent__isnull=True)
         return categories
 
-    def get_child_categories(self, category_id):
-        child_categories = Category.objects.filter(id=category_id).first()
-        return child_categories
 
     def get_category(self, category_id):
         category = Category.objects.filter(id=category_id).first()
