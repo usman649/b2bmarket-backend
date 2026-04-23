@@ -4,6 +4,7 @@ from rest_framework.views import APIView
 
 from apps.product.api.v1.serializers.variants import (
     VariantCreateUpdateSerializer,
+    VariantDetailSerializer,
     VariantListSerializer,
 )
 from apps.product.api.v1.services.variants import (
@@ -17,28 +18,37 @@ class ProductVariantCreateView(APIView):
     @swagger_auto_schema(
         responses={201: VariantListSerializer},
         request_body=VariantCreateUpdateSerializer,
-        tags=["Product variant"],
+        tags=["Variant"],
         operation_description="API to create product variant for product",
     )
     def post(self, request, *args, **kwargs):
         return VariantService(request=request).create_variant(*args, **kwargs)
 
 
-class ProductVariantUpdateDeleteView(APIView):
+class ProductVariantUpdateDeleteDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     @swagger_auto_schema(
         responses={200: VariantListSerializer},
         request_body=VariantCreateUpdateSerializer,
-        tags=["Product variant"],
-        operation_description="API to update certain product variant of product",
+        tags=["Variant"],
+        operation_description="API to update certain variant of product",
     )
     def patch(self, request, *args, **kwargs):
         return VariantService(request=request).update_variant(*args, **kwargs)
 
     @swagger_auto_schema(
-        tags=["Product variant"],
-        operation_description="API to update certain product variant of product",
+        tags=["Variant"],
+        operation_description="API to delete certain variant of product",
     )
     def delete(self, request, *args, **kwargs):
         return VariantService(request=request).delete_variant(*args, **kwargs)
+
+    @swagger_auto_schema(
+        responses={200: VariantDetailSerializer},
+        tags=["Variant"],
+        operation_description="API to get detail "
+        "informaation certain variant of product",
+    )
+    def get(self, request, *args, **kwargs):
+        return VariantService(request=request).get_variant(*args, **kwargs)

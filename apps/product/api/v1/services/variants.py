@@ -6,6 +6,7 @@ from apps.product.api.v1.repositories.variants import (
 )
 from apps.product.api.v1.serializers.variants import (
     VariantCreateUpdateSerializer,
+    VariantDetailSerializer,
     VariantListSerializer,
 )
 
@@ -49,4 +50,10 @@ class VariantService(BaseService):
         variant.delete()
         return self.get_response_object(
             context={"request": self.request}, status_code=status.HTTP_204_NO_CONTENT
+        )
+
+    def get_variant(self, *args, **kwargs):
+        variant = self.db.get_variant(kwargs.get("id"))
+        return self.get_response_object(
+            variant, VariantDetailSerializer, context={"request": self.request}
         )

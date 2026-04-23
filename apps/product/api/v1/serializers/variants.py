@@ -86,9 +86,16 @@ class VariantCreateUpdateSerializer(serializers.ModelSerializer):
 class VariantListSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     product = serializers.IntegerField(source="product.id")
+    description = serializers.CharField()
     sku_variant = serializers.CharField()
     options = serializers.PrimaryKeyRelatedField(many=True, read_only=True)
     price_override = serializers.DecimalField(max_digits=14, decimal_places=2)
     moq_override = serializers.IntegerField()
     stock_quantity = serializers.IntegerField()
     is_active = serializers.BooleanField()
+
+
+class VariantDetailSerializer(VariantListSerializer):
+    description_uz = serializers.CharField()
+    description_ru = serializers.CharField()
+    description_en = serializers.CharField()

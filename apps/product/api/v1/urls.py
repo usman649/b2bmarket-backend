@@ -14,7 +14,8 @@ from apps.product.api.v1.views.categories import (
     CategoryBreadcrumbView,
     CategoryChildListUpdateDeleteView,
     CategoryListCreateView,
-    CategoryPublicDetailView, CategoryPublicBreadcrumbView,
+    CategoryPublicBreadcrumbView,
+    CategoryPublicDetailView,
 )
 from apps.product.api.v1.views.favourite import FavouriteAPIView
 from apps.product.api.v1.views.products import (
@@ -23,7 +24,7 @@ from apps.product.api.v1.views.products import (
 )
 from apps.product.api.v1.views.variants import (
     ProductVariantCreateView,
-    ProductVariantUpdateDeleteView,
+    ProductVariantUpdateDeleteDetailView,
 )
 
 urlpatterns = [
@@ -73,8 +74,8 @@ urlpatterns = [
     ),
     path(
         "variants/<int:id>/",
-        ProductVariantUpdateDeleteView.as_view(),
-        name="product-variant-update-delete",
+        ProductVariantUpdateDeleteDetailView.as_view(),
+        name="product-variant-update-delete-detail",
     ),
     # favourite and cart
     path("favourite/", FavouriteAPIView.as_view(), name="favourite"),

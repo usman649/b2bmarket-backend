@@ -41,7 +41,7 @@ class CategoryBreadcrumbHelperSerializer(serializers.ModelSerializer):
 class CategoryBreadcrumbSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     name = serializers.CharField()
-    parent = serializers.IntegerField()
+    parent = serializers.IntegerField(source="parent_id")
     breadcrumbs = serializers.SerializerMethodField()
 
     def get_breadcrumbs(self, obj):
