@@ -4,7 +4,7 @@ from apps.product.models import Category
 
 class CategoryRepository:
     def get_public_child_categories(self, category_id):
-        categories = Category.objects.filter(parent_id=category_id, is_active=True)
+        categories = Category.objects.filter(id=category_id, is_active=True).first()
         return categories
 
     def get_public_categories(self):
@@ -16,11 +16,11 @@ class CategoryRepository:
         return categories
 
     def get_child_categories(self, category_id):
-        child_categories = Category.objects.filter(parent_id=category_id)
+        child_categories = Category.objects.filter(id=category_id).first()
         return child_categories
 
     def get_category(self, category_id):
-        category = Category.objects.filter(id=category_id).first()
+        category = Category.objects.filter(parent_id=category_id)
         if not category:
             raise ObjectNotFoundException(
                 message="Category not found", message_key="category_not_found"
@@ -28,7 +28,7 @@ class CategoryRepository:
         return category
 
     def get_public_category(self, category_id):
-        category = Category.objects.filter(id=category_id, is_active=True).first()
+        category = Category.objects.filter(parent_id=category_id, is_active=True)
         if not category:
             raise ObjectNotFoundException(
                 message="Category not found", message_key="category_not_found"
