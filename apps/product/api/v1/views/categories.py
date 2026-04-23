@@ -96,3 +96,16 @@ class CategoryBreadcrumbView(APIView):
         return CategoryService(request=request).get_category_breadcrumbs(
             *args, **kwargs
         )
+
+class CategoryPublicBreadcrumbView(APIView):
+    permission_classes = [AllowAny]
+    @swagger_auto_schema(
+        responses={200: CategoryBreadcrumbSerializer},
+        tags=["Category"],
+        operation_description="API to get active category breadcrumb",
+    )
+
+    def get(self, request, *args, **kwargs):
+        return CategoryService(request=request).get_public_category_breadcrumbs(
+            *args, **kwargs
+        )

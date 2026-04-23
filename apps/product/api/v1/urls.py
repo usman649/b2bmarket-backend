@@ -14,7 +14,7 @@ from apps.product.api.v1.views.categories import (
     CategoryBreadcrumbView,
     CategoryChildListUpdateDeleteView,
     CategoryListCreateView,
-    CategoryPublicDetailView,
+    CategoryPublicDetailView, CategoryPublicBreadcrumbView,
 )
 from apps.product.api.v1.views.favourite import FavouriteAPIView
 from apps.product.api.v1.views.products import (
@@ -52,6 +52,11 @@ urlpatterns = [
         "category/<int:id>/breadcrumb/",
         CategoryBreadcrumbView.as_view(),
         name="category-breadcrumb",
+    ),
+    path(
+        "public/categories/<int:id>/breadcrumbs/",
+        CategoryPublicBreadcrumbView.as_view(),
+        name="public-category-breadcrumb",
     ),
     # products
     path("", ProductListCreateView.as_view(), name="product-list-create"),
