@@ -20,7 +20,7 @@ class CategoryRepository:
         return child_categories
 
     def get_category(self, category_id):
-        category = Category.objects.filter(parent_id=category_id)
+        category = Category.objects.filter(id=category_id).first()
         if not category:
             raise ObjectNotFoundException(
                 message="Category not found", message_key="category_not_found"
@@ -28,7 +28,7 @@ class CategoryRepository:
         return category
 
     def get_public_category(self, category_id):
-        category = Category.objects.filter(parent_id=category_id, is_active=True)
+        category = Category.objects.filter(id=category_id, is_active=True).first()
         if not category:
             raise ObjectNotFoundException(
                 message="Category not found", message_key="category_not_found"

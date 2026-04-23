@@ -52,11 +52,6 @@ class CategoryBreadcrumbHelperSerializer(serializers.ModelSerializer):
         fields = ("id", "name")
 
 
-class CategoryBreadcrumbSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    name = serializers.CharField()
-
-
 
 class CategoryUpdateSerializer(serializers.ModelSerializer):
     class Meta:

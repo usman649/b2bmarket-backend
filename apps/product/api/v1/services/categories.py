@@ -3,10 +3,9 @@ from rest_framework import status
 from apps.core.services import BaseService
 from apps.product.api.v1.repositories.categories import CategoryRepository
 from apps.product.api.v1.serializers.categories import (
-    CategoryBreadcrumbSerializer,
     CategoryCreateSerializer,
     CategoryListSerializer,
-    CategoryUpdateSerializer, CategoriesListSerializer
+    CategoryUpdateSerializer, CategoriesListSerializer, CategoryBreadcrumbHelperSerializer
 )
 
 
@@ -58,15 +57,17 @@ class CategoryService(BaseService):
     def get_category_breadcrumbs(self, *args, **kwargs):
         category_id = kwargs.get("id")
         category = self.db.get_category(category_id)
+        breadcrumbs = category.get_breadcrumbs()
         return self.get_response(
-            category, CategoryBreadcrumbSerializer, many=True, context={"request": self.request}
+            breadcrumbs, CategoryBreadcrumbHelperSerializer, many=True, context={"request": self.request}
         )
 
     def get_public_category_breadcrumbs(self, *args, **kwargs):
         category_id = kwargs.get("id")
         category = self.db.get_public_category(category_id)
+        breadcrumbs = category.get_breadcrumbs()
         return self.get_response(
-            category, CategoryBreadcrumbSerializer, many=True, context={"request": self.request}
+            breadcrumbs, CategoryBreadcrumbHelperSerializer, many=True, context={"request": self.request}
         )
 
     def update_category(self, *args, **kwargs):
