@@ -71,3 +71,12 @@ class ProductService(BaseService):
         return self.get_response_object(
             new_product, ProductListSerializer, context={"request": self.request}
         )
+
+    def top_products(self, *args, **kwargs):
+        products = self.db.get_products()
+        return self.get_response(
+            products,
+            ProductListSerializer,
+            context={"request": self.request},
+            many=True,
+        )

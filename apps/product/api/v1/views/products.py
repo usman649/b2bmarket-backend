@@ -1,6 +1,6 @@
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
 from apps.product.api.v1.serializers.products import (
@@ -66,3 +66,15 @@ class ProductDetailUpdateDeleteView(APIView):
     )
     def patch(self, request, *args, **kwargs):
         return ProductService(request=request).update_product(*args, **kwargs)
+
+
+class ProductTopView(APIView):
+    permission_classes = [AllowAny]
+
+    @swagger_auto_schema(
+        responses={201: ProductListSerializer},
+        tags=["Product"],
+        operation_description="API to get top products",
+    )
+    def get(self, request, *args, **kwargs):
+        return ProductService(request=request).top_products(*args, **kwargs)
