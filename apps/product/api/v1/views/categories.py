@@ -3,10 +3,9 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
 from apps.product.api.v1.serializers.categories import (
-    CategoryBreadcrumbSerializer,
     CategoryCreateSerializer,
     CategoryListSerializer,
-    CategoryUpdateSerializer,
+    CategoryUpdateSerializer, CategoryBreadcrumbHelperSerializer,
 )
 from apps.product.api.v1.services.categories import CategoryService
 
@@ -87,7 +86,7 @@ class CategoryBreadcrumbView(APIView):
     permission_classes = [IsAuthenticated]
 
     @swagger_auto_schema(
-        responses={200: CategoryBreadcrumbSerializer},
+        responses={200: CategoryBreadcrumbHelperSerializer},
         tags=["Category"],
         operation_description="API to get breadcrumb of "
         "certain category according to its ID",
@@ -100,7 +99,7 @@ class CategoryBreadcrumbView(APIView):
 class CategoryPublicBreadcrumbView(APIView):
     permission_classes = [AllowAny]
     @swagger_auto_schema(
-        responses={200: CategoryBreadcrumbSerializer},
+        responses={200: CategoryBreadcrumbHelperSerializer},
         tags=["Category"],
         operation_description="API to get active category breadcrumb",
     )

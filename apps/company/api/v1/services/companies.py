@@ -1,9 +1,14 @@
+from rest_framework import status
+
 from apps.company.api.v1.repositories.companies import CompanyRepository
 from apps.company.api.v1.serializers.companies import (
+    CompanyCreateUpdateSerializer,
+    CompanyDetailListSerializer,
     CompanyListSerializer,
     CompanyStatisticsSerializer,
 )
 from apps.core.services import BaseService
+from apps.product.api.v1.serializers.products import ProductListSerializer
 
 
 class CompanyService(BaseService):
@@ -26,4 +31,55 @@ class CompanyService(BaseService):
             company,
             CompanyStatisticsSerializer,
             context={"request": self.request},
+        )
+
+    def get_company(self, *args, **kwargs):
+        company = self.db.get_company(company_id=kwargs.get("id"))
+        return self.get_response_object(
+            company,
+            CompanyDetailListSerializer,
+            context={"request": self.request},
+        )
+
+    def create_company(self, *args, **kwargs):
+        serializer = CompanyCreateUpdateSerializer(
+            data=self.request.data, context={"request": self.request}
+        )
+        serializer.is_valid(raise_exception=True)
+        company = serializer.save()
+        return self.get_response_object(
+            company,
+            CompanyDetailListSerializer,
+            context={"request": self.request},
+        )
+
+    def delete_company(self, *args, **kwargs):
+        company = self.db.get_company(company_id=kwargs.get("id"))
+        company.delete()
+        return self.get_response_object(
+            context={"request": self.request},
+            status_code=status.HTTP_204_NO_CONTENT,
+        )
+
+    def update_company(self, *args, **kwargs):
+        company = self.db.get_company(company_id=kwargs.get("id"))
+        serializer = CompanyCreateUpdateSerializer(
+            data=self.request.data,
+            context={"request": self.request},
+            partial=True,
+            instance=company,
+        )
+        serializer.is_valid(raise_exception=True)
+        new_company = serializer.save()
+        return self.get_response_object(
+            new_company, CompanyDetailListSerializer, context={"request": self.request}
+        )
+
+    def get_company_products(self, *args, **kwargs):
+        product = self.db.get_company_products(company_id=kwargs.get("id"))
+        return self.get_response(
+            product,
+            ProductListSerializer,
+            context={"request": self.request},
+            many=True,
         )
