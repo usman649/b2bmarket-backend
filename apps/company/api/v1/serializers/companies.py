@@ -92,7 +92,12 @@ class CompanyCreateUpdateSerializer(serializers.ModelSerializer):
         model = Company
         fields = (
             "id",
-            "name",
+            "name_uz",
+            "name_ru",
+            "name_en",
+            "description_uz",
+            "description_ru",
+            "description_en",
             "status",
             "phone",
             "email",
@@ -106,7 +111,6 @@ class CompanyCreateUpdateSerializer(serializers.ModelSerializer):
             "cover",
             "avg_answer_time",
             "avg_delivery_time",
-            "description",
             "region",
             "address",
             "longitude",
