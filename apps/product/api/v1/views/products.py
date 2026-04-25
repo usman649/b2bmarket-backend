@@ -75,6 +75,20 @@ class ProductTopView(APIView):
         responses={201: ProductListSerializer},
         tags=["Product"],
         operation_description="API to get top products",
+        manual_parameters=[
+            openapi.Parameter(
+                name="category",
+                in_=openapi.IN_QUERY,
+                description="Filter products by category ID",
+                type=openapi.TYPE_INTEGER,
+            ),
+            openapi.Parameter(
+                name="is_popular",
+                in_=openapi.IN_QUERY,
+                description="Filter products by is_popular",
+                type=openapi.TYPE_BOOLEAN,
+            )
+        ]
     )
     def get(self, request, *args, **kwargs):
         return ProductService(request=request).top_products(*args, **kwargs)

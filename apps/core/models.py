@@ -1,5 +1,5 @@
 from django.db import models
-
+from ckeditor.fields import RichTextField
 
 class CreatedUpdatedAbstractModel(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, null=True)
@@ -32,3 +32,14 @@ class Contact(CreatedUpdatedAbstractModel):
 
     def __str__(self):
         return self.full_name
+
+class AboutUs(CreatedUpdatedAbstractModel):
+    information = RichTextField()
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name_plural = "About Us"
+        verbose_name = "About Us"
+
+    def __str__(self):
+        return self.information
