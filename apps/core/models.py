@@ -37,7 +37,6 @@ class AboutUs(CreatedUpdatedAbstractModel):
     information = RichTextField()
 
     class Meta:
-        ordering = ["-created_at"]
         verbose_name_plural = "About Us"
         verbose_name = "About Us"
 
