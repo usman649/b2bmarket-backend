@@ -10,10 +10,9 @@ class AboutUsService(BaseService):
         self.db = AboutUsRepository()
 
     def get_about_us(self, *args, **kwargs):
-        faqs = self.db.get_about_us()
-        return self.get_response(
-            faqs,
+        about = self.db.get_about_us()
+        return self.get_response_object(
+            about,
             AboutUsSerializer,
             context={"request": self.request},
-            many=True,
         )
