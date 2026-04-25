@@ -63,9 +63,9 @@ urlpatterns = [
         name="product-detail-update-delete",
     ),
     path(
-        "top/",
+        "public/",
         ProductTopView.as_view(),
-        name="product-top",
+        name="product-public",
     ),
     # product variants
     path(

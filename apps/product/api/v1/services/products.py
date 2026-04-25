@@ -3,7 +3,7 @@ from rest_framework import status
 from apps.company.models import CompanyMember
 from apps.core.exceptions import ObjectNotFoundException
 from apps.core.services import BaseService
-from apps.product.api.v1.filters.products import ProductFilter
+from apps.product.api.v1.filters.products import ProductFilter, PublicProductFilter
 from apps.product.api.v1.repositories.products import ProductRepository
 from apps.product.api.v1.serializers.products import (
     ProductCreateUpdateSerializer,
@@ -73,10 +73,12 @@ class ProductService(BaseService):
         )
 
     def top_products(self, *args, **kwargs):
-        products = self.db.get_products()
-        return self.get_response(
-            products,
-            ProductListSerializer,
-            context={"request": self.request},
-            many=True,
+        unfiltered_products = self.db.get_products()
+        filtered_products = PublicProductFilter(
+            data=self.request.query_params,
+            queryset=unfiltered_products,
+            request=self.request,
+        ).qs
+        return self.get_paginated_response(
+            filtered_products, ProductListSerializer, context={"request": self.request}
         )

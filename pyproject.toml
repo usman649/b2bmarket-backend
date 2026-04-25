@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "django>=6.0.3",
+    "django-ckeditor>=6.7.3",
     "django-cors-headers>=4.9.0",
     "django-filter>=25.2",
     "django-modeltranslation>=0.20.2",

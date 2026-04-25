@@ -1,6 +1,7 @@
 from rest_framework import status
 
 from apps.core.services import BaseService
+from apps.product.api.v1.filters.catigories import CategoryFilter
 from apps.product.api.v1.repositories.categories import CategoryRepository
 from apps.product.api.v1.serializers.categories import (
     CategoryCreateSerializer,
@@ -24,8 +25,13 @@ class CategoryService(BaseService):
 
     def get_public_categories(self, *args, **kwargs):
         categories = self.db.get_public_categories()
+        filtered_categories = CategoryFilter(
+            data=self.request.query_params,
+            queryset=categories,
+            request=self.request,
+        ).qs
         return self.get_response(
-            categories, CategoryListSerializer, many=True, context={"request": self.request}
+            filtered_categories, CategoryListSerializer, many=True, context={"request": self.request}
         )
 
     def get_categories(self, *args, **kwargs):
