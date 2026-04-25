@@ -168,3 +168,20 @@ class CompanyMemberPermission(CreatedUpdatedAbstractModel):
 
     def __str__(self) -> str:
         return f"{self.member} -> {self.permission}"
+
+
+class Feature(CreatedUpdatedAbstractModel):
+    company = models.ForeignKey(
+        Company,
+        on_delete=models.CASCADE,
+        related_name="features",
+    )
+    name = models.CharField(max_length=255)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["company"]),
+        ]
+
+    def __str__(self):
+        return self.name
