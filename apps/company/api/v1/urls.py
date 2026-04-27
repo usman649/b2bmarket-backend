@@ -24,7 +24,7 @@ urlpatterns = [
         name="company-detail",
     ),
     path(
-        "product/<int:id>/",
+        "<int:id>/product/",
         CompanyProductView.as_view(),
         name="company-product",
     ),
