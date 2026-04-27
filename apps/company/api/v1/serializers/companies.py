@@ -194,14 +194,20 @@ class CompanyCreateUpdateSerializer(serializers.ModelSerializer):
         if industries_data:
             company.industries.set(industries_data)
 
-        for cert in certs_data:
-            CompanyCertificate.objects.create(company=company, **cert)
+        if certs_data:
+            CompanyCertificate.objects.bulk_create(
+                [CompanyCertificate(company=company, **item) for item in certs_data]
+            )
 
-        for item in gallery_data:
-            CompanyGallery.objects.create(company=company, **item)
+        if gallery_data:
+            CompanyGallery.objects.bulk_create(
+                [CompanyGallery(company=company, **item) for item in gallery_data]
+            )
 
-        for feature in features_data:
-            Feature.objects.create(company=company, **feature)
+        if features_data:
+            Feature.objects.bulk_create(
+                [Feature(company=company, **item) for item in features_data]
+            )
 
         return company
 
@@ -215,17 +221,20 @@ class CompanyCreateUpdateSerializer(serializers.ModelSerializer):
 
         if certs_data is not None:
             instance.certificates.all().delete()
-            for cert in certs_data:
-                CompanyCertificate.objects.create(company=instance, **cert)
+            CompanyCertificate.objects.bulk_create(
+                [CompanyCertificate(company=instance, **item) for item in certs_data]
+            )
 
         if gallery_data is not None:
             instance.gallery.all().delete()
-            for item in gallery_data:
-                CompanyGallery.objects.create(company=instance, **item)
+            CompanyGallery.objects.bulk_create(
+                [CompanyGallery(company=instance, **item) for item in gallery_data]
+            )
 
         if features_data is not None:
             instance.features.all().delete()
-            for feature in features_data:
-                Feature.objects.create(company=instance, **feature)
+            Feature.objects.bulk_create(
+                [Feature(company=instance, **item) for item in features_data]
+            )
 
         return instance
