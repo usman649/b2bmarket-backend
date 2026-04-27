@@ -18,7 +18,6 @@ class ProductFilter(django_filters.FilterSet):
         lookup_expr="lte",
     )
     is_active = django_filters.BooleanFilter(field_name="is_active")
-    is_popular = django_filters.BooleanFilter(method="filter_popular")
 
     class Meta:
         model = Product
@@ -45,6 +44,7 @@ class ProductDynamicFilter(django_filters.FilterSet):
     price_min = django_filters.NumberFilter(field_name="price_min", lookup_expr="gte")
     price_max = django_filters.NumberFilter(field_name="price_max", lookup_expr="lte")
     product_type = django_filters.CharFilter(field_name="product_type")
+    is_popular = django_filters.BooleanFilter(method="filter_popular")
 
     class Meta:
         model = Product
