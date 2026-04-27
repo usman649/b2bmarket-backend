@@ -33,10 +33,11 @@ class CompanyRepository:
         return company
 
     def get_company_products(self, company_id):
-        product = Product.objects.filter(owner_id=company_id)
-        if not product:
+        if not Company.objects.filter(id=company_id).exists():
             raise ObjectNotFoundException(
-                message="Product not found",
-                message_key="product_not_found",
+                message="Company not found",
+                message_key="company_not_found",
             )
+
+        product = Product.objects.filter(owner_id=company_id)
         return product

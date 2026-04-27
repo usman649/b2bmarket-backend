@@ -1,3 +1,4 @@
+from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
@@ -32,6 +33,14 @@ class CategoriesPublicListView(APIView):
         responses={200: CategoryListSerializer},
         tags=["Category"],
         operation_description="All public categories list",
+        manual_parameters=[
+            openapi.Parameter(
+                name="is_popular",
+                in_=openapi.IN_QUERY,
+                description="Filter products by is_popular",
+                type=openapi.TYPE_BOOLEAN,
+            )
+        ],
     )
     def get(self, request, *args, **kwargs):
         return CategoryService(request=request).get_public_categories(*args, **kwargs)

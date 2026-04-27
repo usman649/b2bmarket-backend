@@ -18,6 +18,7 @@ class ProductFilter(django_filters.FilterSet):
         lookup_expr="lte",
     )
     is_active = django_filters.BooleanFilter(field_name="is_active")
+    is_popular = django_filters.BooleanFilter(method="filter_popular")
 
     class Meta:
         model = Product
@@ -120,3 +121,7 @@ class ProductDynamicFilter(django_filters.FilterSet):
             | Q(sku__icontains=value)
             | Q(product_variants__sku_variant__icontains=value)
         )
+
+    def filter_popular(self, queryset, name, value):
+        queryset = queryset.all()
+        return queryset

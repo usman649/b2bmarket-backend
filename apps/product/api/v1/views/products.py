@@ -137,9 +137,9 @@ class ProductTopView(APIView):
                 type=openapi.TYPE_NUMBER,
             ),
             openapi.Parameter(
-                name="is_active",
+                name="is_popular",
                 in_=openapi.IN_QUERY,
-                description="Filter products by is_active",
+                description="Filter products by is_popular",
                 type=openapi.TYPE_BOOLEAN,
             ),
         ],

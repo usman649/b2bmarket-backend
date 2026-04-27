@@ -6,14 +6,14 @@ from apps.authentication.api.v1.serializers.users import (
     UserLoginSerializer,
     UserMeSerializer,
     UserRefreshTokenSerializer,
-    UserRegisterSerializer,
+    UserRegisterSerializer, UserUpdateSerializer, UserUpdatePasswordSerializer,
 )
 from apps.authentication.api.v1.services.user_manager import UserManager
 from apps.authentication.api.v1.utils.otp import send_verification_email
 from apps.authentication.models import User
 from apps.core.exceptions import (
     InvalidAuthCredentialsException,
-    UserAlreadyExistsException,
+    UserAlreadyExistsException, ValidationError,
 )
 from apps.core.services import BaseService
 from apps.product.utils import merge_session_to_db, merge_session_to_db_cart
@@ -103,3 +103,42 @@ class UserService(BaseService):
             raise InvalidAuthCredentialsException(
                 message="Invalid refresh token."
             ) from None
+
+    from rest_framework.exceptions import ValidationError
+
+    def update_user(self, *args, **kwargs):
+        serializer = UserUpdateSerializer(
+            self.request.user,
+            data=self.request.data,
+            partial=True,
+            context={'request': self.request}
+        )
+        if not serializer.is_valid():
+            raise ValidationError(serializer.errors)
+        serializer.save()
+        return self.get_response_object(
+            serializer.data,
+            UserUpdateSerializer,
+            context={"request": self.request}
+        )
+
+    def update_password(self, *args, **kwargs):
+        user = self.request.user
+        serializer = UserUpdatePasswordSerializer(
+            instance=self.request.user,
+            data=self.request.data
+        )
+        serializer.is_valid(raise_exception=True)
+        user.set_password(serializer.validated_data["new_password"])
+        user.save(update_fields=["password"])
+
+        return self.get_response_object(
+            obj={
+                "result": {
+                    "id": user.id,
+                },
+                "ok": True,
+            }
+        )
+
+
