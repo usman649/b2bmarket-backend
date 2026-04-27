@@ -4,9 +4,10 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
 from apps.product.api.v1.serializers.categories import (
+    CategoryBreadcrumbHelperSerializer,
     CategoryCreateSerializer,
     CategoryListSerializer,
-    CategoryUpdateSerializer, CategoryBreadcrumbHelperSerializer,
+    CategoryUpdateSerializer,
 )
 from apps.product.api.v1.services.categories import CategoryService
 
@@ -20,7 +21,9 @@ class CategoryPublicDetailView(APIView):
         operation_description="Public category detail",
     )
     def get(self, request, *args, **kwargs):
-        return CategoryService(request=request).get_public_child_categories(*args, **kwargs)
+        return CategoryService(request=request).get_public_child_categories(
+            *args, **kwargs
+        )
 
 
 class CategoriesPublicListView(APIView):
@@ -105,14 +108,15 @@ class CategoryBreadcrumbView(APIView):
             *args, **kwargs
         )
 
+
 class CategoryPublicBreadcrumbView(APIView):
     permission_classes = [AllowAny]
+
     @swagger_auto_schema(
         responses={200: CategoryBreadcrumbHelperSerializer},
         tags=["Category"],
         operation_description="API to get active category breadcrumb",
     )
-
     def get(self, request, *args, **kwargs):
         return CategoryService(request=request).get_public_category_breadcrumbs(
             *args, **kwargs

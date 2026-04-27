@@ -4,6 +4,7 @@ from apps.product.api.v1.repositories.attributes import (
     AttributeRepository,
 )
 from apps.product.api.v1.serializers.attributes import (
+    AttributeFilterSerializer,
     AttributeListSerializer,
 )
 
@@ -26,4 +27,14 @@ class AttributeService(BaseService):
             AttributeListSerializer,
             context={"request": self.request},
             many=True,
+        )
+
+    def get_filterable_attributes(self, *args, **kwargs):
+        category_id = kwargs.get("id")
+        attributes = self.db.get_filterable_attributes(category_id)
+        return self.get_response(
+            attributes,
+            AttributeFilterSerializer,
+            many=True,
+            context={"request": self.request},
         )
