@@ -5,6 +5,7 @@ from apps.company.api.v1.views.companies import (
     CompanyDetailUpdateDeleteView,
     CompanyProductView,
     CompanyStatisticsView,
+    SellerCompanyView,
 )
 
 urlpatterns = [
@@ -27,5 +28,10 @@ urlpatterns = [
         "<int:id>/product/",
         CompanyProductView.as_view(),
         name="company-product",
+    ),
+    path(
+        "seller/",
+        SellerCompanyView.as_view(),
+        name="seller-company",
     ),
 ]

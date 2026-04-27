@@ -1,5 +1,5 @@
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
 from apps.company.api.v1.serializers.companies import (
@@ -85,3 +85,15 @@ class CompanyProductView(APIView):
     )
     def get(self, request, *args, **kwargs):
         return CompanyService(request=request).get_company_products(*args, **kwargs)
+
+
+class SellerCompanyView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @swagger_auto_schema(
+        responses={200: CompanyDetailListSerializer},
+        tags=["Company"],
+        operation_description="Companies for Seller ",
+    )
+    def get(self, request, *args, **kwargs):
+        return CompanyService(request=request).get_seller_company(*args, **kwargs)

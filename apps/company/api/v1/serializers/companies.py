@@ -17,9 +17,9 @@ class IndustryListSerializer(serializers.Serializer):
 class CompanyListSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     name = serializers.CharField()
-    status = serializers.CharField()
     logo = serializers.FileField()
     region = RegionListSerializer(read_only=True)
+    industries = IndustryListSerializer(read_only=True, many=True)
 
     contacts = serializers.SerializerMethodField()
 

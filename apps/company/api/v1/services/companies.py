@@ -83,3 +83,11 @@ class CompanyService(BaseService):
             context={"request": self.request},
             many=True,
         )
+
+    def get_seller_company(self, *args, **kwargs):
+        company = self.db.get_seller_company(user=self.request.user)
+        return self.get_response_object(
+            company,
+            CompanyDetailListSerializer,
+            context={"request": self.request},
+        )

@@ -1,5 +1,5 @@
 from apps.authentication.models import User
-from apps.company.models import Company
+from apps.company.models import Company, CompanyMember
 from apps.core.exceptions import ObjectNotFoundException
 from apps.product.models import Product
 
@@ -41,3 +41,20 @@ class CompanyRepository:
 
         product = Product.objects.filter(owner_id=company_id)
         return product
+
+    def get_seller_company(self, user):
+        if user.role != "seller":
+            raise ObjectNotFoundException(
+                message="User not a seller",
+                message_key="user_not_seller",
+            )
+
+        member = (
+            CompanyMember.objects.filter(user=user).select_related("company").first()
+        )
+        if not member:
+            raise ObjectNotFoundException(
+                message="Company not found",
+                message_key="company_not_found",
+            )
+        return member.company
