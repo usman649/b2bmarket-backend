@@ -3,7 +3,7 @@ from rest_framework import status
 from apps.company.models import CompanyMember
 from apps.core.exceptions import ObjectNotFoundException
 from apps.core.services import BaseService
-from apps.product.api.v1.filters.products import ProductFilter
+from apps.product.api.v1.filters.products import ProductDynamicFilter, ProductFilter
 from apps.product.api.v1.repositories.products import ProductRepository
 from apps.product.api.v1.serializers.products import (
     ProductCreateUpdateSerializer,
@@ -18,7 +18,14 @@ class ProductService(BaseService):
         self.db = ProductRepository()
 
     def get_products(self, *args, **kwargs):
-        unfiltered_products = self.db.get_products()
+        membership = (
+            CompanyMember.objects.select_related("company")
+            .filter(user=self.request.user)
+            .first()
+        )
+        if not membership:
+            return self.get_paginated_response([], context={"request": self.request})
+        unfiltered_products = self.db.get_products(membership.company)
         filtered_products = ProductFilter(
             data=self.request.query_params,
             queryset=unfiltered_products,
@@ -73,9 +80,14 @@ class ProductService(BaseService):
         )
 
     def top_products(self, *args, **kwargs):
-        products = self.db.get_products()
+        unfiltered_products = self.db.get_products()
+        filtered_product = ProductDynamicFilter(
+            data=self.request.query_params,
+            queryset=unfiltered_products,
+            request=self.request,
+        ).qs
         return self.get_response(
-            products,
+            filtered_product,
             ProductListSerializer,
             context={"request": self.request},
             many=True,

@@ -179,3 +179,12 @@ class ObjectIsNotAvailableException(BaseAPIException):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+
+class MissingParamsException(BaseAPIException):
+    status_code = status.HTTP_400_BAD_REQUEST
+    default_message = _("Missing params")
+    default_message_key = "missing_params"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
