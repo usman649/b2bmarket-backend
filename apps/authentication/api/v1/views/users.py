@@ -6,7 +6,7 @@ from apps.authentication.api.v1.serializers.users import (
     UserLoginSerializer,
     UserMeSerializer,
     UserRefreshTokenSerializer,
-    UserRegisterSerializer,
+    UserRegisterSerializer, UserUpdateSerializer, UserUpdatePasswordSerializer,
 )
 from apps.authentication.api.v1.services.users import UserService
 from apps.core.services import ServiceDefaultResponseSerializer
@@ -64,3 +64,24 @@ class UserRefreshTokenView(APIView):
     )
     def post(self, request, *args, **kwargs):
         return UserService(request=request).refresh_token(*args, **kwargs)
+
+
+class UserUpdateView(APIView):
+    permission_classes = [IsAuthenticated]
+    @swagger_auto_schema(
+        request_body=UserUpdateSerializer,
+        responses={200: ServiceDefaultResponseSerializer},
+        tags=["User"],
+    )
+    def patch(self, request, *args, **kwargs):
+        return UserService(request=request).update_user(*args, **kwargs)
+
+class UserUpdatePasswordView(APIView):
+    permission_classes = [IsAuthenticated]
+    @swagger_auto_schema(
+        request_body=UserUpdatePasswordSerializer,
+        responses={200: ServiceDefaultResponseSerializer},
+        tags=["User"],
+    )
+    def patch(self, request, *args, **kwargs):
+        return UserService(request=request).update_password(*args, **kwargs)

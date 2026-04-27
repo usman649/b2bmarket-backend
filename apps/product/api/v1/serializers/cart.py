@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.product.api.v1.serializers.products import ProductSerializer
+from apps.product.api.v1.serializers.products import ProductSerializer, ProductListSerializer
 from apps.product.models import Cart, CartItem
 
 
@@ -15,7 +15,7 @@ class CartUpdateSerializer(serializers.Serializer):
 
 
 class CartItemSerializer(serializers.ModelSerializer):
-    product = ProductSerializer(read_only=True)
+    product = ProductListSerializer(read_only=True)
 
     class Meta:
         model = CartItem

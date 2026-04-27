@@ -10,6 +10,7 @@ from apps.product.api.v1.serializers.favourite import (
     FavouriteCreateSerializer,
     FavouriteListSerializer,
 )
+from apps.product.api.v1.serializers.products import ProductListSerializer
 
 
 class FavouriteService(BaseService):
