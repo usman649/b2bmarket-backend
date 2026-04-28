@@ -229,3 +229,10 @@ LANGUAGES = (
 )
 
 MODELTRANSLATION_DEFAULT_LANGUAGE = 'en'
+CSRF_TRUSTED_ORIGINS = [
+   "https://unimperialistic-willa-dowable.ngrok-free.dev",
+]
+
+
+# Proxyni to'g'ri aniqlash uchun
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

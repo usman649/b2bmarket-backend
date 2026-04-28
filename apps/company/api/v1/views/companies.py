@@ -3,10 +3,12 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
 from apps.company.api.v1.serializers.companies import (
-    CompanyCreateUpdateSerializer,
+    CompanyCreateSerializer,
     CompanyDetailListSerializer,
     CompanyListSerializer,
     CompanyStatisticsSerializer,
+    CompanyUpdateSerializer,
+    RegionListSerializer,
 )
 from apps.company.api.v1.services.companies import (
     CompanyService,
@@ -27,7 +29,7 @@ class CompanyCreateListView(APIView):
 
     @swagger_auto_schema(
         responses={200: CompanyDetailListSerializer},
-        request_body=CompanyCreateUpdateSerializer,
+        request_body=CompanyCreateSerializer,
         tags=["Company"],
         operation_description="Company create",
     )
@@ -67,7 +69,7 @@ class CompanyDetailUpdateDeleteView(APIView):
 
     @swagger_auto_schema(
         responses={200: CompanyDetailListSerializer},
-        request_body=CompanyCreateUpdateSerializer,
+        request_body=CompanyUpdateSerializer,
         tags=["Company"],
         operation_description="Company  Update",
     )
@@ -97,3 +99,15 @@ class SellerCompanyView(APIView):
     )
     def get(self, request, *args, **kwargs):
         return CompanyService(request=request).get_seller_company(*args, **kwargs)
+
+
+class RegionListView(APIView):
+    permission_classes = [AllowAny]
+
+    @swagger_auto_schema(
+        responses={200: RegionListSerializer},
+        tags=["Region"],
+        operation_description="Region List",
+    )
+    def get(self, request, *args, **kwargs):
+        return CompanyService(request=request).get_regions(*args, **kwargs)

@@ -1,5 +1,5 @@
 from apps.authentication.models import User
-from apps.company.models import Company, CompanyMember
+from apps.company.models import Company, CompanyMember, Region
 from apps.core.exceptions import ObjectNotFoundException
 from apps.product.models import Product
 
@@ -58,3 +58,6 @@ class CompanyRepository:
                 message_key="company_not_found",
             )
         return member.company
+
+    def get_regions(self):
+        return Region.objects.all()
