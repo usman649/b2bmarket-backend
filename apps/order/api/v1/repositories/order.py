@@ -1,6 +1,5 @@
 from django.db import transaction
 
-from apps.core.exceptions import ObjectNotFoundException
 from apps.order.api.v1.filters.order import OrderFilter
 from apps.order.models import Order, RFQOrderAttribute
 from apps.product.models import AttributeValue
@@ -21,9 +20,6 @@ class OrderRepository:
                     value_obj = AttributeValue.objects.create(
                         attribute=attribute, value=value_str
                     )
-
-            if False:
-                raise ObjectNotFoundException(message="AttributeValue not found.")
 
             RFQOrderAttribute.objects.create(
                 order=order, attribute=attribute, value_option=value_obj

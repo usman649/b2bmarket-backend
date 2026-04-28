@@ -6,6 +6,7 @@ from .models import (
     CompanyGallery,
     CompanyMember,
     CompanyMemberPermission,
+    Feature,
     Industry,
     Region,
 )
@@ -80,3 +81,10 @@ class CompanyMemberPermissionAdmin(admin.ModelAdmin):
     list_display = ("id", "member", "permission")
     search_fields = ("member__user__email", "member__company__name", "permission")
     list_filter = ("permission",)
+
+
+@admin.register(Feature)
+class FeatureAdmin(admin.ModelAdmin):
+    list_display = ("id", "name", "company")
+    search_fields = ("name",)
+    list_filter = ("name",)

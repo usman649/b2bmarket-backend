@@ -2,7 +2,8 @@ from django.contrib.auth.hashers import make_password
 from rest_framework import serializers
 
 from apps.authentication.models import User
-from apps.core.exceptions import ValidationError
+from apps.core.exceptions import ValidationError, OldPasswordRequiredException, PasswordIncorrectException, \
+    NewPasswordRequiredException, PasswordsDontMatchException
 
 
 class UserMeSerializer(serializers.Serializer):
@@ -55,3 +56,35 @@ class UserSerializer(serializers.ModelSerializer):
 
 class UserRefreshTokenSerializer(serializers.Serializer):
     refresh_token = serializers.CharField()
+
+
+class UserUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ('full_name', 'email', 'phone_number')
+
+class UserUpdatePasswordSerializer(serializers.Serializer):
+    old_password = serializers.CharField(write_only=True, required=True)
+    new_password = serializers.CharField(write_only=True, required=True)
+    confirm_password = serializers.CharField(write_only=True, required=True)
+
+    def validate(self, attrs):
+        user = self.instance
+
+        old_password = attrs.get("old_password")
+        new_password = attrs.get("new_password")
+        confirm_password = attrs.get("confirm_password")
+
+        if not old_password:
+            raise OldPasswordRequiredException("Old password required")
+
+        if not user.check_password(old_password):
+            raise PasswordIncorrectException("Incorrect old password")
+
+        if not new_password:
+            raise NewPasswordRequiredException("New password required")
+
+        if new_password != confirm_password:
+            raise PasswordsDontMatchException("Passwords do not match")
+
+        return attrs
