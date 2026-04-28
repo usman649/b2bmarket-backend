@@ -5,23 +5,22 @@ from apps.product.models import Attribute, AttributeValue, Category, Variant
 
 
 class RFQAttributeSerializer(serializers.Serializer):
-    attribute_id = serializers.PrimaryKeyRelatedField(queryset=Attribute.objects.all())
-    value_option_id = serializers.PrimaryKeyRelatedField(
+    attribute = serializers.PrimaryKeyRelatedField(queryset=Attribute.objects.all())
+    value_option = serializers.PrimaryKeyRelatedField(
         queryset=AttributeValue.objects.all(), required=False
     )
+    value = serializers.CharField(required=False, allow_null=True)
 
 
 class OrderCreateUpdateSerializer(serializers.Serializer):
     order_type = serializers.ChoiceField(choices=Order.OrderType.choices)
+    status = serializers.ChoiceField(choices=Order.OrderStatus.choices)
     product_variant = serializers.PrimaryKeyRelatedField(queryset=Variant.objects.all())
     category = serializers.PrimaryKeyRelatedField(
         queryset=Category.objects.all(), required=False, allow_null=True
     )
     description = serializers.CharField(required=False, allow_null=True)
     quantity = serializers.IntegerField()
-    price_unit = serializers.DecimalField(
-        max_digits=14, decimal_places=2, required=False, allow_null=True
-    )
     price_min = serializers.DecimalField(
         max_digits=14, decimal_places=2, required=False, allow_null=True
     )
@@ -32,10 +31,31 @@ class OrderCreateUpdateSerializer(serializers.Serializer):
     attributes = RFQAttributeSerializer(many=True, required=False)
 
     def validate(self, data):
-        if data.get("order_type") == Order.OrderType.RFQ and not data.get("category"):
+        variant = data.get("product_variant")
+        quantity = data.get("quantity")
+        order_type = data.get("order_type")
+
+        if order_type == Order.OrderType.RFQ and not data.get("category"):
             raise serializers.ValidationError(
-                {"category": "RFQ uchun kategoriya shart."}
+                {"category": "You must select category for the RFQ order"}
             )
+
+        if variant and quantity:
+            if quantity < variant.moq_override:
+                raise serializers.ValidationError(
+                    {
+                        "quantity": "The order quantity may not less than MOQ"
+                        + f" (Minimal: {variant.moq_override})."
+                    }
+                )
+            elif quantity > variant.stock_quantity:
+                raise serializers.ValidationError(
+                    {
+                        "quantity": "The order quantity may not greater than"
+                        + f" available quantity (Max: {variant.stock_quantity})."
+                    }
+                )
+
         return data
 
 

@@ -12,6 +12,7 @@ class Order(CreatedUpdatedAbstractModel):
 
     class OrderStatus(models.TextChoices):
         NEW = "new", _("New")
+        NEGOTIATION = "negotiation", _("Negotiation")
         PENDING = "pending", _("Pending")
         ACCEPTED = "accepted", _("Accepted")
         REJECTED = "rejected", _("Rejected")
@@ -35,15 +36,19 @@ class Order(CreatedUpdatedAbstractModel):
     description = models.TextField(default="", blank=True)
 
     quantity = models.PositiveIntegerField()
-    price_unit = models.DecimalField(
-        max_digits=14, decimal_places=2, null=True, blank=True
-    )
     price_min = models.DecimalField(
         max_digits=14, decimal_places=2, null=True, blank=True
     )
     price_max = models.DecimalField(
         max_digits=14, decimal_places=2, null=True, blank=True
     )
+
+    class Meta:
+        verbose_name = "Order"
+        verbose_name_plural = "Orders"
+
+    def __str__(self):
+        return f"{self.id} - {self.product_variant}"
 
 
 class RFQOrderAttribute(models.Model):
@@ -54,6 +59,10 @@ class RFQOrderAttribute(models.Model):
     value_option = models.ForeignKey(
         "product.AttributeValue", on_delete=models.SET_NULL, null=True, blank=True
     )
+
+    class Meta:
+        verbose_name = "RFQ Order Attribute"
+        verbose_name_plural = "RFQ Order Attributes"
 
     def __str__(self):
         return f"{self.order} - {self.attribute}: {self.value_option}"

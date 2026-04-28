@@ -3,6 +3,8 @@ from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
+from apps.authentication.models import User
+from apps.core.exceptions import PermissionDeniedException
 from apps.order.api.v1.serializers.order import (
     OrderCreateUpdateSerializer,
     OrderListSerializer,
@@ -69,11 +71,10 @@ class OrderDetailView(APIView):
         operation_description="API to update a specific order",
     )
     def patch(self, request, pk):
-        return OrderService(request=request).update_order(pk)
+        user = self.request.user
+        if user.role not in [User.Roles.SELLER]:
+            raise PermissionDeniedException(
+                message="You don't have permission to update the order."
+            )
 
-    @swagger_auto_schema(
-        tags=["Order"],
-        operation_description="API to delete an order",
-    )
-    def delete(self, request, pk):
-        return OrderService(request=request).delete_order(pk)
+        return OrderService(request=request).update_order(pk)

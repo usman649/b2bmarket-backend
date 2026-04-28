@@ -29,6 +29,8 @@ class OrderAdmin(admin.ModelAdmin):
                     "status",
                     "quantity",
                     "product_variant",
+                    "created_at",
+                    "updated_at",
                 )
             },
         ),
@@ -43,12 +45,9 @@ class OrderAdmin(admin.ModelAdmin):
             "Financials & Dates",
             {
                 "fields": (
-                    "price_unit",
                     "price_min",
                     "price_max",
                     "deadline",
-                    "created_at",
-                    "updated_at",
                 ),
                 "classes": ("collapse",),
             },

@@ -179,3 +179,12 @@ class ObjectIsNotAvailableException(BaseAPIException):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+
+class PermissionDeniedException(BaseAPIException):
+    status_code = status.HTTP_403_FORBIDDEN
+    default_message = _("Permission denied")
+    default_message_key = "permission_denied"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
