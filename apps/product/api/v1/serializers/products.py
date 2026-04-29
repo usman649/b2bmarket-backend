@@ -3,8 +3,10 @@ from rest_framework import serializers
 from apps.product.models import (
     Attribute,
     AttributeUnit,
+    Characteristic,
     Product,
     Unit,
+    VariantMedia,
 )
 
 
@@ -43,6 +45,17 @@ class ProductAttributeValueSerializer(serializers.Serializer):
     category = serializers.IntegerField(source="attribute.category_id")
     is_filterable = serializers.BooleanField(source="attribute.is_filterable")
     value = AttributeValueBaseSerializer(source="attribute_value")
+
+
+class VariantMediaBaseSerializer(serializers.Serializer):
+    product_variant = serializers.IntegerField(source="product_variant.id")
+    file = serializers.FileField()
+    product_media_type = serializers.ChoiceField(choices=VariantMedia.MediaType.choices)
+
+
+class CharacteristicBaseSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    value = serializers.CharField()
 
 
 class VariantBaseSerializer(serializers.Serializer):
@@ -103,6 +116,16 @@ class ProductCreateUpdateSerializer(serializers.ModelSerializer):
 class ProductDetailSerializer(ProductListSerializer):
     category = CategoryBaseSerializer()
     variants = VariantBaseSerializer(many=True, source="product_variants")
+    images = serializers.SerializerMethodField()
+    characteristics = serializers.SerializerMethodField()
+
+    def get_images(self, obj):
+        medias = VariantMedia.objects.filter(product_variant__product=obj)
+        return VariantMediaBaseSerializer(medias, many=True, context=self.context).data
+
+    def get_characteristics(self, obj):
+        chars = Characteristic.objects.filter(product_variant__product=obj)
+        return CharacteristicBaseSerializer(chars, many=True, context=self.context).data
 
 
 class ProductSerializer(serializers.Serializer):

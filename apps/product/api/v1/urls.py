@@ -2,6 +2,7 @@ from django.urls import path
 
 from apps.product.api.v1.views.attributes import (
     AttributeListView,
+    CategoryFilterableAttributesView,
 )
 from apps.product.api.v1.views.cart import CartAPIView, CartUpdateDeleteAPIView
 from apps.product.api.v1.views.categories import (
@@ -17,6 +18,10 @@ from apps.product.api.v1.views.products import (
     ProductDetailUpdateDeleteView,
     ProductListCreateView,
     ProductTopView,
+)
+from apps.product.api.v1.views.units import (
+    AttributeUnitsListView,
+    UnitListView,
 )
 from apps.product.api.v1.views.variants import (
     ProductVariantCreateView,
@@ -89,5 +94,21 @@ urlpatterns = [
         "attributes/",
         AttributeListView.as_view(),
         name="attributes-list",
+    ),
+    path(
+        "public/categories/<int:id>/attributes/",
+        CategoryFilterableAttributesView.as_view(),
+        name="public-categories-attributes",
+    ),
+    # units
+    path(
+        "units/",
+        UnitListView.as_view(),
+        name="unit-list",
+    ),
+    path(
+        "attribute-units/",
+        AttributeUnitsListView.as_view(),
+        name="attribute-units-list",
     ),
 ]

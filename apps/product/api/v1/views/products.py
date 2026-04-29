@@ -25,6 +25,36 @@ class ProductListCreateView(APIView):
                 description="Filter products by category ID",
                 type=openapi.TYPE_INTEGER,
             ),
+            openapi.Parameter(
+                name="product_type",
+                in_=openapi.IN_QUERY,
+                description="Filter products by product_type",
+                type=openapi.TYPE_STRING,
+            ),
+            openapi.Parameter(
+                name="price_type",
+                in_=openapi.IN_QUERY,
+                description="Filter products by price_type",
+                type=openapi.TYPE_STRING,
+            ),
+            openapi.Parameter(
+                name="price_min",
+                in_=openapi.IN_QUERY,
+                description="Filter products by price_min",
+                type=openapi.TYPE_NUMBER,
+            ),
+            openapi.Parameter(
+                name="price_max",
+                in_=openapi.IN_QUERY,
+                description="Filter products by price_max",
+                type=openapi.TYPE_NUMBER,
+            ),
+            openapi.Parameter(
+                name="is_active",
+                in_=openapi.IN_QUERY,
+                description="Filter products by is_active",
+                type=openapi.TYPE_BOOLEAN,
+            ),
         ],
     )
     def get(self, request, *args, **kwargs):
@@ -83,12 +113,36 @@ class ProductTopView(APIView):
                 type=openapi.TYPE_INTEGER,
             ),
             openapi.Parameter(
+                name="product_type",
+                in_=openapi.IN_QUERY,
+                description="Filter products by product_type",
+                type=openapi.TYPE_STRING,
+            ),
+            openapi.Parameter(
+                name="price_type",
+                in_=openapi.IN_QUERY,
+                description="Filter products by price_type",
+                type=openapi.TYPE_STRING,
+            ),
+            openapi.Parameter(
+                name="price_min",
+                in_=openapi.IN_QUERY,
+                description="Filter products by price_min",
+                type=openapi.TYPE_NUMBER,
+            ),
+            openapi.Parameter(
+                name="price_max",
+                in_=openapi.IN_QUERY,
+                description="Filter products by price_max",
+                type=openapi.TYPE_NUMBER,
+            ),
+            openapi.Parameter(
                 name="is_popular",
                 in_=openapi.IN_QUERY,
                 description="Filter products by is_popular",
                 type=openapi.TYPE_BOOLEAN,
-            )
-        ]
+            ),
+        ],
     )
     def get(self, request, *args, **kwargs):
         return ProductService(request=request).top_products(*args, **kwargs)

@@ -13,4 +13,6 @@ urlpatterns = [
         views.UserRefreshTokenView.as_view(),
         name="users-token-refresh",
     ),
+    path("users/update/", views.UserUpdateView.as_view(), name="users-update"),
+    path("users/update/password/", views.UserUpdatePasswordView.as_view(), name="users-update-password"),
 ]
