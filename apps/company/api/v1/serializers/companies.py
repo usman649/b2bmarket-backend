@@ -1,7 +1,11 @@
 from django.db import transaction
 from rest_framework import serializers
 
-from apps.company.models import Company, CompanyCertificate, CompanyGallery, Feature
+from apps.company.api.v1.serializers.certificates import (
+    CompanyCertificateListSerializer,
+)
+from apps.company.api.v1.serializers.galleries import CompanyGalleryListSerializer
+from apps.company.models import Company, Feature
 
 
 class RegionListSerializer(serializers.Serializer):
@@ -17,9 +21,9 @@ class IndustryListSerializer(serializers.Serializer):
 class CompanyListSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     name = serializers.CharField()
-    status = serializers.CharField()
     logo = serializers.FileField()
     region = RegionListSerializer(read_only=True)
+    industries = IndustryListSerializer(read_only=True, many=True)
 
     contacts = serializers.SerializerMethodField()
 
@@ -42,58 +46,21 @@ class CompanyStatisticsSerializer(serializers.Serializer):
     users = serializers.IntegerField()
 
 
-class CompanyCertificateListSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    title = serializers.CharField(read_only=True)
-    file = serializers.FileField(read_only=True)
-    earned_at = serializers.DateField(read_only=True)
-
-
-class CompanyGalleryListSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    image = serializers.FileField(read_only=True)
-    title = serializers.CharField(read_only=True)
-    title_uz = serializers.CharField(read_only=True)
-    title_ru = serializers.CharField(read_only=True)
-    title_en = serializers.CharField(read_only=True)
-
-
-class CompanyCertificateCreateUpdateSerializer(serializers.ModelSerializer):
-    file = serializers.FileField(allow_null=True, required=False)
-
-    class Meta:
-        model = CompanyCertificate
-        fields = (
-            "id",
-            "title",
-            "file",
-            "earned_at",
-        )
-
-
-class CompanyGalleryCreateUpdateSerializer(serializers.ModelSerializer):
-    image = serializers.FileField(allow_null=True, required=False)
-
-    class Meta:
-        model = CompanyGallery
-        fields = (
-            "id",
-            "title_uz",
-            "title_ru",
-            "title_en",
-            "image",
-        )
-
-
-class FeatureCreateUpdateSerializer(serializers.ModelSerializer):
+class FeatureCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Feature
         fields = (
-            "id",
             "name_uz",
             "name_ru",
             "name_en",
         )
+
+
+class FeatureUpdateSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name_uz = serializers.CharField()
+    name_ru = serializers.CharField()
+    name_en = serializers.CharField()
 
 
 class FeatureListSerializer(serializers.Serializer):
@@ -144,10 +111,8 @@ class CompanyDetailListSerializer(serializers.Serializer):
         }
 
 
-class CompanyCreateUpdateSerializer(serializers.ModelSerializer):
-    certificates = CompanyCertificateCreateUpdateSerializer(many=True)
-    gallery = CompanyGalleryCreateUpdateSerializer(many=True)
-    features = FeatureCreateUpdateSerializer(many=True)
+class CompanyCreateSerializer(serializers.ModelSerializer):
+    features = FeatureCreateSerializer(many=True)
 
     class Meta:
         model = Company
@@ -177,15 +142,11 @@ class CompanyCreateUpdateSerializer(serializers.ModelSerializer):
             "longitude",
             "latitude",
             "industries",
-            "certificates",
-            "gallery",
             "features",
         )
 
     @transaction.atomic
     def create(self, validated_data):
-        certs_data = validated_data.pop("certificates", [])
-        gallery_data = validated_data.pop("gallery", [])
         features_data = validated_data.pop("features", [])
         industries_data = validated_data.pop("industries", [])
 
@@ -194,47 +155,69 @@ class CompanyCreateUpdateSerializer(serializers.ModelSerializer):
         if industries_data:
             company.industries.set(industries_data)
 
-        if certs_data:
-            CompanyCertificate.objects.bulk_create(
-                [CompanyCertificate(company=company, **item) for item in certs_data]
-            )
-
-        if gallery_data:
-            CompanyGallery.objects.bulk_create(
-                [CompanyGallery(company=company, **item) for item in gallery_data]
-            )
-
         if features_data:
             Feature.objects.bulk_create(
                 [Feature(company=company, **item) for item in features_data]
             )
-
         return company
+
+
+class CompanyUpdateSerializer(serializers.ModelSerializer):
+    features = FeatureUpdateSerializer(many=True)
+
+    class Meta:
+        model = Company
+        fields = (
+            "id",
+            "name_uz",
+            "name_ru",
+            "name_en",
+            "description_uz",
+            "description_ru",
+            "description_en",
+            "status",
+            "phone",
+            "email",
+            "telegram",
+            "youtube",
+            "instagram",
+            "facebook",
+            "whatsapp",
+            "own_site",
+            "logo",
+            "cover",
+            "avg_answer_time",
+            "avg_delivery_time",
+            "region",
+            "address",
+            "longitude",
+            "latitude",
+            "industries",
+            "features",
+        )
 
     @transaction.atomic
     def update(self, instance, validated_data):
-        certs_data = validated_data.pop("certificates", None)
-        gallery_data = validated_data.pop("gallery", None)
         features_data = validated_data.pop("features", None)
+        industries_data = validated_data.pop("industries", None)
 
         instance = super().update(instance, validated_data)
 
-        if certs_data is not None:
-            instance.certificates.all().delete()
-            CompanyCertificate.objects.bulk_create(
-                [CompanyCertificate(company=instance, **item) for item in certs_data]
-            )
+        if industries_data:
+            instance.industries.set(industries_data)
 
-        if gallery_data is not None:
-            instance.gallery.all().delete()
-            CompanyGallery.objects.bulk_create(
-                [CompanyGallery(company=instance, **item) for item in gallery_data]
+        if features_data:
+            Feature.objects.bulk_update(
+                [
+                    Feature(
+                        id=item["id"],
+                        name_uz=item["name_uz"],
+                        name_ru=item["name_ru"],
+                        name_en=item["name_en"],
+                    )
+                    for item in features_data
+                    if "id" in item
+                ],
+                fields=["name_uz", "name_ru", "name_en"],
             )
-
-        if features_data is not None:
-            instance.features.all().delete()
-            Feature.objects.bulk_create(
-                [Feature(company=instance, **item) for item in features_data]
-            )
-
         return instance
