@@ -1,13 +1,11 @@
 from rest_framework import serializers
 
-# from apps.product.api.v1.serializers.attribute_options import (
-#     AttributeOptionCreateUpdateSerializer,
-# )
-# from apps.product.api.v1.serializers.attributes import AttributeCreateUpdateSerializer
 from apps.product.models import (
     AttributeValue,
+    Characteristic,
     ProductAttributeValue,
     Variant,
+    VariantMedia,
 )
 
 
@@ -19,8 +17,17 @@ class ProductAttributeValueSerializer(serializers.Serializer):
         ref_name = "VariantProductAttributeValue"
 
 
+class CharacteristicSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    value = serializers.CharField()
+
+
 class VariantCreateUpdateSerializer(serializers.ModelSerializer):
     attributes = ProductAttributeValueSerializer(
+        many=True, write_only=True, required=False
+    )
+    images = serializers.ListField(child=serializers.FileField(), required=False)
+    characteristics = CharacteristicSerializer(
         many=True, write_only=True, required=False
     )
 
@@ -37,6 +44,8 @@ class VariantCreateUpdateSerializer(serializers.ModelSerializer):
             "moq_override",
             "stock_quantity",
             "attributes",
+            "images",
+            "characteristics",
             "is_active",
         )
 
@@ -69,17 +78,54 @@ class VariantCreateUpdateSerializer(serializers.ModelSerializer):
 
         ProductAttributeValue.objects.bulk_create(product_attribute_values)
 
+    def _set_images(self, variant, images_data):
+        request = self.context.get("request")
+        user = request.user
+
+        old_medias = variant.product_variant_medias.all()
+        old_medias.delete()
+
+        new_medias = []
+        for image in images_data:
+            new_medias.append(
+                VariantMedia(
+                    user=user,
+                    product_variant=variant,
+                    file=image,
+                )
+            )
+        VariantMedia.objects.bulk_create(new_medias)
+
+    def _set_characteristics(self, variant, characteristics_data):
+        Characteristic.objects.filter(product_variant=variant).delete()
+        Characteristic.objects.bulk_create(
+            [
+                Characteristic(product_variant=variant, **item)
+                for item in characteristics_data
+            ]
+        )
+
     def create(self, validated_data):
         attributes_data = validated_data.pop("attributes", [])
+        images_data = validated_data.pop("images", [])
+        characteristics_data = validated_data.pop("characteristics", [])
         variant = super().create(validated_data)
         self._set_attributes(variant, attributes_data)
+        self._set_images(variant, images_data)
+        self._set_characteristics(variant, characteristics_data)
         return variant
 
     def update(self, instance, validated_data):
-        attributes_data = validated_data.pop("attributes", None)
+        attributes_data = validated_data.pop("attributes", [])
+        images_data = validated_data.pop("images", [])
+        characteristics_data = validated_data.pop("characteristics", [])
         variant = super().update(instance, validated_data)
         if attributes_data:
             self._set_attributes(variant, attributes_data)
+        if images_data:
+            self._set_images(variant, images_data)
+        if characteristics_data:
+            self._set_characteristics(variant, characteristics_data)
         return variant
 
 
