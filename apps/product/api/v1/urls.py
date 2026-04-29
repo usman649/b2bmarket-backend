@@ -19,6 +19,10 @@ from apps.product.api.v1.views.products import (
     ProductListCreateView,
     ProductTopView,
 )
+from apps.product.api.v1.views.units import (
+    AttributeUnitsListView,
+    UnitListView,
+)
 from apps.product.api.v1.views.variants import (
     ProductVariantCreateView,
     ProductVariantUpdateDeleteDetailView,
@@ -95,5 +99,16 @@ urlpatterns = [
         "public/categories/<int:id>/attributes/",
         CategoryFilterableAttributesView.as_view(),
         name="public-categories-attributes",
+    ),
+    # units
+    path(
+        "units/",
+        UnitListView.as_view(),
+        name="unit-list",
+    ),
+    path(
+        "attribute-units/",
+        AttributeUnitsListView.as_view(),
+        name="attribute-units-list",
     ),
 ]
