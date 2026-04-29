@@ -2,10 +2,12 @@ from rest_framework import status
 
 from apps.company.api.v1.repositories.companies import CompanyRepository
 from apps.company.api.v1.serializers.companies import (
-    CompanyCreateUpdateSerializer,
+    CompanyCreateSerializer,
     CompanyDetailListSerializer,
     CompanyListSerializer,
     CompanyStatisticsSerializer,
+    CompanyUpdateSerializer,
+    RegionListSerializer,
 )
 from apps.core.services import BaseService
 from apps.product.api.v1.serializers.products import ProductListSerializer
@@ -42,7 +44,7 @@ class CompanyService(BaseService):
         )
 
     def create_company(self, *args, **kwargs):
-        serializer = CompanyCreateUpdateSerializer(
+        serializer = CompanyCreateSerializer(
             data=self.request.data, context={"request": self.request}
         )
         serializer.is_valid(raise_exception=True)
@@ -63,7 +65,7 @@ class CompanyService(BaseService):
 
     def update_company(self, *args, **kwargs):
         company = self.db.get_company(company_id=kwargs.get("id"))
-        serializer = CompanyCreateUpdateSerializer(
+        serializer = CompanyUpdateSerializer(
             data=self.request.data,
             context={"request": self.request},
             partial=True,
@@ -80,6 +82,23 @@ class CompanyService(BaseService):
         return self.get_response(
             product,
             ProductListSerializer,
+            context={"request": self.request},
+            many=True,
+        )
+
+    def get_seller_company(self, *args, **kwargs):
+        company = self.db.get_seller_company(user=self.request.user)
+        return self.get_response_object(
+            company,
+            CompanyDetailListSerializer,
+            context={"request": self.request},
+        )
+
+    def get_regions(self, *args, **kwargs):
+        regions = self.db.get_regions()
+        return self.get_response(
+            regions,
+            RegionListSerializer,
             context={"request": self.request},
             many=True,
         )
