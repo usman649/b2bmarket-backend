@@ -1,5 +1,6 @@
 from django.db import transaction
 
+from apps.company.models import CompanyMember
 from apps.order.api.v1.filters.order import OrderFilter
 from apps.order.models import Order, RFQOrderAttribute
 from apps.product.models import AttributeValue
@@ -25,12 +26,23 @@ class OrderRepository:
                 order=order, attribute=attribute, value_option=value_obj
             )
 
-    def get_all(self, query_params):
+    def get_all(self, user, query_params):
         qs = (
-            Order.objects.select_related("buyer", "product_variant", "category")
+            Order.objects.select_related(
+                "buyer", "product_variant__product", "category"
+            )
             .prefetch_related("attributes__attribute", "attributes__value_option")
             .order_by("-created_at")
         )
+
+        if CompanyMember.objects.filter(user=user).exists():
+            user_company_ids = user.company_memberships.values_list(
+                "company_id", flat=True
+            )
+            qs = qs.filter(product_variant__product__owner_id__in=user_company_ids)
+        else:
+            qs = qs.filter(buyer=user)
+
         return OrderFilter(query_params, queryset=qs).qs
 
     def get_by_id(self, pk):

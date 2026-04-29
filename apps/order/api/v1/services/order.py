@@ -16,7 +16,8 @@ class OrderService(BaseService):
         self.db = OrderRepository()
 
     def get_all_orders(self):
-        orders = self.db.get_all(query_params=self.request.query_params)
+        user = self.request.user
+        orders = self.db.get_all(user, query_params=self.request.query_params)
         return self.get_paginated_response(orders, OrderListSerializer)
 
     def get_order(self, pk):
