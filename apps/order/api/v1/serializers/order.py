@@ -1,7 +1,45 @@
 from rest_framework import serializers
 
 from apps.order.models import Order
-from apps.product.models import Attribute, AttributeValue, Category, Variant
+from apps.product.models import (
+    Attribute,
+    AttributeValue,
+    Category,
+    Product,
+    Variant,
+    VariantMedia,
+)
+
+
+class VariantMediaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = VariantMedia
+        fields = ["id", "file", "product_media_type"]
+
+
+class SimpleProductSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Product
+        fields = ["id", "name", "product_type", "price_type"]
+
+
+class ProductVariantDetailSerializer(serializers.ModelSerializer):
+    product = SimpleProductSerializer(read_only=True)
+    medias = VariantMediaSerializer(
+        source="product_variant_medias", many=True, read_only=True
+    )
+
+    class Meta:
+        model = Variant
+        fields = [
+            "id",
+            "product",
+            "sku_variant",
+            "price_override",
+            "moq_override",
+            "stock_quantity",
+            "medias",
+        ]
 
 
 class RFQAttributeSerializer(serializers.Serializer):
@@ -64,7 +102,7 @@ class OrderListSerializer(serializers.Serializer):
     buyer = serializers.StringRelatedField()
     order_type = serializers.CharField()
     status = serializers.CharField()
-    product_variant = serializers.PrimaryKeyRelatedField(read_only=True)
+    product_variant = ProductVariantDetailSerializer(read_only=True)
     quantity = serializers.IntegerField()
     created_at = serializers.DateTimeField(read_only=True)
 
