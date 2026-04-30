@@ -65,7 +65,6 @@ class CompanyService(BaseService):
 
     def update_company(self, *args, **kwargs):
         company = self.db.get_company(company_id=kwargs.get("id"))
-
         serializer = CompanyUpdateSerializer(
             data=self.request.data,
             context={"request": self.request},
