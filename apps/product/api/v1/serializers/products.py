@@ -68,6 +68,7 @@ class VariantBaseSerializer(serializers.Serializer):
         many=True, source="product_attribute_values"
     )
     medias = VariantMediaBaseSerializer(many=True, source="product_variant_medias")
+    characteristics = CharacteristicBaseSerializer(many=True, source="characteristic_set")
     is_active = serializers.BooleanField()
 
 
@@ -117,11 +118,6 @@ class ProductCreateUpdateSerializer(serializers.ModelSerializer):
 class ProductDetailSerializer(ProductListSerializer):
     category = CategoryBaseSerializer()
     variants = VariantBaseSerializer(many=True, source="product_variants")
-    characteristics = serializers.SerializerMethodField()
-
-    def get_characteristics(self, obj):
-        chars = Characteristic.objects.filter(product_variant__product=obj)
-        return CharacteristicBaseSerializer(chars, many=True, context=self.context).data
 
 
 class ProductSerializer(serializers.Serializer):
