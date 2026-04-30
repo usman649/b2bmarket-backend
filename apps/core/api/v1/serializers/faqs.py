@@ -16,4 +16,12 @@ class FaqCreateUpdateSerializer(serializers.ModelSerializer):
 class FaqListSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     name = serializers.CharField()
+    name_uz = serializers.CharField()
+    name_ru = serializers.CharField()
+    name_en = serializers.CharField()
     description = serializers.CharField()
+    description_uz = serializers.CharField()
+    description_ru = serializers.CharField()
+    description_en = serializers.CharField()
+
+

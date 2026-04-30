@@ -10,11 +10,11 @@ class ProductFilter(django_filters.FilterSet):
     product_type = django_filters.ChoiceFilter(choices=Product.ProductType.choices)
     price_type = django_filters.ChoiceFilter(choices=Product.PriceType.choices)
     price_min = django_filters.NumberFilter(
-        field_name="price",
+        field_name="price_min",
         lookup_expr="gte",
     )
     price_max = django_filters.NumberFilter(
-        field_name="price",
+        field_name="price_max",
         lookup_expr="lte",
     )
     is_active = django_filters.BooleanFilter(field_name="is_active")
