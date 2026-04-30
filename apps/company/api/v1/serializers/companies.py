@@ -5,7 +5,7 @@ from apps.company.api.v1.serializers.certificates import (
     CompanyCertificateListSerializer,
 )
 from apps.company.api.v1.serializers.galleries import CompanyGalleryListSerializer
-from apps.company.models import Company, Feature
+from apps.company.models import Company, Feature, CompanyMember
 
 
 class RegionListSerializer(serializers.Serializer):
@@ -151,6 +151,9 @@ class CompanyCreateSerializer(serializers.ModelSerializer):
         industries_data = validated_data.pop("industries", [])
 
         company = Company.objects.create(**validated_data)
+        request = self.context.get("request")
+        if request and request.user and request.user.is_authenticated:
+            CompanyMember.objects.create(company=company, user=request.user)
 
         if industries_data:
             company.industries.set(industries_data)
