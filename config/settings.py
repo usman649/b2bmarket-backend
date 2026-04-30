@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'apps.core',
     'apps.product',
     'apps.company',
+    'apps.order',
     'modeltranslation',
 
 
