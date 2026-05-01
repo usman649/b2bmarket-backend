@@ -9,13 +9,7 @@ class FaqCreateUpdateSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "name",
-            "name_uz",
-            "name_ru",
-            "name_en",
             "description",
-            "description_uz",
-            "description_ru",
-            "description_en",
         ]
 
 

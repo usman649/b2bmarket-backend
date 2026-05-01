@@ -10,7 +10,6 @@ class UserMeSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     full_name = serializers.CharField()
     email = serializers.CharField()
-    phone_number = serializers.CharField()
     role = serializers.ChoiceField(choices=User.Roles.choices)
 
 
@@ -89,8 +88,3 @@ class UserUpdatePasswordSerializer(serializers.Serializer):
             raise PasswordsDontMatchException("Passwords do not match")
 
         return attrs
-
-class UserUpdateEmailSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = User
-        fields = ('id', 'email')
