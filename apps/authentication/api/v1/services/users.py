@@ -6,7 +6,7 @@ from apps.authentication.api.v1.serializers.users import (
     UserLoginSerializer,
     UserMeSerializer,
     UserRefreshTokenSerializer,
-    UserRegisterSerializer, UserUpdateSerializer, UserUpdatePasswordSerializer,
+    UserRegisterSerializer, UserUpdateSerializer, UserUpdatePasswordSerializer, UserUpdateEmailSerializer,
 )
 from apps.authentication.api.v1.services.user_manager import UserManager
 from apps.authentication.api.v1.utils.otp import send_verification_email
@@ -140,5 +140,25 @@ class UserService(BaseService):
                 "ok": True,
             }
         )
+
+    def update_email(self, *args, **kwargs):
+        user = self.request.user
+        serializer = UserUpdateEmailSerializer(
+            instance=self.request.user,
+            data=self.request.data
+        )
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data.get("email")
+        send_verification_email(email)
+
+        return self.get_response_object(
+            obj={
+                "result": {
+                    "id": user.id,
+                },
+                "ok": True,
+            }
+        )
+
 
 

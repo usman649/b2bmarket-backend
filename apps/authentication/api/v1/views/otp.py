@@ -1,5 +1,5 @@
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
 from apps.authentication.api.v1.serializers.otp import (
@@ -36,3 +36,18 @@ class OTPResendView(APIView):
     )
     def post(self, request, *args, **kwargs):
         return OTPService(request=request).resend()
+
+
+class OTPVerifyEmailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @swagger_auto_schema(
+        request_body=OTPSerializer,
+        responses={201: ServiceDefaultResponseSerializer},
+        tags=["User"],
+        operation_description="Verify the OTP sent to the user's email."
+        " This endpoint should be called after update email to verify"
+        " the user's email with otp.",
+    )
+    def post(self, request, *args, **kwargs):
+        return OTPService(request=request).verify_email()
