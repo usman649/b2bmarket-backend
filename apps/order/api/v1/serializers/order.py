@@ -1,45 +1,32 @@
 from rest_framework import serializers
 
 from apps.order.models import Order
-from apps.product.models import (
-    Attribute,
-    AttributeValue,
-    Category,
-    Product,
-    Variant,
-    VariantMedia,
-)
+from apps.product.models import Attribute, AttributeValue, Category, Variant
 
 
-class VariantMediaSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = VariantMedia
-        fields = ["id", "file", "product_media_type"]
+class VariantMediaSerializer(serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
+    file = serializers.FileField()
+    product_media_type = serializers.CharField()
 
 
-class SimpleProductSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Product
-        fields = ["id", "name", "product_type", "price_type"]
+class SimpleProductSerializer(serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
+    name = serializers.CharField()
+    product_type = serializers.CharField()
+    price_type = serializers.CharField()
 
 
-class ProductVariantDetailSerializer(serializers.ModelSerializer):
+class ProductVariantDetailSerializer(serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
     product = SimpleProductSerializer(read_only=True)
+    sku_variant = serializers.CharField()
+    price_override = serializers.DecimalField(max_digits=14, decimal_places=2)
+    moq_override = serializers.IntegerField()
+    stock_quantity = serializers.IntegerField()
     medias = VariantMediaSerializer(
         source="product_variant_medias", many=True, read_only=True
     )
-
-    class Meta:
-        model = Variant
-        fields = [
-            "id",
-            "product",
-            "sku_variant",
-            "price_override",
-            "moq_override",
-            "stock_quantity",
-            "medias",
-        ]
 
 
 class RFQAttributeSerializer(serializers.Serializer):
