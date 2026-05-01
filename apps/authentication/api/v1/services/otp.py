@@ -65,27 +65,3 @@ class OTPService(BaseService):
             obj={"result": "OTP code was resent to the user"},
             context={"request": self.request},
         )
-
-
-    def verify_email(self, *args, **kwargs):
-        user = self.request.user
-        serializer = OTPSerializer(
-            data=self.request.data, context={"request": self.request}
-        )
-        serializer.is_valid(raise_exception=True)
-
-        email = serializer.validated_data.get("email")
-        otp_code = serializer.validated_data.get("otp_code")
-
-        is_valid = verify_code(email, otp_code)
-
-        if not is_valid:
-            raise ValidationError(message="Invalid or expired OTP code.")
-
-        user.email = email
-        user.save(update_fields=["email"])
-
-        return self.get_response_object(
-            obj={"result": "New email verified"},
-            context={"request": self.request},
-        )

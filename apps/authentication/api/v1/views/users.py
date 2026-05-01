@@ -6,7 +6,7 @@ from apps.authentication.api.v1.serializers.users import (
     UserLoginSerializer,
     UserMeSerializer,
     UserRefreshTokenSerializer,
-    UserRegisterSerializer, UserUpdateSerializer, UserUpdatePasswordSerializer, UserUpdateEmailSerializer,
+    UserRegisterSerializer, UserUpdateSerializer, UserUpdatePasswordSerializer,
 )
 from apps.authentication.api.v1.services.users import UserService
 from apps.core.services import ServiceDefaultResponseSerializer
@@ -85,15 +85,3 @@ class UserUpdatePasswordView(APIView):
     )
     def patch(self, request, *args, **kwargs):
         return UserService(request=request).update_password(*args, **kwargs)
-
-
-class UserUpdateEmailView(APIView):
-    permission_classes = [IsAuthenticated]
-    @swagger_auto_schema(
-        request_body=UserUpdateEmailSerializer,
-        responses={200: UserUpdateEmailSerializer},
-        tags=["User"],
-        operation_description="Update an existing user's email address.",
-    )
-    def patch(self, request, *args, **kwargs):
-        return UserService(request=request).update_email(*args, **kwargs)
