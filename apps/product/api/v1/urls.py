@@ -17,7 +17,7 @@ from apps.product.api.v1.views.favourite import FavouriteAPIView
 from apps.product.api.v1.views.products import (
     ProductDetailUpdateDeleteView,
     ProductListCreateView,
-    ProductTopView,
+    ProductTopView, DraftProductView, DraftProductDetailView,
 )
 from apps.product.api.v1.views.units import (
     AttributeUnitsListView,
@@ -82,6 +82,16 @@ urlpatterns = [
         "variants/<int:id>/",
         ProductVariantUpdateDeleteDetailView.as_view(),
         name="product-variant-update-delete-detail",
+    ),
+    path(
+        'draft/products/',
+        DraftProductView.as_view(),
+        name='draft-products'
+    ),
+    path(
+       'draft/product/<int:id>/',
+        DraftProductDetailView.as_view(),
+        name='draft-product-patch'
     ),
     # favourite and cart
     path("favourite/", FavouriteAPIView.as_view(), name="favourite"),

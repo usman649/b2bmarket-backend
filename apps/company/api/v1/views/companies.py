@@ -8,7 +8,7 @@ from apps.company.api.v1.serializers.companies import (
     CompanyListSerializer,
     CompanyStatisticsSerializer,
     CompanyUpdateSerializer,
-    RegionListSerializer,
+    RegionListSerializer, DraftCompanySerializer,
 )
 from apps.company.api.v1.services.companies import (
     CompanyService,
@@ -111,3 +111,27 @@ class RegionListView(APIView):
     )
     def get(self, request, *args, **kwargs):
         return CompanyService(request=request).get_regions(*args, **kwargs)
+
+
+class DraftCompaniesView(APIView):
+    permission_classes = [IsAuthenticated]
+    @swagger_auto_schema(
+        responses={200: CompanyListSerializer},
+        tags=["Company"],
+        operation_description="API to get Draft Companies",
+    )
+
+    def get(self, request, *args, **kwargs):
+        return CompanyService(request=request).get_draft_companies(*args, **kwargs)
+
+
+class DraftCompanyDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+    @swagger_auto_schema(
+        request_body=DraftCompanySerializer,
+        responses={200: CompanyDetailListSerializer},
+        tags=["Company"],
+        operation_description="API to patch Draft Company",
+    )
+    def patch(self, request, *args, **kwargs):
+        return CompanyService(request=request).get_draft_company(*args, **kwargs)

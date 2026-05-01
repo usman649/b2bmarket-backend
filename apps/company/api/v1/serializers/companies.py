@@ -25,6 +25,8 @@ class CompanyListSerializer(serializers.Serializer):
     logo = serializers.FileField()
     region = RegionListSerializer(read_only=True)
     industries = IndustryListSerializer(read_only=True, many=True)
+    status = serializers.CharField()
+    description_moderator = serializers.CharField()
 
     contacts = serializers.SerializerMethodField()
 
@@ -231,3 +233,8 @@ class CompanyUpdateSerializer(serializers.ModelSerializer):
                 fields=["name_uz", "name_ru", "name_en"],
             )
         return instance
+
+class DraftCompanySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Company
+        fields = ('id', 'status', 'description_moderator')

@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 from apps.product.api.v1.serializers.products import (
     ProductCreateUpdateSerializer,
     ProductDetailSerializer,
-    ProductListSerializer,
+    ProductListSerializer, ProductSerializer, DraftProductSerializer,
 )
 from apps.product.api.v1.services.products import ProductService
 
@@ -146,3 +146,27 @@ class ProductTopView(APIView):
     )
     def get(self, request, *args, **kwargs):
         return ProductService(request=request).top_products(*args, **kwargs)
+
+class DraftProductView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @swagger_auto_schema(
+        responses={201: ProductListSerializer},
+        tags=["Product"],
+        operation_description="API to get draft products",
+    )
+    def get(self, request, *args, **kwargs):
+        return ProductService(request=request).get_draft_products(*args, **kwargs)
+
+
+class DraftProductDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+    @swagger_auto_schema(
+        request_body=DraftProductSerializer,
+        responses={201: DraftProductSerializer},
+        tags=["Product"],
+        operation_description="API to patch draft products",
+    )
+
+    def patch(self, request, *args, **kwargs):
+        return ProductService(request=request).get_draft_product(*args, **kwargs)

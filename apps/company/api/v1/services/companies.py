@@ -7,7 +7,7 @@ from apps.company.api.v1.serializers.companies import (
     CompanyListSerializer,
     CompanyStatisticsSerializer,
     CompanyUpdateSerializer,
-    RegionListSerializer,
+    RegionListSerializer, DraftCompanySerializer,
 )
 from apps.core.services import BaseService
 from apps.product.api.v1.serializers.products import ProductListSerializer
@@ -101,4 +101,27 @@ class CompanyService(BaseService):
             RegionListSerializer,
             context={"request": self.request},
             many=True,
+        )
+
+    def get_draft_companies(self, *args, **kwargs):
+        company = self.db.get_draft_companies()
+        return self.get_response(
+            company,
+            CompanyListSerializer,
+            many=True,
+            context={"request": self.request},
+        )
+
+    def get_draft_company(self, *args, **kwargs):
+        company = self.db.get_draft_company(company_id=kwargs.get("id"))
+        serializer = DraftCompanySerializer(
+            data=self.request.data,
+            instance=company,
+            partial=True,
+            context={"request": self.request},
+        )
+        serializer.is_valid(raise_exception=True)
+        new_company = serializer.save()
+        return self.get_response_object(
+            new_company, DraftCompanySerializer, context={"request": self.request}
         )

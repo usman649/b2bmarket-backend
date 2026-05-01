@@ -34,6 +34,11 @@ class Company(CreatedUpdatedAbstractModel):
         default=CompanyStatus.DRAFT,
     )
 
+    description_moderator = models.TextField(
+        null=True,
+        blank=True
+    ) # moderator nima uchun statusni tanlaganini yozishi uchun description
+
     phone = models.CharField(max_length=30, blank=True)
     email = models.EmailField(blank=True)
 
