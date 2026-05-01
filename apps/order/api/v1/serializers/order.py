@@ -4,6 +4,31 @@ from apps.order.models import Order
 from apps.product.models import Attribute, AttributeValue, Category, Variant
 
 
+class VariantMediaSerializer(serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
+    file = serializers.FileField()
+    product_media_type = serializers.CharField()
+
+
+class SimpleProductSerializer(serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
+    name = serializers.CharField()
+    product_type = serializers.CharField()
+    price_type = serializers.CharField()
+
+
+class ProductVariantDetailSerializer(serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
+    product = SimpleProductSerializer(read_only=True)
+    sku_variant = serializers.CharField()
+    price_override = serializers.DecimalField(max_digits=14, decimal_places=2)
+    moq_override = serializers.IntegerField()
+    stock_quantity = serializers.IntegerField()
+    medias = VariantMediaSerializer(
+        source="product_variant_medias", many=True, read_only=True
+    )
+
+
 class RFQAttributeSerializer(serializers.Serializer):
     attribute = serializers.PrimaryKeyRelatedField(queryset=Attribute.objects.all())
     value_option = serializers.PrimaryKeyRelatedField(
@@ -64,7 +89,7 @@ class OrderListSerializer(serializers.Serializer):
     buyer = serializers.StringRelatedField()
     order_type = serializers.CharField()
     status = serializers.CharField()
-    product_variant = serializers.PrimaryKeyRelatedField(read_only=True)
+    product_variant = ProductVariantDetailSerializer(read_only=True)
     quantity = serializers.IntegerField()
     created_at = serializers.DateTimeField(read_only=True)
 

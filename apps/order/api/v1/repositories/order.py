@@ -31,7 +31,11 @@ class OrderRepository:
             Order.objects.select_related(
                 "buyer", "product_variant__product", "category"
             )
-            .prefetch_related("attributes__attribute", "attributes__value_option")
+            .prefetch_related(
+                "attributes__attribute",
+                "attributes__value_option",
+                "product_variant__product_variant_medias",
+            )
             .order_by("-created_at")
         )
 
