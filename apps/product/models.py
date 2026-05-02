@@ -117,6 +117,12 @@ class Product(CreatedUpdatedAbstractModel):
         RANGE = "range", _("Range")  # Narx diapazoni
         ON_REQUEST = "on_request", _("On request")  # Narx so'rov bo'yicha
 
+    class ProductStatus(models.TextChoices):
+        DRAFT = "draft", _("Draft")
+        ACTIVE = "active", _("Active")
+        INACTIVE = "inactive", _("Inactive")
+        BLOCKED = "blocked", _("Blocked")
+
     name = models.CharField(max_length=255)
     owner = models.ForeignKey(
         "company.Company", on_delete=models.CASCADE, related_name="owner_products"
@@ -159,6 +165,15 @@ class Product(CreatedUpdatedAbstractModel):
     lead_time_max = models.PositiveSmallIntegerField(
         blank=True, default=0
     )  # Ishlab chiqarish muddati max (kun)
+    status = models.CharField(
+        max_length=20,
+        choices=ProductStatus.choices,
+        default=ProductStatus.DRAFT,
+    )
+    description_moderator = models.TextField(
+        blank=True,
+        null=True,
+    ) # moderator nima uchun statusni tanlaganini yozishi uchun description
 
     class Meta:
         verbose_name = "Product"

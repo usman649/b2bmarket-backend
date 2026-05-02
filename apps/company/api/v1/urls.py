@@ -11,7 +11,7 @@ from apps.company.api.v1.views.companies import (
     CompanyProductView,
     CompanyStatisticsView,
     RegionListView,
-    SellerCompanyView,
+    SellerCompanyView, DraftCompaniesView, DraftCompanyDetailView,
 )
 from apps.company.api.v1.views.galleries import (
     CompanyGalleryCreateView,
@@ -80,4 +80,14 @@ urlpatterns = [
         RegionListView.as_view(),
         name="region-list",
     ),
+    path(
+        "draft/",
+        DraftCompaniesView.as_view(),
+        name="draft-companies",
+    ),
+    path(
+        "draft/<int:id>/",
+        DraftCompanyDetailView.as_view(),
+        name="draft-company-patch",
+    )
 ]

@@ -8,7 +8,7 @@ from apps.product.api.v1.repositories.products import ProductRepository
 from apps.product.api.v1.serializers.products import (
     ProductCreateUpdateSerializer,
     ProductDetailSerializer,
-    ProductListSerializer,
+    ProductListSerializer, ProductSerializer, DraftProductSerializer,
 )
 
 
@@ -91,4 +91,24 @@ class ProductService(BaseService):
             ProductListSerializer,
             context={"request": self.request},
             many=True,
+        )
+
+    def get_draft_products(self, *args, **kwargs):
+        products = self.db.get_draft_products()
+        return self.get_response(
+            products, ProductListSerializer, many=True, context={"request": self.request}
+        )
+
+    def update_draft_product(self, *args, **kwargs):
+        product = self.db.get_draft_product(product_id=kwargs.get("id"))
+        serializer = DraftProductSerializer(
+            data=self.request.data,
+            instance=product,
+            partial=True,
+            context={"request": self.request},
+        )
+        serializer.is_valid(raise_exception=True)
+        new_product = serializer.save()
+        return self.get_response_object(
+            new_product, DraftProductSerializer, context={"request": self.request}
         )
