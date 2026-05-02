@@ -112,7 +112,7 @@ class CompanyService(BaseService):
             context={"request": self.request},
         )
 
-    def get_draft_company(self, *args, **kwargs):
+    def update_draft_company(self, *args, **kwargs):
         company = self.db.get_draft_company(company_id=kwargs.get("id"))
         serializer = DraftCompanySerializer(
             data=self.request.data,

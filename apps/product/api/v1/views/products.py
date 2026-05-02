@@ -169,4 +169,4 @@ class DraftProductDetailView(APIView):
     )
 
     def patch(self, request, *args, **kwargs):
-        return ProductService(request=request).get_draft_product(*args, **kwargs)
+        return ProductService(request=request).update_draft_product(*args, **kwargs)

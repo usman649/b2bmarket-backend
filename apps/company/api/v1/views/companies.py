@@ -134,4 +134,4 @@ class DraftCompanyDetailView(APIView):
         operation_description="API to patch Draft Company",
     )
     def patch(self, request, *args, **kwargs):
-        return CompanyService(request=request).get_draft_company(*args, **kwargs)
+        return CompanyService(request=request).update_draft_company(*args, **kwargs)

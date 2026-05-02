@@ -99,7 +99,7 @@ class ProductService(BaseService):
             products, ProductListSerializer, many=True, context={"request": self.request}
         )
 
-    def get_draft_product(self, *args, **kwargs):
+    def update_draft_product(self, *args, **kwargs):
         product = self.db.get_draft_product(product_id=kwargs.get("id"))
         serializer = DraftProductSerializer(
             data=self.request.data,
