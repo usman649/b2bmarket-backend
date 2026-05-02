@@ -5,6 +5,9 @@ from apps.product.models import Product
 
 
 class CompanyRepository:
+    def __init__(self, request=None):
+        self.request = request
+
     def get_companies(self):
         companies = Company.objects.all()
         return companies
@@ -17,6 +20,17 @@ class CompanyRepository:
         }
 
     def get_company(self, company_id):
+
+        member = CompanyMember.objects.filter(
+            company_id=company_id,
+            user=self.request.user,
+        ).first()
+
+        if not member:
+            raise ObjectNotFoundException(
+                message="Company not found",
+                message_key="company_not_found",
+            )
         company = (
             Company.objects.prefetch_related(
                 "certificates",
@@ -61,3 +75,21 @@ class CompanyRepository:
 
     def get_regions(self):
         return Region.objects.all()
+
+
+    def get_draft_companies(self):
+        company = Company.objects.filter(status=Company.CompanyStatus.DRAFT)
+        if not company:
+            raise ObjectNotFoundException(
+                message="Company not found",
+            )
+        return company
+
+    def get_draft_company(self, company_id):
+        company = Company.objects.filter(status=Company.CompanyStatus.DRAFT, id=company_id).first()
+        if not company:
+            raise ObjectNotFoundException(
+                message="Company not found",
+                message_key="company_not_found",
+            )
+        return company

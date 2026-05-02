@@ -88,6 +88,7 @@ class ProductListSerializer(serializers.Serializer):
     industries = IndustryBaseSerializer(many=True, source="owner.industries")
     variants = serializers.IntegerField(source="product_variants.count")
     image = serializers.FileField()
+    status = serializers.CharField()
     updated_at = serializers.DateTimeField()
     created_at = serializers.DateTimeField()
 
@@ -126,3 +127,9 @@ class ProductSerializer(serializers.Serializer):
     description = serializers.CharField()
     owner = serializers.IntegerField(read_only=True, source="owner.id")
     category = serializers.IntegerField(read_only=True, source="category.id")
+
+
+class DraftProductSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Product
+        fields = ('id', 'description_moderator', 'status')

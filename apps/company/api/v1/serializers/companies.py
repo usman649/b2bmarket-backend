@@ -5,7 +5,8 @@ from apps.company.api.v1.serializers.certificates import (
     CompanyCertificateListSerializer,
 )
 from apps.company.api.v1.serializers.galleries import CompanyGalleryListSerializer
-from apps.company.models import Company, Feature
+from apps.company.models import Company, Feature, CompanyMember
+from apps.core.exceptions import BaseUnauthorizedException, ActionNotAllowedException
 
 
 class RegionListSerializer(serializers.Serializer):
@@ -24,6 +25,8 @@ class CompanyListSerializer(serializers.Serializer):
     logo = serializers.FileField()
     region = RegionListSerializer(read_only=True)
     industries = IndustryListSerializer(read_only=True, many=True)
+    status = serializers.CharField()
+    description_moderator = serializers.CharField()
 
     contacts = serializers.SerializerMethodField()
 
@@ -151,6 +154,15 @@ class CompanyCreateSerializer(serializers.ModelSerializer):
         industries_data = validated_data.pop("industries", [])
 
         company = Company.objects.create(**validated_data)
+        request = self.context.get("request")
+        member = CompanyMember.objects.filter(user=request.user).first()
+        if member:
+            raise ActionNotAllowedException(detail="Company already exists")
+        if not request.user:
+            raise BaseUnauthorizedException(
+                detail="User must be logged in to create company"
+            )
+        CompanyMember.objects.create(company=company, user=request.user)
 
         if industries_data:
             company.industries.set(industries_data)
@@ -221,3 +233,8 @@ class CompanyUpdateSerializer(serializers.ModelSerializer):
                 fields=["name_uz", "name_ru", "name_en"],
             )
         return instance
+
+class DraftCompanySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Company
+        fields = ('id', 'status', 'description_moderator')
