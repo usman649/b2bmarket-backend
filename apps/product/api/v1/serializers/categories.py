@@ -10,11 +10,16 @@ class CategoryListSerializer(serializers.Serializer):
     name_ru = serializers.CharField()
     name_en = serializers.CharField()
     code = serializers.CharField()
-    parent = serializers.IntegerField(source="parent_id", allow_null=True)
+    parent = serializers.SerializerMethodField()
     level = serializers.IntegerField()
     is_leaf = serializers.BooleanField()
     image = serializers.FileField()
     is_active = serializers.BooleanField()
+
+    def get_parent(self, obj):
+        if obj.parent is None:
+            return None
+        return CategoryListSerializer(obj.parent).data
 
 
 class CategoriesListSerializer(serializers.Serializer):
@@ -24,12 +29,18 @@ class CategoriesListSerializer(serializers.Serializer):
     name_ru = serializers.CharField()
     name_en = serializers.CharField()
     code = serializers.CharField()
-    parent = serializers.IntegerField(source="parent_id", allow_null=True)
+    parent = serializers.SerializerMethodField()
     level = serializers.IntegerField()
     is_leaf = serializers.BooleanField()
     image = serializers.FileField()
     is_active = serializers.BooleanField()
     children = CategoryListSerializer(many=True)
+
+    def get_parent(self, obj):
+        if obj.parent is None:
+            return None
+        return CategoryListSerializer(obj.parent).data
+
 
 class CategoryCreateSerializer(serializers.ModelSerializer):
     class Meta:
@@ -50,7 +61,6 @@ class CategoryBreadcrumbHelperSerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
         fields = ("id", "name")
-
 
 
 class CategoryUpdateSerializer(serializers.ModelSerializer):

@@ -20,7 +20,6 @@ from apps.product.api.v1.views.products import (
     ProductTopView, DraftProductView, DraftProductDetailView,
 )
 from apps.product.api.v1.views.units import (
-    AttributeUnitsListView,
     UnitListView,
 )
 from apps.product.api.v1.views.variants import (
@@ -115,10 +114,5 @@ urlpatterns = [
         "units/",
         UnitListView.as_view(),
         name="unit-list",
-    ),
-    path(
-        "attribute-units/",
-        AttributeUnitsListView.as_view(),
-        name="attribute-units-list",
     ),
 ]

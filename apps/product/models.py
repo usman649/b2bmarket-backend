@@ -39,68 +39,11 @@ class Category(CreatedUpdatedAbstractModel):
 
 
 class Unit(CreatedUpdatedAbstractModel):
-    class Unit(models.TextChoices):
-        PCS = "pcs", _("Pieces")
-        SET = "set", _("Set")
-        PAIR = "pair", _("Pair")
-        PACK = "pack", _("Pack")
-        BOX = "box", _("Box")
-
-        KG = "kg", _("Kilogram")
-        G = "g", _("Gram")
-        TON = "ton", _("Ton")
-
-        M = "m", _("Meter")
-        CM = "cm", _("Centimeter")
-        MM = "mm", _("Millimeter")
-
-        M2 = "m2", _("Square meter")
-
-        L = "l", _("Liter")
-        ML = "ml", _("Milliliter")
-
-    unit = models.CharField(max_length=50, choices=Unit.choices, default=Unit.PCS)
+    unit = models.CharField(max_length=255)
 
     class Meta:
         verbose_name = "Unit"
         verbose_name_plural = "Units"
-
-    def __str__(self):
-        return self.unit
-
-
-class AttributeUnit(CreatedUpdatedAbstractModel):
-    class Unit(models.TextChoices):
-        KB = "kb", _("Kilobyte")
-        MB = "mb", _("Megabyte")
-        GB = "gb", _("Gigabyte")
-        TB = "tb", _("Terabyte")
-
-        INCH = "inch", _("Inch")
-
-        W = "w", _("Watt")
-        KW = "kw", _("Kilowatt")
-        MAH = "mah", _("mAh")
-
-        HZ = "hz", _("Hertz")
-        KHZ = "khz", _("Kilohertz")
-        MHZ = "mhz", _("Megahertz")
-        GHZ = "ghz", _("Gigahertz")
-
-        C = "c", _("Celsius")
-
-        S = "s", _("Second")
-        MIN = "min", _("Minute")
-        H = "h", _("Hour")
-
-        MM = "mm", _("Millimeter")
-        CM = "cm", _("Centimeter")
-
-    unit = models.CharField(max_length=50, choices=Unit.choices, default=Unit.GB)
-
-    class Meta:
-        verbose_name = "Attribute unit"
-        verbose_name_plural = "Attribute units"
 
     def __str__(self):
         return self.unit
@@ -259,9 +202,6 @@ class Attribute(CreatedUpdatedAbstractModel):
     )
     attribute_type = models.CharField(
         max_length=20, choices=Type.choices, default=Type.TEXT
-    )
-    unit = models.ForeignKey(
-        "product.AttributeUnit", on_delete=models.SET_NULL, null=True
     )
 
     category = models.ForeignKey(
