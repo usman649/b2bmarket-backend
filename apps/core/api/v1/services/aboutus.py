@@ -23,14 +23,17 @@ class AboutUsService(BaseService):
         )
         serializer.is_valid(raise_exception=True)
         about = self.db.get_about_us()
-        information_uz = serializer.validated_data.get("information_uz")
-        information_ru = serializer.validated_data.get("information_ru")
-        information_en = serializer.validated_data.get("information_en")
+        if about:
+            information_uz = serializer.validated_data.get("information_uz")
+            information_ru = serializer.validated_data.get("information_ru")
+            information_en = serializer.validated_data.get("information_en")
 
-        about.information_uz = information_uz
-        about.information_ru = information_ru
-        about.information_en = information_en
-        about.save(update_fields=["information_en", "information_uz", "information_ru"])
+            about.information_uz = information_uz
+            about.information_ru = information_ru
+            about.information_en = information_en
+            about.save(update_fields=["information_en", "information_uz", "information_ru"])
+        else:
+            about = serializer.save()
         return self.get_response_object(
             about, AboutUsSerializer, context={"request": self.request}
         )
