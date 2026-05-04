@@ -4,79 +4,53 @@ from apps.core.models import CreatedUpdatedAbstractModel
 
 
 class Conversation(CreatedUpdatedAbstractModel):
-    class ConversationType(models.TextChoices):
+    class Type(models.TextChoices):
         PRODUCT = "product", "Product"
         ORDER = "order", "Order"
 
-    conversation_type = models.CharField(
-        max_length=10, choices=ConversationType.choices
+    product_variant = models.ForeignKey(
+        "product.Variant",
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="conversations",
+    )
+    order = models.OneToOneField(
+        "order.Order", on_delete=models.SET_NULL, null=True, related_name="conversation"
     )
     buyer = models.ForeignKey(
         "authentication.User",
-        on_delete=models.CASCADE,
-        related_name="chat_conversations_as_buyer",
+        on_delete=models.SET_NULL,
         null=True,
-        blank=True,
+        related_name="buyer_conversations",
     )
-    variant = models.ForeignKey(
-        "product.Variant",
-        on_delete=models.CASCADE,
-        related_name="chat_conversations",
+    seller = models.ForeignKey(
+        "authentication.User",
+        on_delete=models.SET_NULL,
         null=True,
-        blank=True,
+        related_name="seller_conversations",
     )
-    order = models.OneToOneField(
-        "order.Order",
-        on_delete=models.CASCADE,
-        related_name="chat_conversation",
-        null=True,
-        blank=True,
-    )
-
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(
-                fields=["buyer", "variant"],
-                condition=models.Q(conversation_type="product"),
-                name="unique_product_conversation",
-            ),
-        ]
-        indexes = [
-            models.Index(fields=["buyer", "variant"]),
-        ]
+    type = models.CharField(max_length=10, choices=Type.choices, default=Type.PRODUCT)
 
     def __str__(self):
-        if self.conversation_type == self.ConversationType.PRODUCT:
-            return f"Product chat: {self.buyer_id} - variant#{self.variant_id}"
-        return f"Order chat: order#{self.order_id}"
+        return self.order or self.product_variant
 
 
 class Message(CreatedUpdatedAbstractModel):
     conversation = models.ForeignKey(
-        Conversation,
-        on_delete=models.CASCADE,
-        related_name="messages",
+        "chat.Conversation", on_delete=models.CASCADE, related_name="messages"
     )
     sender = models.ForeignKey(
-        "authentication.User",
-        on_delete=models.CASCADE,
-        related_name="chat_messages",
+        "authentication.User", on_delete=models.CASCADE, related_name="sent_messages"
     )
-    body = models.TextField(blank=True, default="")
+    message = models.TextField()
+    system_message = models.JSONField(null=True, blank=True)
     is_read = models.BooleanField(default=False)
 
-    class Meta:
-        ordering = ["created_at"]
-        indexes = [
-            models.Index(fields=["conversation", "created_at"]),
-            models.Index(fields=["conversation", "is_read"]),
-        ]
-
     def __str__(self):
-        return f"Msg#{self.id} by user#{self.sender_id}"
+        return self.message
 
 
-class MessageFile(CreatedUpdatedAbstractModel):
+class File(CreatedUpdatedAbstractModel):
     message = models.ForeignKey(
         Message,
         on_delete=models.CASCADE,
@@ -89,18 +63,12 @@ class MessageFile(CreatedUpdatedAbstractModel):
         on_delete=models.CASCADE,
         related_name="uploaded_files",
     )
-    uploaded_by = models.ForeignKey(
+    sender = models.ForeignKey(
         "authentication.User",
         on_delete=models.CASCADE,
         related_name="chat_files",
     )
-    file = models.FileField(upload_to="chat/files/%Y/%m/")
-
-    class Meta:
-        indexes = [
-            models.Index(fields=["message"]),
-            models.Index(fields=["conversation"]),
-        ]
+    file = models.FileField(upload_to="chat/files/")
 
     def __str__(self):
-        return f"File#{self.id} in conv#{self.conversation_id}"
+        return self.file
