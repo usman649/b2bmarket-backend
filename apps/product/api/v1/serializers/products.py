@@ -1,9 +1,9 @@
 from rest_framework import serializers
 
+from apps.company.api.v1.serializers.companies import CompanySerializer
 from apps.product.models import (
     Attribute,
     AttributeUnit,
-    Characteristic,
     Product,
     Unit,
     VariantMedia,
@@ -87,6 +87,7 @@ class ProductListSerializer(serializers.Serializer):
     lead_time_max = serializers.IntegerField()
     industries = IndustryBaseSerializer(many=True, source="owner.industries")
     variants = serializers.IntegerField(source="product_variants.count")
+    company = CompanySerializer(source="owner")
     image = serializers.FileField()
     status = serializers.CharField()
     updated_at = serializers.DateTimeField()
