@@ -1,9 +1,9 @@
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
-from apps.core.api.v1.serializers.aboutus import AboutUsSerializer
-from apps.core.api.v1.services.aboutus import AboutUsService
+from apps.core.api.v1.serializers.aboutus import AboutUsSerializer, AboutUsImageSerializer
+from apps.core.api.v1.services.aboutus import AboutUsService, AboutUsImagesService
 
 
 class AboutUsView(APIView):
@@ -11,8 +11,34 @@ class AboutUsView(APIView):
 
     @swagger_auto_schema(
         responses={200: AboutUsSerializer},
-        tags=["Faq"],
-        operation_description="About Us",
+        tags=["AboutUs"],
+        operation_description="About Us get",
     )
     def get(self, request, *args, **kwargs):
         return AboutUsService(request=request).get_about_us(*args, **kwargs)
+
+
+class AboutUsDetailView(APIView):
+    permission_classes = [AllowAny]
+    @swagger_auto_schema(
+        request_body=AboutUsSerializer,
+        responses={200: AboutUsSerializer},
+        tags=["AboutUs"],
+        operation_description="About Us create",
+    )
+
+    def post(self, request, *args, **kwargs):
+        return AboutUsService(request=request).create_about_us(*args, **kwargs)
+
+
+
+class AboutUsImageView(APIView):
+    permission_classes = [AllowAny]
+    @swagger_auto_schema(
+        request_body=AboutUsImageSerializer,
+        responses={200: AboutUsImageSerializer},
+        tags=["AboutUs"],
+        operation_description="About Us Images create",
+    )
+    def post(self, request, *args, **kwargs):
+        return AboutUsImagesService(request=request).create_about_us(*args, **kwargs)
