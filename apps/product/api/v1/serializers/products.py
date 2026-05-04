@@ -2,10 +2,7 @@ from rest_framework import serializers
 
 from apps.product.models import (
     Attribute,
-    AttributeUnit,
-    Characteristic,
     Product,
-    Unit,
     VariantMedia,
 )
 
@@ -17,12 +14,7 @@ class CategoryBaseSerializer(serializers.Serializer):
 
 class UnitBaseSerialzer(serializers.Serializer):
     id = serializers.IntegerField()
-    unit = serializers.ChoiceField(choices=Unit.Unit.choices)
-
-
-class AttributeUnitBaseSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    unit = serializers.ChoiceField(choices=AttributeUnit.Unit.choices)
+    unit = serializers.CharField()
 
 
 class IndustryBaseSerializer(serializers.Serializer):
@@ -41,7 +33,6 @@ class ProductAttributeValueSerializer(serializers.Serializer):
     attribute_type = serializers.ChoiceField(
         source="attribute.attribute_type", choices=Attribute.Type.choices
     )
-    unit = AttributeUnitBaseSerializer(source="attribute.unit")
     category = serializers.IntegerField(source="attribute.category_id")
     is_filterable = serializers.BooleanField(source="attribute.is_filterable")
     value = AttributeValueBaseSerializer(source="attribute_value")
@@ -68,7 +59,9 @@ class VariantBaseSerializer(serializers.Serializer):
         many=True, source="product_attribute_values"
     )
     medias = VariantMediaBaseSerializer(many=True, source="product_variant_medias")
-    characteristics = CharacteristicBaseSerializer(many=True, source="characteristic_set")
+    characteristics = CharacteristicBaseSerializer(
+        many=True, source="characteristic_set"
+    )
     is_active = serializers.BooleanField()
 
 

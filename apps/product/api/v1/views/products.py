@@ -142,6 +142,19 @@ class ProductTopView(APIView):
                 description="Filter products by is_popular",
                 type=openapi.TYPE_BOOLEAN,
             ),
+            openapi.Parameter(
+                name="attribute",
+                in_=openapi.IN_QUERY,
+                description="Filters products according to attributes (to values)",
+                type=openapi.TYPE_INTEGER,
+            ),
+            openapi.Parameter(
+                name="values",
+                in_=openapi.IN_QUERY,
+                description="Filter products by attribute value IDs",
+                type=openapi.TYPE_ARRAY,
+                items=openapi.Items(type=openapi.TYPE_INTEGER),
+            ),
         ],
     )
     def get(self, request, *args, **kwargs):

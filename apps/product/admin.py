@@ -2,7 +2,6 @@ from django.contrib import admin
 
 from apps.product.models import (
     Attribute,
-    AttributeUnit,
     AttributeValue,
     Cart,
     CartItem,
@@ -26,13 +25,6 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Unit)
 class UnitAdmin(admin.ModelAdmin):
-    list_display = ("id", "unit")
-    search_fields = ("unit",)
-    list_filter = ("unit",)
-
-
-@admin.register(AttributeUnit)
-class AttributeUnitAdmin(admin.ModelAdmin):
     list_display = ("id", "unit")
     search_fields = ("unit",)
     list_filter = ("unit",)
