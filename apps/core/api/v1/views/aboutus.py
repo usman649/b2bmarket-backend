@@ -4,29 +4,29 @@ from rest_framework.views import APIView
 
 from apps.core.api.v1.serializers.aboutus import (
     AboutUsImageSerializer,
+    AboutUsListSerializer,
     AboutUsSerializer,
 )
 from apps.core.api.v1.services.aboutus import AboutUsImagesService, AboutUsService
 
 
 class AboutUsView(APIView):
-    permission_classes = [AllowAny]
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsAuthenticated()]
+        return [AllowAny()]
 
     @swagger_auto_schema(
-        responses={200: AboutUsSerializer},
+        responses={200: AboutUsListSerializer},
         tags=["AboutUs"],
         operation_description="About Us get",
     )
     def get(self, request, *args, **kwargs):
         return AboutUsService(request=request).get_about_us(*args, **kwargs)
 
-
-class AboutUsDetailView(APIView):
-    permission_classes = [AllowAny]
-
     @swagger_auto_schema(
         request_body=AboutUsSerializer,
-        responses={200: AboutUsSerializer},
+        responses={200: AboutUsListSerializer},
         tags=["AboutUs"],
         operation_description="About Us create",
     )
