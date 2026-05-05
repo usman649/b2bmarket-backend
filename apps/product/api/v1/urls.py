@@ -15,14 +15,16 @@ from apps.product.api.v1.views.categories import (
 )
 from apps.product.api.v1.views.favourite import FavouriteAPIView
 from apps.product.api.v1.views.products import (
+    DraftProductDetailView,
+    DraftProductView,
     ProductDetailUpdateDeleteView,
     ProductListCreateView,
-    ProductTopView, DraftProductView, DraftProductDetailView,
+    ProductTopView,
 )
 from apps.product.api.v1.views.units import (
-    AttributeUnitsListView,
     UnitListView,
 )
+from apps.product.api.v1.views.values import AttributeValueListView
 from apps.product.api.v1.views.variants import (
     ProductVariantCreateView,
     ProductVariantUpdateDeleteDetailView,
@@ -83,15 +85,11 @@ urlpatterns = [
         ProductVariantUpdateDeleteDetailView.as_view(),
         name="product-variant-update-delete-detail",
     ),
+    path("draft/products/", DraftProductView.as_view(), name="draft-products"),
     path(
-        'draft/products/',
-        DraftProductView.as_view(),
-        name='draft-products'
-    ),
-    path(
-       'draft/product/<int:id>/',
+        "draft/product/<int:id>/",
         DraftProductDetailView.as_view(),
-        name='draft-product-patch'
+        name="draft-product-patch",
     ),
     # favourite and cart
     path("favourite/", FavouriteAPIView.as_view(), name="favourite"),
@@ -116,9 +114,10 @@ urlpatterns = [
         UnitListView.as_view(),
         name="unit-list",
     ),
+    # attribute values
     path(
-        "attribute-units/",
-        AttributeUnitsListView.as_view(),
-        name="attribute-units-list",
+        "attributes/<int:id>/values/",
+        AttributeValueListView.as_view(),
+        name="attribute-values-list",
     ),
 ]

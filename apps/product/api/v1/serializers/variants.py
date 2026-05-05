@@ -1,6 +1,8 @@
 from rest_framework import serializers
 
+from apps.core.exceptions import ObjectNotFoundException
 from apps.product.models import (
+    Attribute,
     AttributeValue,
     Characteristic,
     ProductAttributeValue,
@@ -11,7 +13,7 @@ from apps.product.models import (
 
 class ProductAttributeValueSerializer(serializers.Serializer):
     attribute = serializers.IntegerField()
-    value = serializers.CharField()
+    value = serializers.IntegerField()
 
     class Meta:
         ref_name = "VariantProductAttributeValue"
@@ -50,29 +52,32 @@ class VariantCreateUpdateSerializer(serializers.ModelSerializer):
         )
 
     def _set_attributes(self, variant, attributes_data):
-        av_ids = ProductAttributeValue.objects.filter(product=variant).values_list(
-            "attribute_value_id", flat=True
-        )
-
-        AttributeValue.objects.filter(id__in=av_ids).delete()
-
         ProductAttributeValue.objects.filter(product=variant).delete()
 
         product_attribute_values = []
 
         for item in attributes_data:
-            attribute = item.get("attribute")
-            value = item.get("value")
+            attribute_id = item.get("attribute")
+            value_id = item.get("value")
 
-            created_value = AttributeValue.objects.create(
-                attribute_id=attribute, value=value
-            )
+            attribute = Attribute.objects.filter(id=attribute_id).first()
+            if not attribute:
+                raise ObjectNotFoundException(
+                    message="Attribute not found", message_key="attribute_not_found"
+                )
+
+            value = AttributeValue.objects.filter(id=value_id).first()
+            if not value:
+                raise ObjectNotFoundException(
+                    message="Attribute value not found",
+                    message_key="attribute_value_not_found",
+                )
 
             product_attribute_values.append(
                 ProductAttributeValue(
                     product=variant,
-                    attribute_id=attribute,
-                    attribute_value=created_value,
+                    attribute=attribute,
+                    attribute_value=value,
                 )
             )
 

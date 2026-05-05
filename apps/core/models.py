@@ -42,3 +42,13 @@ class AboutUs(CreatedUpdatedAbstractModel):
 
     def __str__(self):
         return self.information
+
+class AboutUsImages(CreatedUpdatedAbstractModel):
+    image = models.FileField(upload_to="aboutus/media/")
+
+    class Meta:
+        verbose_name_plural = "About Us Images"
+        verbose_name = "About Us Images"
+
+    def __int__(self):
+        return self.image

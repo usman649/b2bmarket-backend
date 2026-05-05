@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'apps.product',
     'apps.company',
     'apps.order',
+    'apps.chat',
     'modeltranslation',
 
 
