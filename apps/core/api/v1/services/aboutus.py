@@ -1,6 +1,7 @@
 from apps.core.api.v1.repositories.aboutus import AboutUsRepository
 from apps.core.api.v1.serializers.aboutus import (
     AboutUsImageSerializer,
+    AboutUsListSerializer,
     AboutUsSerializer,
 )
 from apps.core.services import BaseService
@@ -15,7 +16,7 @@ class AboutUsService(BaseService):
         about = self.db.get_about_us()
         return self.get_response_object(
             about,
-            AboutUsSerializer,
+            AboutUsListSerializer,
             context={"request": self.request},
         )
 
@@ -28,7 +29,7 @@ class AboutUsService(BaseService):
         serializer.is_valid(raise_exception=True)
         about = serializer.save()
         return self.get_response_object(
-            about, AboutUsSerializer, context={"request": self.request}
+            about, AboutUsListSerializer, context={"request": self.request}
         )
 
 
