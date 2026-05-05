@@ -240,8 +240,8 @@ class DraftCompanySerializer(serializers.ModelSerializer):
         fields = ('id', 'status', 'description_moderator')
 
 
-class CompanySerializer(serializers.ModelSerializer):
+class CompanySerializer(serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
+    name = serializers.CharField(read_only=True)
+    logo = serializers.FileField(read_only=True)
     region = RegionListSerializer()
-    class Meta:
-        model = Company
-        fields = ('id', 'name', 'logo', 'region')
