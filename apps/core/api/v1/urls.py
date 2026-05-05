@@ -9,6 +9,6 @@ urlpatterns = [
     path("faq/", FaqCreateListView.as_view(), name="faq"),
     path("faq/<int:id>/", FaqDetailUpdateDeleteView.as_view(), name="faq-detail"),
     path("about/", AboutUsView.as_view(), name="about"),
-    path("aboutus/", AboutUsDetailView.as_view(), name="about"),
-    path("aboutus/image/", AboutUsImageView.as_view(), name="about-image"),
+    path("about-us/", AboutUsDetailView.as_view(), name="about"),
+    path("about-us/image/", AboutUsImageView.as_view(), name="about-image"),
 ]

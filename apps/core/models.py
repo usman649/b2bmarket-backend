@@ -44,7 +44,7 @@ class AboutUs(CreatedUpdatedAbstractModel):
         return self.information
 
 class AboutUsImages(CreatedUpdatedAbstractModel):
-    image = models.ImageField(upload_to="aboutus/media/")
+    image = models.FileField(upload_to="aboutus/media/")
 
     class Meta:
         verbose_name_plural = "About Us Images"

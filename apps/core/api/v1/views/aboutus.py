@@ -41,4 +41,4 @@ class AboutUsImageView(APIView):
         operation_description="About Us Images create",
     )
     def post(self, request, *args, **kwargs):
-        return AboutUsImagesService(request=request).create_about_us(*args, **kwargs)
+        return AboutUsImagesService(request=request).create_about_us_image(*args, **kwargs)

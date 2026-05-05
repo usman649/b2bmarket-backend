@@ -14,7 +14,6 @@ dependencies = [
     "djangorestframework-simplejwt>=5.5.1",
     "drf-yasg>=1.21.15",
     "gunicorn>=25.3.0",
-    "pillow>=12.2.0",
     "psycopg2-binary>=2.9.11",
     "python-dotenv>=1.2.2",
     "redis>=7.4.0",
