@@ -112,6 +112,7 @@ CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_HEADERS = ["x-api-key", "content-type", "Authorization"]
 
+CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
