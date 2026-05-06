@@ -45,10 +45,6 @@ class ConversationMessagesView(APIView):
     def get(self, request, *args, **kwargs):
         return ConversationService(request=request).get_messages(*args, **kwargs)
 
-
-class ConversationMessageFileUploadView(APIView):
-    permission_classes = [IsAuthenticated]
-
     @swagger_auto_schema(
         responses={201: ConversationMessageFileUploadSerializer},
         request_body=ConversationMessageFileUploadSerializer,
