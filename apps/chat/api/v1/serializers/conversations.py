@@ -1,6 +1,16 @@
 from rest_framework import serializers
 
-from apps.chat.models import File, Message
+from apps.chat.models import Conversation, File, Message
+
+
+class ConversationCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Conversation
+        fields = ("type", "product_variant", "order")
+        extra_kwargs = {
+            "product_variant": {"required": False, "allow_null": True},
+            "order": {"required": False, "allow_null": True},
+        }
 
 
 class ConversationBuyerSerializer(serializers.Serializer):
@@ -21,30 +31,12 @@ class ConversationListSerializer(serializers.Serializer):
     updated_at = serializers.DateTimeField()
 
 
-class FileUploadSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = File
-        fields = ("file",)
-
-
-class FileUploadResponseSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    file = serializers.FileField()
-
-
-class MessageSenderSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    full_name = serializers.CharField()
-    email = serializers.EmailField()
-
-
 class MessageFileSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     file = serializers.FileField()
 
 
 class MessageSerializer(serializers.ModelSerializer):
-    sender = MessageSenderSerializer()
     files = MessageFileSerializer(many=True)
 
     class Meta:
@@ -53,9 +45,36 @@ class MessageSerializer(serializers.ModelSerializer):
             "id",
             "sender",
             "message",
-            "system_message",
-            "is_read",
             "files",
             "created_at",
-            "updated_at",
         )
+
+
+class FileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = File
+        fields = ("id", "file")
+        extra_kwargs = {"id": {"read_only": True}}
+
+
+class ConversationMessageFileUploadSerializer(serializers.ModelSerializer):
+    files = FileSerializer(many=True, required=False, default=list)
+
+    class Meta:
+        model = Message
+        fields = ("id", "message", "files")
+        extra_kwargs = {
+            "message": {"required": False, "allow_blank": True, "default": ""},
+        }
+
+    def create(self, validated_data):
+        files_data = validated_data.pop("files", [])
+        message = Message.objects.create(**validated_data)
+        for file_data in files_data:
+            File.objects.create(
+                message=message,
+                conversation=message.conversation,
+                sender=message.sender,
+                **file_data,
+            )
+        return message

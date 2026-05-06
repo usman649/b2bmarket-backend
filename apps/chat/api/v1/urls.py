@@ -1,7 +1,7 @@
 from django.urls import path
 
 from apps.chat.api.v1.views.conversations import (
-    ConversationListView,
+    ConversationListCreateView,
     ConversationMessageFileUploadView,
     ConversationMessagesView,
 )
@@ -9,16 +9,16 @@ from apps.chat.api.v1.views.conversations import (
 urlpatterns = [
     path(
         "conversations/",
-        ConversationListView.as_view(),
-        name="conversation-list",
+        ConversationListCreateView.as_view(),
+        name="conversation-list-create",
     ),
     path(
-        "conversation/<int:id>/messages/",
+        "conversations/<int:id>/messages/",
         ConversationMessagesView.as_view(),
         name="conversation-messages",
     ),
     path(
-        "conversations/<int:conversation_id>/messages/<int:message_id>/files/",
+        "conversations/<int:id>/messages/files/",
         ConversationMessageFileUploadView.as_view(),
         name="conversation-message-file-upload",
     ),
