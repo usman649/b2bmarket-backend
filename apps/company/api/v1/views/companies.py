@@ -24,20 +24,6 @@ class CompanyCreateListView(APIView):
     @swagger_auto_schema(
         responses={200: CompanyListSerializer},
         tags=["Company"],
-        manual_parameters=[
-            openapi.Parameter(
-                name="search",
-                in_=openapi.IN_QUERY,
-                type=openapi.TYPE_STRING,
-                description="Company Search by name",
-            ),
-            openapi.Parameter(
-                name="sort",
-                in_=openapi.IN_QUERY,
-                type=openapi.TYPE_STRING,
-                description="Company sort: new, old, most_products, most_ordered",
-            ),
-        ],
         operation_description="Company List",
     )
     def get(self, request, *args, **kwargs):
@@ -163,3 +149,29 @@ class PublicCompanyDetailView(APIView):
 
     def get(self, request, *args, **kwargs):
         return CompanyService(request=request).get_public_company(*args, **kwargs)
+
+
+class PublicCompanyListView(APIView):
+    permission_classes = [AllowAny]
+    @swagger_auto_schema(
+        responses={200: CompanyListSerializer},
+        tags=["Company"],
+        manual_parameters=[
+            openapi.Parameter(
+                name="search",
+                in_=openapi.IN_QUERY,
+                type=openapi.TYPE_STRING,
+                description="Company Search by name",
+            ),
+            openapi.Parameter(
+                name="sort",
+                in_=openapi.IN_QUERY,
+                type=openapi.TYPE_STRING,
+                description="Company sort: new, old, most_products, most_ordered",
+            ),
+        ],
+        operation_description="Company List",
+    )
+
+    def get(self, request, *args, **kwargs):
+        return CompanyService(request=request).get_public_companies(*args, **kwargs)

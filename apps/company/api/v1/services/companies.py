@@ -22,7 +22,6 @@ class CompanyService(BaseService):
 
     def get_companies(self, *args, **kwargs):
         companies = self.db.get_companies()
-        companies = CompanyFilter(self.request.query_params, queryset=companies).qs
         return self.get_response(
             companies,
             CompanyListSerializer,
@@ -135,4 +134,14 @@ class CompanyService(BaseService):
             company,
             CompanyDetailListSerializer,
             context={"request": self.request},
+        )
+
+    def get_public_companies(self, *args, **kwargs):
+        companies = self.db.get_public_companies()
+        companies = CompanyFilter(self.request.query_params, queryset=companies).qs
+        return self.get_response(
+            companies,
+            CompanyListSerializer,
+            context={"request": self.request},
+            many=True,
         )

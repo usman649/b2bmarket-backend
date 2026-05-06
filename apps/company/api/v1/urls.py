@@ -11,7 +11,7 @@ from apps.company.api.v1.views.companies import (
     CompanyProductView,
     CompanyStatisticsView,
     RegionListView,
-    SellerCompanyView, DraftCompaniesView, DraftCompanyDetailView, PublicCompanyDetailView,
+    SellerCompanyView, DraftCompaniesView, DraftCompanyDetailView, PublicCompanyDetailView, PublicCompanyListView,
 )
 from apps.company.api.v1.views.galleries import (
     CompanyGalleryCreateView,
@@ -94,5 +94,10 @@ urlpatterns = [
         "public/<int:id>/",
         PublicCompanyDetailView.as_view(),
         name="public-company-detail",
+    ),
+    path(
+        "public",
+        PublicCompanyListView.as_view(),
+        name="public-company-list",
     )
 ]
