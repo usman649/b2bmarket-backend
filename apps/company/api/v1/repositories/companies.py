@@ -86,7 +86,22 @@ class CompanyRepository:
         return company
 
     def get_draft_company(self, company_id):
-        company = Company.objects.filter(status=Company.CompanyStatus.DRAFT, id=company_id).first()
+        company = Company.objects.filter(
+            status=Company.CompanyStatus.DRAFT,
+            id=company_id,
+        ).first()
+        if not company:
+            raise ObjectNotFoundException(
+                message="Company not found",
+                message_key="company_not_found",
+            )
+        return company
+
+    def get_public_company(self, company_id):
+        company = Company.objects.filter(
+            status=Company.CompanyStatus.ACTIVE,
+            id=company_id,
+        ).first()
         if not company:
             raise ObjectNotFoundException(
                 message="Company not found",

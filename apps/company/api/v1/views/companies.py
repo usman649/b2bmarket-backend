@@ -1,3 +1,4 @@
+from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
@@ -8,7 +9,8 @@ from apps.company.api.v1.serializers.companies import (
     CompanyListSerializer,
     CompanyStatisticsSerializer,
     CompanyUpdateSerializer,
-    RegionListSerializer, DraftCompanySerializer,
+    DraftCompanySerializer,
+    RegionListSerializer,
 )
 from apps.company.api.v1.services.companies import (
     CompanyService,
@@ -22,6 +24,20 @@ class CompanyCreateListView(APIView):
     @swagger_auto_schema(
         responses={200: CompanyListSerializer},
         tags=["Company"],
+        manual_parameters=[
+            openapi.Parameter(
+                name="search",
+                in_=openapi.IN_QUERY,
+                type=openapi.TYPE_STRING,
+                description="Company Search by name",
+            ),
+            openapi.Parameter(
+                name="sort",
+                in_=openapi.IN_QUERY,
+                type=openapi.TYPE_STRING,
+                description="Company sort: new, old, most_products, most_ordered",
+            ),
+        ],
         operation_description="Company List",
     )
     def get(self, request, *args, **kwargs):
@@ -135,3 +151,15 @@ class DraftCompanyDetailView(APIView):
     )
     def patch(self, request, *args, **kwargs):
         return CompanyService(request=request).update_draft_company(*args, **kwargs)
+
+
+class PublicCompanyDetailView(APIView):
+    permission_classes = [AllowAny]
+    @swagger_auto_schema(
+        responses={200: CompanyDetailListSerializer},
+        tags=["Company"],
+        operation_description="Company Detail ",
+    )
+
+    def get(self, request, *args, **kwargs):
+        return CompanyService(request=request).get_public_company(*args, **kwargs)
