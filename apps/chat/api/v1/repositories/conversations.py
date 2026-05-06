@@ -41,14 +41,3 @@ class ConversationRepository:
 
     def get_messages_by_conversation(self, conversation):
         return Message.objects.filter(conversation=conversation).order_by("created_at")
-
-    def get_message_for_conversation(self, message_id, conversation):
-        message = Message.objects.filter(
-            id=message_id, conversation=conversation
-        ).first()
-        if not message:
-            raise ObjectNotFoundException(
-                message="Message not found",
-                message_key="message_not_found",
-            )
-        return message

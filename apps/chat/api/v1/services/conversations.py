@@ -1,11 +1,13 @@
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
 from rest_framework import status
 
 from apps.authentication.models import User
 from apps.chat.api.v1.repositories.conversations import ConversationRepository
 from apps.chat.api.v1.serializers.conversations import (
+    ConversationCreateSerializer,
     ConversationListSerializer,
-    FileUploadResponseSerializer,
-    FileUploadSerializer,
+    ConversationMessageFileUploadSerializer,
     MessageSerializer,
 )
 from apps.core.services import BaseService
@@ -30,22 +32,13 @@ class ConversationService(BaseService):
             conversations, ConversationListSerializer, context={"request": self.request}
         )
 
-    def upload_file(self, *args, **kwargs):
-        conversation_id = kwargs.get("conversation_id")
-        message_id = kwargs.get("message_id")
-        user = self.request.user
-        conversation = self.db.get_conversation_for_user(conversation_id, user)
-        message = self.db.get_message_for_conversation(message_id, conversation)
-        serializer = FileUploadSerializer(
-            data=self.request.data, context={"request": self.request}
-        )
+    def create_conversation(self):
+        serializer = ConversationCreateSerializer(data=self.request.data)
         serializer.is_valid(raise_exception=True)
-        file_obj = serializer.save(
-            conversation=conversation, message=message, sender=user
-        )
+        conversation = serializer.save(buyer=self.request.user)
         return self.get_response_object(
-            file_obj,
-            FileUploadResponseSerializer,
+            conversation,
+            ConversationListSerializer,
             context={"request": self.request},
             status_code=status.HTTP_201_CREATED,
         )
@@ -62,4 +55,39 @@ class ConversationService(BaseService):
             messages,
             MessageSerializer,
             context={"request": self.request},
+        )
+
+    def upload_file(self, *args, **kwargs):
+        serializer = ConversationMessageFileUploadSerializer(
+            data=self.request.data, context={"request": self.request}
+        )
+        serializer.is_valid(raise_exception=True)
+        user = self.request.user
+        conversation_id = kwargs.get("id")
+        if user.role == User.Roles.ADMIN:
+            conversation = self.db.get_by_id(conversation_id)
+        else:
+            conversation = self.db.get_conversation_for_user(conversation_id, user)
+        message_file = serializer.save(sender=user, conversation=conversation)
+
+        channel_layer = get_channel_layer()
+        async_to_sync(channel_layer.group_send)(
+            f"conversation_{conversation.id}",
+            {
+                "type": "chat_message",
+                "id": message_file.id,
+                "sender": user.id,
+                "message": message_file.message,
+                "files": [
+                    {"id": f.id, "file": f.file.url} for f in message_file.files.all()
+                ],
+                "created_at": message_file.created_at.isoformat(),
+            },
+        )
+
+        return self.get_response_object(
+            message_file,
+            ConversationMessageFileUploadSerializer,
+            context={"request": self.request},
+            status_code=status.HTTP_201_CREATED,
         )
