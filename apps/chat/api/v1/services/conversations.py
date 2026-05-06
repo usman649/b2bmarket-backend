@@ -58,7 +58,9 @@ class ConversationService(BaseService):
         )
 
     def upload_file(self, *args, **kwargs):
-        serializer = ConversationMessageFileUploadSerializer(data=self.request.data)
+        serializer = ConversationMessageFileUploadSerializer(
+            data=self.request.data, context={"request": self.request}
+        )
         serializer.is_valid(raise_exception=True)
         user = self.request.user
         conversation_id = kwargs.get("id")
