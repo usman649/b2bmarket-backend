@@ -1,5 +1,6 @@
 from rest_framework import status
 
+from apps.company.api.v1.filters.companies import CompanyFilter
 from apps.company.api.v1.repositories.companies import CompanyRepository
 from apps.company.api.v1.serializers.companies import (
     CompanyCreateSerializer,
@@ -7,7 +8,8 @@ from apps.company.api.v1.serializers.companies import (
     CompanyListSerializer,
     CompanyStatisticsSerializer,
     CompanyUpdateSerializer,
-    RegionListSerializer, DraftCompanySerializer,
+    DraftCompanySerializer,
+    RegionListSerializer,
 )
 from apps.core.services import BaseService
 from apps.product.api.v1.serializers.products import ProductListSerializer
@@ -124,4 +126,21 @@ class CompanyService(BaseService):
         new_company = serializer.save()
         return self.get_response_object(
             new_company, DraftCompanySerializer, context={"request": self.request}
+        )
+
+    def get_public_company(self, *args, **kwargs):
+        company = self.db.get_public_company(company_id=kwargs.get("id"))
+        return self.get_response_object(
+            company,
+            CompanyDetailListSerializer,
+            context={"request": self.request},
+        )
+
+    def get_public_companies(self, *args, **kwargs):
+        companies = self.db.get_public_companies()
+        companies = CompanyFilter(self.request.query_params, queryset=companies).qs
+        return self.get_paginated_response(
+            companies,
+            CompanyListSerializer,
+            context={"request": self.request},
         )

@@ -9,7 +9,7 @@ class CompanyRepository:
         self.request = request
 
     def get_companies(self):
-        companies = Company.objects.all()
+        companies = Company.objects.filter(user=self.request.user)
         return companies
 
     def get_company_statistics(self):
@@ -86,10 +86,36 @@ class CompanyRepository:
         return company
 
     def get_draft_company(self, company_id):
-        company = Company.objects.filter(status=Company.CompanyStatus.DRAFT, id=company_id).first()
+        company = Company.objects.filter(
+            status=Company.CompanyStatus.DRAFT,
+            id=company_id,
+        ).first()
         if not company:
             raise ObjectNotFoundException(
                 message="Company not found",
                 message_key="company_not_found",
             )
         return company
+
+    def get_public_company(self, company_id):
+        company = Company.objects.filter(
+            status=Company.CompanyStatus.ACTIVE,
+            id=company_id,
+        ).first()
+        if not company:
+            raise ObjectNotFoundException(
+                message="Company not found",
+                message_key="company_not_found",
+            )
+        return company
+
+    def get_public_companies(self):
+        companies = Company.objects.filter(
+            status=Company.CompanyStatus.ACTIVE,
+        )
+        if not companies:
+            raise ObjectNotFoundException(
+                message="Company not found",
+                message_key="company_not_found",
+            )
+        return companies
