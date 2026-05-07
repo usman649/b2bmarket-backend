@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chat WebSocket Tester</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: monospace; background: #1e1e1e; color: #d4d4d4; display: flex; height: 100vh; }
+
+    #sidebar {
+      width: 280px;
+      background: #252526;
+      border-right: 1px solid #333;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 12px;
+    }
+
+    #sidebar h2 { font-size: 13px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+
+    label { font-size: 12px; color: #aaa; display: block; margin-bottom: 4px; }
+
+    input {
+      width: 100%;
+      background: #3c3c3c;
+      border: 1px solid #555;
+      color: #d4d4d4;
+      padding: 6px 8px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-family: monospace;
+    }
+
+    button {
+      width: 100%;
+      padding: 8px;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-family: monospace;
+      cursor: pointer;
+    }
+
+    #btn-connect    { background: #0e7a0d; color: #fff; }
+    #btn-disconnect { background: #8b1a1a; color: #fff; }
+    #btn-send       { background: #1a5276; color: #fff; }
+
+    #btn-connect:disabled, #btn-disconnect:disabled, #btn-send:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    #status {
+      font-size: 12px;
+      padding: 6px 8px;
+      border-radius: 4px;
+      text-align: center;
+      background: #3c3c3c;
+      color: #888;
+    }
+    #status.connected    { background: #1e3a1e; color: #4ec94e; }
+    #status.disconnected { background: #3a1e1e; color: #e06c75; }
+
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 12px;
+    }
+
+    #main h2 { font-size: 13px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+
+    #log {
+      flex: 1;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 4px;
+      padding: 12px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .log-entry { margin-bottom: 4px; }
+    .log-entry .ts  { color: #555; margin-right: 6px; }
+    .log-entry.info { color: #569cd6; }
+    .log-entry.sent { color: #9cdcfe; }
+    .log-entry.recv { color: #4ec94e; }
+    .log-entry.err  { color: #f44747; }
+
+    #send-area {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #raw-json {
+      background: #3c3c3c;
+      border: 1px solid #555;
+      color: #d4d4d4;
+      padding: 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: monospace;
+      resize: vertical;
+      height: 80px;
+    }
+
+    .row { display: flex; gap: 8px; }
+    .row input { flex: 1; }
+    .row button { width: auto; padding: 6px 14px; }
+  </style>
+</head>
+<body>
+
+<div id="sidebar">
+  <h2>Connection</h2>
+
+  <div>
+    <label>Server Host</label>
+    <input id="host" value="localhost:8000" />
+  </div>
+
+  <div>
+    <label>JWT Access Token</label>
+    <input id="token" placeholder="eyJ..." />
+  </div>
+
+  <button id="btn-connect">Connect</button>
+  <button id="btn-disconnect" disabled>Disconnect</button>
+
+  <div id="status">Disconnected</div>
+
+  <hr style="border-color:#333" />
+  <h2>Send Message</h2>
+
+  <div>
+    <label>Conversation ID</label>
+    <input id="conv-id" type="number" value="1" />
+  </div>
+
+  <div>
+    <label>Message Content</label>
+    <input id="msg-content" value="Hello!" />
+  </div>
+
+  <button id="btn-send" disabled>Send</button>
+
+  <hr style="border-color:#333" />
+  <h2>Raw JSON</h2>
+  <textarea id="raw-json">{"content": "Hello!", "conversation_id": 1}</textarea>
+  <button id="btn-send-raw" disabled style="background:#4a3900;color:#fff">Send Raw JSON</button>
+</div>
+
+<div id="main">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2>Message Log</h2>
+    <button onclick="clearLog()" style="width:auto;padding:4px 10px;background:#333;color:#888;font-size:11px">Clear</button>
+  </div>
+  <div id="log"></div>
+  <div id="send-area" style="display:none"></div>
+</div>
+
+<script>
+  let ws = null;
+
+  const $ = id => document.getElementById(id);
+
+  function ts() {
+    return new Date().toLocaleTimeString('en-GB', { hour12: false });
+  }
+
+  function log(msg, type = 'info') {
+    const el = document.createElement('div');
+    el.className = `log-entry ${type}`;
+    const prefix = type === 'sent' ? '↑ SENT' : type === 'recv' ? '↓ RECV' : type === 'err' ? '✖ ERR ' : 'ℹ INFO';
+    el.innerHTML = `<span class="ts">${ts()}</span><strong>${prefix}</strong> ${escHtml(msg)}`;
+    $('log').appendChild(el);
+    $('log').scrollTop = $('log').scrollHeight;
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function clearLog() { $('log').innerHTML = ''; }
+
+  function setConnected(connected) {
+    $('btn-connect').disabled    = connected;
+    $('btn-disconnect').disabled = !connected;
+    $('btn-send').disabled       = !connected;
+    $('btn-send-raw').disabled   = !connected;
+    const st = $('status');
+    st.textContent = connected ? 'Connected' : 'Disconnected';
+    st.className   = connected ? 'connected'  : 'disconnected';
+  }
+
+  $('btn-connect').addEventListener('click', () => {
+    const host  = $('host').value.trim();
+    const convId = $('conv-id').value.trim();
+    const token  = $('token').value.trim();
+    const url   = `ws://${host}/ws/chat/${convId}/?token=${token}`;
+    log(`Connecting to ${url}`);
+    ws = new WebSocket(url);
+
+    ws.onopen = () => {
+      log('Connection established', 'info');
+      setConnected(true);
+    };
+
+    ws.onmessage = e => {
+      try {
+        const data = JSON.parse(e.data);
+        log(JSON.stringify(data, null, 2), 'recv');
+      } catch {
+        log(e.data, 'recv');
+      }
+    };
+
+    ws.onerror = () => log('WebSocket error', 'err');
+
+    ws.onclose = e => {
+      log(`Connection closed (code ${e.code})`, 'err');
+      setConnected(false);
+      ws = null;
+    };
+  });
+
+  $('btn-disconnect').addEventListener('click', () => {
+    if (ws) ws.close();
+  });
+
+  $('btn-send').addEventListener('click', () => {
+    if (!ws) return;
+    const payload = {
+      content: $('msg-content').value,
+      conversation_id: parseInt($('conv-id').value),
+    };
+    const json = JSON.stringify(payload);
+    ws.send(json);
+    log(json, 'sent');
+  });
+
+  $('msg-content').addEventListener('input', () => {
+    $('raw-json').value = JSON.stringify({
+      content: $('msg-content').value,
+      conversation_id: parseInt($('conv-id').value) || 1,
+    }, null, 2);
+  });
+
+  $('conv-id').addEventListener('input', () => {
+    $('raw-json').value = JSON.stringify({
+      content: $('msg-content').value,
+      conversation_id: parseInt($('conv-id').value) || 1,
+    }, null, 2);
+  });
+
+  $('btn-send-raw').addEventListener('click', () => {
+    if (!ws) return;
+    const raw = $('raw-json').value.trim();
+    try {
+      JSON.parse(raw); // validate
+      ws.send(raw);
+      log(raw, 'sent');
+    } catch {
+      log('Invalid JSON in raw payload', 'err');
+    }
+  });
+
+  $('msg-content').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !$('btn-send').disabled) $('btn-send').click();
+  });
+</script>
+</body>
+</html>

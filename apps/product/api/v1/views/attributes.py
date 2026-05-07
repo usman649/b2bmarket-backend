@@ -4,6 +4,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
 from apps.product.api.v1.serializers.attributes import (
+    AttributeCreateSerializer,
     AttributeFilterSerializer,
     AttributeListSerializer,
 )
@@ -12,7 +13,7 @@ from apps.product.api.v1.services.attributes import (
 )
 
 
-class AttributeListView(APIView):
+class AttributeListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
     @swagger_auto_schema(
@@ -36,6 +37,35 @@ class AttributeListView(APIView):
     )
     def get(self, request, *args, **kwargs):
         return AttributeService(request=request).get_attributes(*args, **kwargs)
+
+    @swagger_auto_schema(
+        responses={201: AttributeListSerializer},
+        request_body=AttributeCreateSerializer,
+        tags=["Attribute"],
+        operation_description="Attribute create",
+    )
+    def post(self, request, *args, **kwargs):
+        return AttributeService(request=request).create_attribute(*args, **kwargs)
+
+
+class AttributeUpdateDeleteView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @swagger_auto_schema(
+        responses={200: AttributeListSerializer},
+        request_body=AttributeCreateSerializer,
+        tags=["Attribute"],
+        operation_description="Attribute update",
+    )
+    def patch(self, request, *args, **kwargs):
+        return AttributeService(request=request).update_attribute(*args, **kwargs)
+
+    @swagger_auto_schema(
+        tags=["Attribute"],
+        operation_description="Attribute delete",
+    )
+    def delete(self, request, *args, **kwargs):
+        return AttributeService(request=request).delete_attribute(*args, **kwargs)
 
 
 class CategoryFilterableAttributesView(APIView):
