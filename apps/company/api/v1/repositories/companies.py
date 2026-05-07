@@ -1,6 +1,7 @@
 from apps.authentication.models import User
 from apps.company.models import Company, CompanyMember, Region
 from apps.core.exceptions import ObjectNotFoundException
+from apps.order.models import Order
 from apps.product.models import Product
 
 
@@ -9,7 +10,7 @@ class CompanyRepository:
         self.request = request
 
     def get_companies(self):
-        companies = Company.objects.filter(user=self.request.user)
+        companies = Company.objects.all()
         return companies
 
     def get_company_statistics(self):
@@ -17,6 +18,7 @@ class CompanyRepository:
             "companies": Company.objects.count(),
             "products": Product.objects.count(),
             "users": User.objects.count(),
+            "orders": Order.objects.count(),
         }
 
     def get_company(self, company_id):
