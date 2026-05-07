@@ -14,10 +14,11 @@ class CompanyFilter(django_filters.FilterSet):
 
     search = django_filters.CharFilter(method="search_filter")
     sort = django_filters.ChoiceFilter(choices=SORT_CHOICES, method="sort_filter")
+    is_popular = django_filters.BooleanFilter(method="is_popular_filter")
 
     class Meta:
         model = Company
-        fields = ("search", "sort")
+        fields = ("search", "sort", "is_popular")
 
 
     def search_filter(self, queryset, name, value):
@@ -43,3 +44,13 @@ class CompanyFilter(django_filters.FilterSet):
                 )
             ).order_by("-orders_count", "-created_at")
         return queryset.order_by("-created_at")
+
+    def is_popular_filter(self, queryset, name, value):
+        if not value:
+            return queryset
+        return queryset.annotate(
+            orders_count=Count(
+                "owner_products__product_variants__order",
+                distinct=True,
+            )
+        ).order_by("-orders_count", "-created_at")

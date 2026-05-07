@@ -169,6 +169,12 @@ class PublicCompanyListView(APIView):
                 type=openapi.TYPE_STRING,
                 description="Company sort: new, old, most_products, most_ordered",
             ),
+            openapi.Parameter(
+                name="is_popular",
+                in_=openapi.IN_QUERY,
+                description="Filter products by is_popular",
+                type=openapi.TYPE_BOOLEAN,
+            ),
         ],
         operation_description="Company List",
     )
