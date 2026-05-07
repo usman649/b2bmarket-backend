@@ -1,5 +1,6 @@
 from apps.product.models import Category
 import django_filters
+from django.db.models import Count
 
 
 class CategoryFilter(django_filters.FilterSet):
@@ -11,5 +12,8 @@ class CategoryFilter(django_filters.FilterSet):
 
 
     def filter_popular(self, queryset, name, value):
-        queryset = queryset.all()
-        return queryset
+        if not value:
+            return queryset
+        return queryset.annotate(
+            orders_count=Count("category_products__product_variants__order", distinct=True)
+        ).order_by("-orders_count", "-created_at")
