@@ -58,7 +58,7 @@ class FileSerializer(serializers.ModelSerializer):
 
 
 class ConversationMessageFileUploadSerializer(serializers.ModelSerializer):
-    files = FileSerializer(many=True, required=False, default=list)
+    files = FileSerializer(many=True, required=False)
 
     class Meta:
         model = Message

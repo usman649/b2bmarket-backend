@@ -112,6 +112,7 @@ CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_HEADERS = ["x-api-key", "content-type", "Authorization"]
 
+CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
@@ -208,6 +209,7 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 SWAGGER_SETTINGS = {
+    "DEFAULT_API_URL": os.getenv("SWAGGER_API_URL", "http://127.0.0.1:8000"),
     "SECURITY_DEFINITIONS": {
         "Bearer": {
             "type": "apiKey",
