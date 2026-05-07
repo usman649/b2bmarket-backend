@@ -96,7 +96,7 @@ urlpatterns = [
         name="public-company-detail",
     ),
     path(
-        "public",
+        "public/",
         PublicCompanyListView.as_view(),
         name="public-company-list",
     )

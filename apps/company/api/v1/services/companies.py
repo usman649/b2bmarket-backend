@@ -139,9 +139,8 @@ class CompanyService(BaseService):
     def get_public_companies(self, *args, **kwargs):
         companies = self.db.get_public_companies()
         companies = CompanyFilter(self.request.query_params, queryset=companies).qs
-        return self.get_response(
+        return self.get_paginated_response(
             companies,
             CompanyListSerializer,
             context={"request": self.request},
-            many=True,
         )
