@@ -1,9 +1,16 @@
-from apps.product.models import Attribute, AttributeValue
+from apps.core.exceptions import ObjectNotFoundException
+from apps.product.models import AttributeValue
 
 
 class AttributeValueRepository:
-    def get_attribute(self, attribute_id):
-        return Attribute.objects.filter(id=attribute_id).first()
+    def get_values(self):
+        return AttributeValue.objects.all()
 
-    def get_values_by_attribute(self, attribute_id):
-        return AttributeValue.objects.filter(attribute_id=attribute_id)
+    def get_value(self, value_id):
+        value = AttributeValue.objects.filter(id=value_id).first()
+        if not value:
+            raise ObjectNotFoundException(
+                message="Attribute value not found",
+                message_key="attribute_value_not_found",
+            )
+        return value
