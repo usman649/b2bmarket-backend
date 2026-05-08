@@ -1,6 +1,6 @@
 from rest_framework import status
 
-from apps.company.api.v1.filters.companies import CompanyFilter
+from apps.company.api.v1.filters.companies import CompanyFilter, CompanyDraftFilter
 from apps.company.api.v1.repositories.companies import CompanyRepository
 from apps.company.api.v1.serializers.companies import (
     CompanyCreateSerializer,
@@ -106,11 +106,11 @@ class CompanyService(BaseService):
         )
 
     def get_draft_companies(self, *args, **kwargs):
-        company = self.db.get_draft_companies()
-        return self.get_response(
-            company,
+        company = self.db.get_companies()
+        companies = CompanyDraftFilter(self.request.query_params, queryset=company).qs
+        return self.get_paginated_response(
+            companies,
             CompanyListSerializer,
-            many=True,
             context={"request": self.request},
         )
 

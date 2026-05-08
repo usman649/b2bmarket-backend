@@ -120,6 +120,26 @@ class DraftCompaniesView(APIView):
     @swagger_auto_schema(
         responses={200: CompanyListSerializer},
         tags=["Company"],
+        manual_parameters=[
+            openapi.Parameter(
+                name="search",
+                in_=openapi.IN_QUERY,
+                type=openapi.TYPE_STRING,
+                description="Company Search by name",
+            ),
+            openapi.Parameter(
+                name="sort",
+                in_=openapi.IN_QUERY,
+                type=openapi.TYPE_STRING,
+                description="Company sort: new, old, most_products, most_ordered",
+            ),
+            openapi.Parameter(
+                name="status",
+                in_=openapi.IN_QUERY,
+                description="Filter products by status : draft, active, inactive, blocked",
+                type=openapi.TYPE_STRING,
+            ),
+        ],
         operation_description="API to get Draft Companies",
     )
 

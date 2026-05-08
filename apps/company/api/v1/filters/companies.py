@@ -30,13 +30,13 @@ class CompanyFilter(django_filters.FilterSet):
         )
 
     def sort_filter(self, queryset, name, value):
-        if value == "old":
+        if value.lower == "old":
             return queryset.order_by("created_at")
-        if value == "most_products":
+        if value.lower == "most_products":
             return queryset.annotate(
                 products_count=Count("owner_products", distinct=True)
             ).order_by("-products_count", "-created_at")
-        if value == "most_ordered":
+        if value.lower == "most_ordered":
             return queryset.annotate(
                 orders_count=Count(
                     "owner_products__product_variants__order",
@@ -54,3 +54,34 @@ class CompanyFilter(django_filters.FilterSet):
                 distinct=True,
             )
         ).order_by("-orders_count", "-created_at")
+
+
+
+class CompanyDraftFilter(django_filters.FilterSet):
+    SORT_CHOICES = (
+        ("new", "New"),
+        ("old", "Old"),
+    )
+
+    search = django_filters.CharFilter(method="search_filter")
+    sort = django_filters.ChoiceFilter(choices=SORT_CHOICES, method="sort_filter")
+    status = django_filters.CharFilter()
+
+    class Meta:
+        model = Company
+        fields = ("search", "sort")
+
+
+    def search_filter(self, queryset, name, value):
+        return queryset.filter(
+            Q(name__icontains=value)
+            | Q(name_uz__icontains=value)
+            | Q(name_ru__icontains=value)
+            | Q(name_en__icontains=value)
+        )
+
+    def sort_filter(self, queryset, name, value):
+        if value.lower == "old":
+            return queryset.order_by("created_at")
+        return queryset.order_by("-created_at")
+
