@@ -79,19 +79,9 @@ class CompanyRepository:
         return Region.objects.all()
 
 
-    def get_draft_companies(self):
-        company = Company.objects.filter(status=Company.CompanyStatus.DRAFT)
-        if not company:
-            raise ObjectNotFoundException(
-                message="Company not found",
-            )
-        return company
 
     def get_draft_company(self, company_id):
-        company = Company.objects.filter(
-            status=Company.CompanyStatus.DRAFT,
-            id=company_id,
-        ).first()
+        company = Company.objects.filter(id=company_id).first()
         if not company:
             raise ObjectNotFoundException(
                 message="Company not found",
