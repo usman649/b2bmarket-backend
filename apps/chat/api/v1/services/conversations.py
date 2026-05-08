@@ -69,7 +69,6 @@ class ConversationService(BaseService):
         else:
             conversation = self.db.get_conversation_for_user(conversation_id, user)
         message_file = serializer.save(sender=user, conversation=conversation)
-
         channel_layer = get_channel_layer()
         async_to_sync(channel_layer.group_send)(
             f"conversation_{conversation.id}",
@@ -79,7 +78,8 @@ class ConversationService(BaseService):
                 "sender": user.id,
                 "message": message_file.message,
                 "files": [
-                    {"id": f.id, "file": f.file.url} for f in message_file.files.all()
+                    {"id": f.id, "file": self.request.build_absolute_uri(f.file.url)}
+                    for f in message_file.files.all()
                 ],
                 "created_at": message_file.created_at.isoformat(),
             },
