@@ -54,9 +54,9 @@ INSTALLED_APPS = [
     'apps.order',
     'apps.chat',
     'apps.notification',
+    "apps.dashboard",
+
     'modeltranslation',
-
-
     "rest_framework",
     "drf_yasg",
     "rest_framework_simplejwt",
