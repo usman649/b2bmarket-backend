@@ -1,7 +1,8 @@
 from django.urls import path
 
 from apps.product.api.v1.views.attributes import (
-    AttributeListView,
+    AttributeListCreateView,
+    AttributeUpdateDeleteView,
     CategoryFilterableAttributesView,
 )
 from apps.product.api.v1.views.cart import CartAPIView, CartUpdateDeleteAPIView
@@ -23,9 +24,13 @@ from apps.product.api.v1.views.products import (
     ProductTopView, ProductDetailView,
 )
 from apps.product.api.v1.views.units import (
-    UnitListView,
+    UnitListCreateView,
+    UnitUpdateDeleteView,
 )
-from apps.product.api.v1.views.values import AttributeValueListView
+from apps.product.api.v1.views.values import (
+    AttributeValueListCreateView,
+    AttributeValueUpdateDeleteView,
+)
 from apps.product.api.v1.views.variants import (
     ProductVariantCreateView,
     ProductVariantUpdateDeleteDetailView,
@@ -106,8 +111,13 @@ urlpatterns = [
     # attributes
     path(
         "attributes/",
-        AttributeListView.as_view(),
+        AttributeListCreateView.as_view(),
         name="attributes-list",
+    ),
+    path(
+        "attributes/<int:id>/",
+        AttributeUpdateDeleteView.as_view(),
+        name="attribute-update-delete",
     ),
     path(
         "public/categories/<int:id>/attributes/",
@@ -117,14 +127,24 @@ urlpatterns = [
     # units
     path(
         "units/",
-        UnitListView.as_view(),
+        UnitListCreateView.as_view(),
         name="unit-list",
+    ),
+    path(
+        "units/<int:id>/",
+        UnitUpdateDeleteView.as_view(),
+        name="unit-update-delete",
     ),
     # attribute values
     path(
-        "attributes/<int:id>/values/",
-        AttributeValueListView.as_view(),
-        name="attribute-values-list",
+        "attributes/values/",
+        AttributeValueListCreateView.as_view(),
+        name="attribute-values-list-create",
+    ),
+    path(
+        "attributes/values/<int:id>/",
+        AttributeValueUpdateDeleteView.as_view(),
+        name="attribute-values-update-delete",
     ),
     # global search
     path(

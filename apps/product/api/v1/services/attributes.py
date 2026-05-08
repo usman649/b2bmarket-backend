@@ -1,9 +1,12 @@
+from rest_framework import status
+
 from apps.core.services import BaseService
 from apps.product.api.v1.filters.attributes import AttributeFilter
 from apps.product.api.v1.repositories.attributes import (
     AttributeRepository,
 )
 from apps.product.api.v1.serializers.attributes import (
+    AttributeCreateSerializer,
     AttributeFilterSerializer,
     AttributeListSerializer,
 )
@@ -27,6 +30,42 @@ class AttributeService(BaseService):
             AttributeListSerializer,
             context={"request": self.request},
             many=True,
+        )
+
+    def create_attribute(self, *args, **kwargs):
+        serializer = AttributeCreateSerializer(
+            data=self.request.data, context={"request": self.request}
+        )
+        serializer.is_valid(raise_exception=True)
+        attribute = serializer.save()
+        return self.get_response_object(
+            attribute,
+            AttributeListSerializer,
+            context={"request": self.request},
+            status_code=status.HTTP_201_CREATED,
+        )
+
+    def update_attribute(self, *args, **kwargs):
+        attribute = self.db.get_attribute(attribute_id=kwargs.get("id"))
+        serializer = AttributeCreateSerializer(
+            data=self.request.data,
+            instance=attribute,
+            partial=True,
+            context={"request": self.request},
+        )
+        serializer.is_valid(raise_exception=True)
+        updated_attribute = serializer.save()
+        return self.get_response_object(
+            updated_attribute,
+            AttributeListSerializer,
+            context={"request": self.request},
+        )
+
+    def delete_attribute(self, *args, **kwargs):
+        attribute = self.db.get_attribute(attribute_id=kwargs.get("id"))
+        attribute.delete()
+        return self.get_response_object(
+            context={"request": self.request}, status_code=status.HTTP_204_NO_CONTENT
         )
 
     def get_filterable_attributes(self, *args, **kwargs):

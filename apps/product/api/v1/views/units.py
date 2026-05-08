@@ -4,12 +4,13 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
 from apps.product.api.v1.serializers.units import (
+    UnitCreateSerializer,
     UnitListSerializer,
 )
 from apps.product.api.v1.services.units import UnitService
 
 
-class UnitListView(APIView):
+class UnitListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
     @swagger_auto_schema(
@@ -27,3 +28,32 @@ class UnitListView(APIView):
     )
     def get(self, request, *args, **kwargs):
         return UnitService(request=request).get_units(*args, **kwargs)
+
+    @swagger_auto_schema(
+        responses={200: UnitListSerializer},
+        request_body=UnitCreateSerializer,
+        tags=["Unit"],
+        operation_description="Unit create",
+    )
+    def post(self, request, *args, **kwargs):
+        return UnitService(request=request).create_unit(*args, **kwargs)
+
+
+class UnitUpdateDeleteView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @swagger_auto_schema(
+        responses={200: UnitListSerializer},
+        request_body=UnitCreateSerializer,
+        tags=["Unit"],
+        operation_description="Unit update",
+    )
+    def patch(self, request, *args, **kwargs):
+        return UnitService(request=request).update_unit(*args, **kwargs)
+
+    @swagger_auto_schema(
+        tags=["Unit"],
+        operation_description="Unit delete",
+    )
+    def delete(self, request, *args, **kwargs):
+        return UnitService(request=request).delete_unit(*args, **kwargs)
