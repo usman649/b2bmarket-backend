@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.company.api.v1.serializers.companies import CompanySerializer
+from apps.product.api.v1.serializers.categories import CategoryListSerializer
 from apps.product.models import (
     Attribute,
     Product,
@@ -119,7 +120,6 @@ class ProductDetailSerializer(ProductListSerializer):
 class ProductSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     name = serializers.CharField()
-    description = serializers.CharField()
     owner = serializers.IntegerField(read_only=True, source="owner.id")
     category = serializers.IntegerField(read_only=True, source="category.id")
 
@@ -128,3 +128,9 @@ class DraftProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = ('id', 'description_moderator', 'status')
+
+
+class GlobalSearchSerializer(serializers.Serializer):
+    products = ProductSerializer(many=True)
+    categories = CategoryListSerializer(many=True)
+    companies = CompanySerializer(many=True)

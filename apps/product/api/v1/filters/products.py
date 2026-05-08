@@ -89,3 +89,15 @@ class ProductDynamicFilter(django_filters.FilterSet):
             product_variants__product_attribute_values__attribute_id=attribute.id,
             product_variants__product_attribute_values__attribute_value_id__in=valid_value_ids,
         )
+
+
+class GlobalSearchFilter(django_filters.FilterSet):
+    search = django_filters.CharFilter(method="search_filter")
+
+    def search_filter(self, queryset, name, value):
+        return queryset.filter(
+            Q(name__icontains=value)
+            | Q(name_uz__icontains=value)
+            | Q(name_ru__icontains=value)
+            | Q(name_en__icontains=value)
+        )[:5]

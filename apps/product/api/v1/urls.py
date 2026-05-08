@@ -17,9 +17,10 @@ from apps.product.api.v1.views.favourite import FavouriteAPIView
 from apps.product.api.v1.views.products import (
     DraftProductDetailView,
     DraftProductView,
+    GlobalSearchView,
     ProductDetailUpdateDeleteView,
     ProductListCreateView,
-    ProductTopView,
+    ProductTopView, ProductDetailView,
 )
 from apps.product.api.v1.views.units import (
     UnitListView,
@@ -74,6 +75,11 @@ urlpatterns = [
         ProductTopView.as_view(),
         name="product-public",
     ),
+    path(
+        "public/<int:id>/",
+        ProductDetailView.as_view(),
+        name="product-detail",
+    ),
     # product variants
     path(
         "variants/",
@@ -119,5 +125,11 @@ urlpatterns = [
         "attributes/<int:id>/values/",
         AttributeValueListView.as_view(),
         name="attribute-values-list",
+    ),
+    # global search
+    path(
+        "global-search/",
+        GlobalSearchView.as_view(),
+        name="global-search",
     ),
 ]

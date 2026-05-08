@@ -1,5 +1,6 @@
+from apps.company.models import Company
 from apps.core.exceptions import ObjectNotFoundException
-from apps.product.models import Product
+from apps.product.models import Category, Product, Variant
 
 
 class ProductRepository:
@@ -26,9 +27,22 @@ class ProductRepository:
         return product
 
     def get_draft_product(self, product_id):
-        product = Product.objects.filter(status=Product.ProductStatus.DRAFT, id=product_id).first()
+        product = Product.objects.filter(
+            status=Product.ProductStatus.DRAFT,
+            id=product_id,
+        ).first()
         if not product:
             raise ObjectNotFoundException(
                 message="Product not found", message_key="product_not_found"
             )
         return product
+
+    def get_all_items(self):
+        products = Product.objects.filter(status=Product.ProductStatus.ACTIVE)
+        categories = Category.objects.all()
+        companies = Company.objects.filter(status=Company.CompanyStatus.ACTIVE)
+        return {
+            "products": products,
+            "categories": categories,
+            "companies": companies,
+        }

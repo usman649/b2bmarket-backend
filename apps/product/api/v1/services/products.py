@@ -3,12 +3,18 @@ from rest_framework import status
 from apps.company.models import CompanyMember
 from apps.core.exceptions import ObjectNotFoundException
 from apps.core.services import BaseService
-from apps.product.api.v1.filters.products import ProductDynamicFilter, ProductFilter
+from apps.product.api.v1.filters.products import (
+    GlobalSearchFilter,
+    ProductDynamicFilter,
+    ProductFilter,
+)
 from apps.product.api.v1.repositories.products import ProductRepository
 from apps.product.api.v1.serializers.products import (
+    DraftProductSerializer,
+    GlobalSearchSerializer,
     ProductCreateUpdateSerializer,
     ProductDetailSerializer,
-    ProductListSerializer, ProductSerializer, DraftProductSerializer,
+    ProductListSerializer,
 )
 
 
@@ -93,6 +99,12 @@ class ProductService(BaseService):
             many=True,
         )
 
+    def get_public_product_detail(self, *args, **kwargs):
+        product = self.db.get_product(product_id=kwargs.get("id"))
+        return self.get_response_object(
+            product, ProductDetailSerializer, context={"request": self.request}
+        )
+
     def get_draft_products(self, *args, **kwargs):
         products = self.db.get_draft_products()
         return self.get_response(
@@ -111,4 +123,32 @@ class ProductService(BaseService):
         new_product = serializer.save()
         return self.get_response_object(
             new_product, DraftProductSerializer, context={"request": self.request}
+        )
+
+    def global_search(self, *args, **kwargs):
+        items = self.db.get_all_items()
+
+        products = GlobalSearchFilter(
+            self.request.query_params,
+            queryset=items["products"],
+        ).qs[:5]
+
+        categories = GlobalSearchFilter(
+            self.request.query_params,
+            queryset=items["categories"],
+        ).qs[:5]
+
+        companies = GlobalSearchFilter(
+            self.request.query_params,
+            queryset=items["companies"],
+        ).qs[:5]
+
+        return self.get_response_object(
+            {
+                "products": products,
+                "categories": categories,
+                "companies": companies,
+            },
+            GlobalSearchSerializer,
+            context={"request": self.request},
         )

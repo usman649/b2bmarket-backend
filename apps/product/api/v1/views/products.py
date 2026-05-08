@@ -4,9 +4,11 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
 from apps.product.api.v1.serializers.products import (
+    DraftProductSerializer,
+    GlobalSearchSerializer,
     ProductCreateUpdateSerializer,
     ProductDetailSerializer,
-    ProductListSerializer, ProductSerializer, DraftProductSerializer,
+    ProductListSerializer,
 )
 from apps.product.api.v1.services.products import ProductService
 
@@ -160,6 +162,19 @@ class ProductTopView(APIView):
     def get(self, request, *args, **kwargs):
         return ProductService(request=request).top_products(*args, **kwargs)
 
+
+class ProductDetailView(APIView):
+    permission_classes = [AllowAny]
+    @swagger_auto_schema(
+        responses={200: ProductDetailSerializer},
+        tags=["Product"],
+        operation_description="API to get product detail",
+    )
+
+    def get(self, request, *args, **kwargs):
+        return ProductService(request=request).get_product(*args, **kwargs)
+
+
 class DraftProductView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -174,12 +189,32 @@ class DraftProductView(APIView):
 
 class DraftProductDetailView(APIView):
     permission_classes = [IsAuthenticated]
+
     @swagger_auto_schema(
         request_body=DraftProductSerializer,
         responses={201: DraftProductSerializer},
         tags=["Product"],
         operation_description="API to patch draft products",
     )
-
     def patch(self, request, *args, **kwargs):
         return ProductService(request=request).update_draft_product(*args, **kwargs)
+
+
+class GlobalSearchView(APIView):
+    permission_classes = [AllowAny]
+
+    @swagger_auto_schema(
+        responses={200: GlobalSearchSerializer},
+        tags=["GlobalSearch"],
+        manual_parameters=[
+            openapi.Parameter(
+                name="search",
+                in_=openapi.IN_QUERY,
+                description="Filter [products, categories, companies] by search",
+                type=openapi.TYPE_STRING,
+            )
+        ],
+        description="API to global search",
+    )
+    def get(self, request, *args, **kwargs):
+        return ProductService(request=request).global_search(*args, **kwargs)
