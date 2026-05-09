@@ -1,5 +1,15 @@
-from django.db.models import Count, DecimalField, ExpressionWrapper, F, Sum
-from django.db.models.functions import Coalesce, TruncMonth
+from django.db.models import (
+    Case,
+    Count,
+    DecimalField,
+    ExpressionWrapper,
+    F,
+    Q,
+    Sum,
+    Value,
+    When,
+)
+from django.db.models.functions import Coalesce, ExtractMonth, TruncDate
 from django.utils import timezone
 
 from apps.authentication.models import User
@@ -23,112 +33,117 @@ class AdminRepository:
 
     def get_last_30_days_stats(self):
         since = timezone.now().date() - timezone.timedelta(days=30)
-
-        total_spent = (
-            Order.objects.filter(created_at__date__gte=since)
-            .annotate(
-                line_total=ExpressionWrapper(
-                    Coalesce(F("product_variant__price_override"), 0) * F("quantity"),
-                    output_field=DecimalField(max_digits=20, decimal_places=2),
-                )
-            )
-            .aggregate(total=Sum("line_total"))["total"]
-            or 0
+        decimal_field = DecimalField(max_digits=20, decimal_places=2)
+        line_total = ExpressionWrapper(
+            Coalesce(F("product_variant__price_override"), Value(0)) * F("quantity"),
+            output_field=decimal_field,
         )
 
-        orders_count = Order.objects.filter(created_at__date__gte=since).count()
+        order_stats = Order.objects.filter(created_at__date__gte=since).aggregate(
+            total_spent=Coalesce(Sum(line_total), Value(0), output_field=decimal_field),
+            orders_count=Count("id"),
+        )
 
-        verified_sellers_count = User.objects.filter(
-            created_at__date__gte=since,
-            role=User.Roles.SELLER,
-            is_verified=True,
-        ).count()
+        user_stats = User.objects.filter(created_at__date__gte=since).aggregate(
+            verified_sellers_count=Count(
+                "id", filter=Q(role=User.Roles.SELLER, is_verified=True)
+            ),
+            total_users_count=Count("id"),
+        )
 
-        total_users_count = User.objects.filter(
-            created_at__date__gte=since,
-        ).count()
-
-        return {
-            "total_spent": total_spent,
-            "orders_count": orders_count,
-            "verified_sellers_count": verified_sellers_count,
-            "total_users_count": total_users_count,
-        }
+        return {**order_stats, **user_stats}
 
     def get_user_counts(self):
-        sellers = User.objects.filter(role=User.Roles.SELLER).count()
-        buyers = User.objects.filter(role=User.Roles.BUYER).count()
-        return {"sellers": sellers, "buyers": buyers, "total_users": sellers + buyers}
+        stats = User.objects.aggregate(
+            sellers=Count("id", filter=Q(role=User.Roles.SELLER)),
+            buyers=Count("id", filter=Q(role=User.Roles.BUYER)),
+        )
+        return {
+            "sellers": stats["sellers"],
+            "buyers": stats["buyers"],
+            "total_users": stats["sellers"] + stats["buyers"],
+        }
 
     def get_current_week_joined_users(self):
         today = timezone.now().date()
-        week_start = today - timezone.timedelta(days=today.weekday())  # Monday
+        week_start = today - timezone.timedelta(days=today.weekday())
 
-        rows = (
+        return list(
             User.objects.filter(
-                created_at__date__gte=week_start, created_at__date__lte=today
+                created_at__date__gte=week_start,
+                created_at__date__lte=today,
             )
-            .values("created_at__date")
+            .annotate(date=TruncDate("created_at"))
+            .values("date")
             .annotate(count=Count("id"))
+            .annotate(
+                day=Case(
+                    When(date__week_day=2, then=Value("Monday")),
+                    When(date__week_day=3, then=Value("Tuesday")),
+                    When(date__week_day=4, then=Value("Wednesday")),
+                    When(date__week_day=5, then=Value("Thursday")),
+                    When(date__week_day=6, then=Value("Friday")),
+                    When(date__week_day=7, then=Value("Saturday")),
+                    When(date__week_day=1, then=Value("Sunday")),
+                )
+            )
+            .order_by("date")
+            .values("day", "count")
         )
-        counts_by_date = {row["created_at__date"]: row["count"] for row in rows}
-
-        day_names = [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
-            "Sunday",
-        ]
-        return [
-            {
-                "day": day_names[(week_start + timezone.timedelta(days=i)).weekday()],
-                "count": counts_by_date.get(week_start + timezone.timedelta(days=i), 0),
-            }
-            for i in range((today - week_start).days + 1)
-        ]
 
     def get_rfq_orders_count_by_status(self):
-        rows = (
-            Order.objects.filter(order_type=Order.OrderType.RFQ)
-            .values("status")
-            .annotate(count=Count("id"))
+        return Order.objects.filter(order_type=Order.OrderType.RFQ).aggregate(
+            **{
+                status: Count("id", filter=Q(status=status))
+                for status, _ in Order.OrderStatus.choices
+            }
         )
-        counts = {row["status"]: row["count"] for row in rows}
-        return {
-            status: counts.get(status, 0) for status, _ in Order.OrderStatus.choices
-        }
 
     def get_orders_count_by_category(self):
-        rows = list(
+        top_names = (
             Order.objects.filter(product_variant__product__category__isnull=False)
-            .values(category_name=F("product_variant__product__category__name"))
-            .annotate(orders_count=Count("id"))
-            .order_by("-orders_count")
+            .values("product_variant__product__category__name")
+            .annotate(counts=Count("id"))
+            .order_by("-counts")
+            .values("product_variant__product__category__name")[:3]
         )
-        result = rows[:3]
-        others_count = sum(row["orders_count"] for row in rows[3:])
-        if others_count > 0:
-            result = list(result) + [
-                {"category_name": "Others", "orders_count": others_count}
-            ]
-        return result
+
+        return list(
+            Order.objects.filter(product_variant__product__category__isnull=False)
+            .annotate(
+                category_name=Case(
+                    When(
+                        product_variant__product__category__name__in=top_names,
+                        then=F("product_variant__product__category__name"),
+                    ),
+                    default=Value("Others"),
+                )
+            )
+            .values("category_name")
+            .annotate(orders_count=Count("id"))
+            .order_by(
+                Case(
+                    When(category_name="Others", then=Value(1)),
+                    default=Value(0),
+                ),
+                "-orders_count",
+            )
+        )
 
     def get_top_companies_by_orders(self):
+        decimal_field = DecimalField(max_digits=20, decimal_places=2)
+        line_total = ExpressionWrapper(
+            Coalesce(F("product_variant__price_override"), Value(0)) * F("quantity"),
+            output_field=decimal_field,
+        )
         return list(
             Order.objects.values(
                 company_name=F("product_variant__product__owner__name"),
             )
             .annotate(
                 orders_count=Count("id"),
-                orders_total=Sum(
-                    ExpressionWrapper(
-                        Coalesce(F("product_variant__price_override"), 0)
-                        * F("quantity"),
-                        output_field=DecimalField(max_digits=20, decimal_places=2),
-                    )
+                orders_total=Coalesce(
+                    Sum(line_total), Value(0), output_field=decimal_field
                 ),
             )
             .order_by("-orders_count")[:5]
@@ -136,43 +151,38 @@ class AdminRepository:
 
     def get_monthly_revenue_stats(self):
         now = timezone.now()
-        year = now.year
-        current_month = now.month
-
-        rows = (
-            Order.objects.filter(
-                created_at__year=year,
-                created_at__month__lte=current_month,
-            )
-            .annotate(
-                month=TruncMonth("created_at"),
-                line_total=ExpressionWrapper(
-                    Coalesce(F("product_variant__price_override"), 0) * F("quantity"),
-                    output_field=DecimalField(max_digits=20, decimal_places=2),
-                ),
-            )
-            .values("month")
-            .annotate(total=Sum("line_total"))
-            .order_by("month")
+        decimal_field = DecimalField(max_digits=20, decimal_places=2)
+        line_total = ExpressionWrapper(
+            Coalesce(F("product_variant__price_override"), Value(0)) * F("quantity"),
+            output_field=decimal_field,
         )
 
-        month_names = [
-            "January",
-            "February",
-            "March",
-            "April",
-            "May",
-            "June",
-            "July",
-            "August",
-            "September",
-            "October",
-            "November",
-            "December",
-        ]
-        totals_by_month = {row["month"].month: row["total"] for row in rows}
-
-        return [
-            {"month": month_names[m - 1], "total": totals_by_month.get(m, 0)}
-            for m in range(1, current_month + 1)
-        ]
+        return list(
+            Order.objects.filter(
+                created_at__year=now.year,
+                created_at__month__lte=now.month,
+            )
+            .annotate(month_num=ExtractMonth("created_at"))
+            .values("month_num")
+            .annotate(
+                total=Coalesce(Sum(line_total), Value(0), output_field=decimal_field)
+            )
+            .annotate(
+                month=Case(
+                    When(month_num=1, then=Value("January")),
+                    When(month_num=2, then=Value("February")),
+                    When(month_num=3, then=Value("March")),
+                    When(month_num=4, then=Value("April")),
+                    When(month_num=5, then=Value("May")),
+                    When(month_num=6, then=Value("June")),
+                    When(month_num=7, then=Value("July")),
+                    When(month_num=8, then=Value("August")),
+                    When(month_num=9, then=Value("September")),
+                    When(month_num=10, then=Value("October")),
+                    When(month_num=11, then=Value("November")),
+                    When(month_num=12, then=Value("December")),
+                )
+            )
+            .order_by("month_num")
+            .values("month", "total")
+        )
