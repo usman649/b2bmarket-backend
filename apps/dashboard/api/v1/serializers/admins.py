@@ -19,6 +19,31 @@ class UserCountsSerializer(serializers.Serializer):
     total_users = serializers.IntegerField()
 
 
+class WeeklyJoinedUsersItemSerializer(serializers.Serializer):
+    day = serializers.CharField()
+    count = serializers.IntegerField()
+
+
+class RFQOrderStatusCountSerializer(serializers.Serializer):
+    new = serializers.IntegerField()
+    negotiation = serializers.IntegerField()
+    pending = serializers.IntegerField()
+    accepted = serializers.IntegerField()
+    rejected = serializers.IntegerField()
+    closed = serializers.IntegerField()
+
+
 class MonthlyRevenueItemSerializer(serializers.Serializer):
     month = serializers.CharField()
     total = serializers.DecimalField(max_digits=20, decimal_places=2)
+
+
+class OrdersCountByCategorySerializer(serializers.Serializer):
+    category_name = serializers.CharField()
+    orders_count = serializers.IntegerField()
+
+
+class TopCompanyByOrdersSerializer(serializers.Serializer):
+    company_name = serializers.CharField()
+    orders_count = serializers.IntegerField()
+    orders_total = serializers.DecimalField(max_digits=20, decimal_places=2)
