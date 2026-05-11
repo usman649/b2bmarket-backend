@@ -1,14 +1,16 @@
+from apps.core.permissions import IsAdminOrSuperAdmin
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
+from apps.core.permissions import CanManageSales, IsSeller
 from apps.order.api.v1.serializers.order import OrderListSerializer
 from apps.order.api.v1.services.company import CompanyOrderService
 
 
 class CompanyOrderView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsSeller, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         responses={200: OrderListSerializer(many=True)},

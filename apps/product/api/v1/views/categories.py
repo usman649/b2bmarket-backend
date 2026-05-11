@@ -3,6 +3,7 @@ from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
+from apps.core.permissions import IsAdminOrSuperAdmin
 from apps.product.api.v1.serializers.categories import (
     CategoryBreadcrumbHelperSerializer,
     CategoryCreateSerializer,
@@ -47,7 +48,11 @@ class CategoriesPublicListView(APIView):
 
 
 class CategoryListCreateView(APIView):
-    permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsAuthenticated(), IsAdminOrSuperAdmin()]
+        return [IsAuthenticated()]
 
     @swagger_auto_schema(
         responses={200: CategoryListSerializer},
@@ -68,7 +73,11 @@ class CategoryListCreateView(APIView):
 
 
 class CategoryChildListUpdateDeleteView(APIView):
-    permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method in ("PATCH", "DELETE"):
+            return [IsAuthenticated(), IsAdminOrSuperAdmin()]
+        return [IsAuthenticated()]
 
     @swagger_auto_schema(
         responses={200: CategoryListSerializer},

@@ -11,10 +11,15 @@ from apps.product.api.v1.serializers.attributes import (
 from apps.product.api.v1.services.attributes import (
     AttributeService,
 )
+from apps.core.permissions import IsSeller, IsAdminOrSuperAdmin
 
 
 class AttributeListCreateView(APIView):
-    permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsAuthenticated(), IsAdminOrSuperAdmin()]
+        return [IsAuthenticated(), IsAdminOrSuperAdmin(), IsSeller()]
 
     @swagger_auto_schema(
         responses={200: AttributeListSerializer},
@@ -49,7 +54,7 @@ class AttributeListCreateView(APIView):
 
 
 class AttributeUpdateDeleteView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         responses={200: AttributeListSerializer},

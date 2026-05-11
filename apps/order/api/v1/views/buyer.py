@@ -5,10 +5,10 @@ from rest_framework.views import APIView
 
 from apps.order.api.v1.serializers.order import OrderListSerializer
 from apps.order.api.v1.services.buyer import BuyerOrderService
-
+from apps.core.permissions import IsBuyer, IsAdminOrSuperAdmin
 
 class BuyerOrderView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsBuyer, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         responses={200: OrderListSerializer(many=True)},

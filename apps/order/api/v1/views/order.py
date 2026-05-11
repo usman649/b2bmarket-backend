@@ -3,8 +3,7 @@ from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
-from apps.authentication.models import User
-from apps.core.exceptions import PermissionDeniedException
+from apps.core.permissions import CanManageSales, IsBuyer, IsSeller, IsAdminOrSuperAdmin
 from apps.order.api.v1.serializers.order import (
     OrderCreateUpdateSerializer,
     OrderListSerializer,
@@ -13,7 +12,11 @@ from apps.order.api.v1.services.order import OrderService
 
 
 class OrderListView(APIView):
-    permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsAuthenticated(), IsBuyer(), IsAdminOrSuperAdmin()]
+        return [IsAuthenticated(), IsAdminOrSuperAdmin()]
 
     @swagger_auto_schema(
         responses={200: OrderListSerializer(many=True)},
@@ -54,7 +57,11 @@ class OrderListView(APIView):
 
 
 class OrderDetailView(APIView):
-    permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method == "PATCH":
+            return [IsAuthenticated(), IsSeller(), IsAdminOrSuperAdmin()]
+        return [IsAuthenticated(), IsAdminOrSuperAdmin()]
 
     @swagger_auto_schema(
         responses={200: OrderListSerializer},
@@ -71,10 +78,4 @@ class OrderDetailView(APIView):
         operation_description="API to update a specific order",
     )
     def patch(self, request, pk):
-        user = self.request.user
-        if user.role not in [User.Roles.SELLER]:
-            raise PermissionDeniedException(
-                message="You don't have permission to update the order."
-            )
-
         return OrderService(request=request).update_order(pk)
