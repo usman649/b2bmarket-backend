@@ -1,5 +1,5 @@
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
 from apps.core.api.v1.serializers.faqs import (
@@ -9,10 +9,14 @@ from apps.core.api.v1.serializers.faqs import (
 from apps.core.api.v1.services.faqs import (
     FaqService,
 )
+from apps.core.permissions import IsAdminOrSuperAdmin
 
 
 class FaqCreateListView(APIView):
-    permission_classes = [AllowAny]
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsAuthenticated(), IsAdminOrSuperAdmin()]
+        return [AllowAny()]
 
     @swagger_auto_schema(
         responses={200: FaqListSerializer},
@@ -33,7 +37,10 @@ class FaqCreateListView(APIView):
 
 
 class FaqDetailUpdateDeleteView(APIView):
-    permission_classes = [AllowAny]
+    def get_permissions(self):
+        if self.request.method in ("PATCH", "DELETE"):
+            return [IsAuthenticated(), IsAdminOrSuperAdmin()]
+        return [AllowAny()]
 
     @swagger_auto_schema(
         responses={200: FaqListSerializer},
