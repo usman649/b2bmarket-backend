@@ -2,6 +2,7 @@ from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
+from apps.core.permissions import CanManageProducts, IsSeller
 from apps.product.api.v1.serializers.variants import (
     VariantCreateUpdateSerializer,
     VariantDetailSerializer,
@@ -13,7 +14,7 @@ from apps.product.api.v1.services.variants import (
 
 
 class ProductVariantCreateView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsSeller, CanManageProducts]
 
     @swagger_auto_schema(
         responses={201: VariantListSerializer},
@@ -26,7 +27,11 @@ class ProductVariantCreateView(APIView):
 
 
 class ProductVariantUpdateDeleteDetailView(APIView):
-    permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method in ("PATCH", "DELETE"):
+            return [IsAuthenticated(), IsSeller(), CanManageProducts()]
+        return [IsAuthenticated()]
 
     @swagger_auto_schema(
         responses={200: VariantListSerializer},

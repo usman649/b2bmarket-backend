@@ -16,6 +16,7 @@ class User(CreatedUpdatedAbstractModel, AbstractBaseUser, PermissionsMixin):
         SELLER = "seller", _("Seller")
         MODERATOR = "moderator", _("Moderator")
         ADMIN = "admin", _("Admin")
+        SUPER_ADMIN = "super_admin", _("Super Admin")
 
     full_name = models.CharField(max_length=255)
     username = models.CharField(

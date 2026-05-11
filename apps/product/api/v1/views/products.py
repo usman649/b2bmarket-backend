@@ -3,6 +3,7 @@ from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
+from apps.core.permissions import CanManageProducts, IsAdminOrSuperAdmin, IsSeller
 from apps.product.api.v1.serializers.products import (
     ProductCreateUpdateSerializer,
     ProductDetailSerializer,
@@ -12,7 +13,11 @@ from apps.product.api.v1.services.products import ProductService
 
 
 class ProductListCreateView(APIView):
-    permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsAuthenticated(), IsSeller(), CanManageProducts()]
+        return [IsAuthenticated(), IsSeller()]
 
     @swagger_auto_schema(
         responses={200: ProductListSerializer},
@@ -71,7 +76,11 @@ class ProductListCreateView(APIView):
 
 
 class ProductDetailUpdateDeleteView(APIView):
-    permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method in ("PATCH", "DELETE"):
+            return [IsAuthenticated(), IsSeller(), CanManageProducts()]
+        return [IsAuthenticated()]
 
     @swagger_auto_schema(
         responses={201: ProductDetailSerializer},
@@ -161,7 +170,7 @@ class ProductTopView(APIView):
         return ProductService(request=request).top_products(*args, **kwargs)
 
 class DraftProductView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         responses={201: ProductListSerializer},
@@ -173,7 +182,7 @@ class DraftProductView(APIView):
 
 
 class DraftProductDetailView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminOrSuperAdmin]
     @swagger_auto_schema(
         request_body=DraftProductSerializer,
         responses={201: DraftProductSerializer},

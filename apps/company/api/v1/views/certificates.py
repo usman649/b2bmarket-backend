@@ -1,5 +1,5 @@
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
 from apps.company.api.v1.serializers.certificates import (
@@ -9,10 +9,11 @@ from apps.company.api.v1.serializers.certificates import (
 from apps.company.api.v1.services.certificates import (
     CompanyCertificateService,
 )
+from apps.core.permissions import CanManageCompanyInfo, IsSeller
 
 
 class CompanyCertificateCreateView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated, IsSeller, CanManageCompanyInfo]
 
     @swagger_auto_schema(
         request_body=CompanyCertificateCreateUpdateSerializer,
@@ -41,7 +42,11 @@ class CompanyCertificateListView(APIView):
 
 
 class CompanyCertificateDetailUpdateDeleteView(APIView):
-    permission_classes = [AllowAny]
+
+    def get_permissions(self):
+        if self.request.method in ("PATCH", "DELETE"):
+            return [IsAuthenticated(), IsSeller(), CanManageCompanyInfo()]
+        return [AllowAny()]
 
     @swagger_auto_schema(
         request_body=CompanyCertificateCreateUpdateSerializer,
