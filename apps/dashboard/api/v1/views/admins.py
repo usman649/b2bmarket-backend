@@ -2,6 +2,7 @@ from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
+from apps.core.permissions import IsAdminOrSuperAdmin
 from apps.dashboard.api.v1.serializers.admins import (
     Last30DaysStatsSerializer,
     MonthlyRevenueItemSerializer,
@@ -16,7 +17,7 @@ from apps.dashboard.api.v1.services.admins import AdminService
 
 
 class TodayOrdersCountAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         responses={200: TodayOrdersCountSerializer()},
@@ -28,7 +29,7 @@ class TodayOrdersCountAPIView(APIView):
 
 
 class Last30DaysStatsAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         responses={200: Last30DaysStatsSerializer()},
@@ -41,7 +42,7 @@ class Last30DaysStatsAPIView(APIView):
 
 
 class UserCountsAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         responses={200: UserCountsSerializer()},
@@ -53,7 +54,7 @@ class UserCountsAPIView(APIView):
 
 
 class CurrentWeekJoinedUsersAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         responses={200: WeeklyJoinedUsersItemSerializer(many=True)},
@@ -66,7 +67,7 @@ class CurrentWeekJoinedUsersAPIView(APIView):
 
 
 class RFQOrderStatusCountAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         responses={200: RFQOrderStatusCountSerializer()},
@@ -78,7 +79,7 @@ class RFQOrderStatusCountAPIView(APIView):
 
 
 class MonthlyRevenueStatsAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         responses={200: MonthlyRevenueItemSerializer(many=True)},
@@ -91,7 +92,7 @@ class MonthlyRevenueStatsAPIView(APIView):
 
 
 class TopCompaniesByOrdersAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         responses={200: TopCompanyByOrdersSerializer(many=True)},
@@ -104,7 +105,7 @@ class TopCompaniesByOrdersAPIView(APIView):
 
 
 class OrdersCountByCategoryAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         responses={200: OrdersCountByCategorySerializer(many=True)},

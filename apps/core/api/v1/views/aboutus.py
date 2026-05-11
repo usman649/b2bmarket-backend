@@ -8,12 +8,13 @@ from apps.core.api.v1.serializers.aboutus import (
     AboutUsSerializer,
 )
 from apps.core.api.v1.services.aboutus import AboutUsImagesService, AboutUsService
+from core.permissions import IsAdminOrSuperAdmin
 
 
 class AboutUsView(APIView):
     def get_permissions(self):
         if self.request.method == "POST":
-            return [IsAuthenticated()]
+            return [IsAuthenticated(), IsAdminOrSuperAdmin()]
         return [AllowAny()]
 
     @swagger_auto_schema(
@@ -35,7 +36,7 @@ class AboutUsView(APIView):
 
 
 class AboutUsImageView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         request_body=AboutUsImageSerializer,
