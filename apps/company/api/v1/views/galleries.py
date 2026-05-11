@@ -9,11 +9,11 @@ from apps.company.api.v1.serializers.galleries import (
 from apps.company.api.v1.services.galleries import (
     CompanyGalleryService,
 )
-from apps.core.permissions import CanManageCompanyInfo, IsSeller
+from apps.core.permissions import CanManageCompanyInfo, IsSeller, IsAdminOrSuperAdmin
 
 
 class CompanyGalleryCreateView(APIView):
-    permission_classes = [IsAuthenticated, IsSeller, CanManageCompanyInfo]
+    permission_classes = [IsAuthenticated, IsSeller, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         request_body=CompanyGalleryCreateUpdateSerializer,
@@ -43,7 +43,7 @@ class CompanyGalleryDetailUpdateDeleteView(APIView):
 
     def get_permissions(self):
         if self.request.method in ("PATCH", "DELETE"):
-            return [IsAuthenticated(), IsSeller(), CanManageCompanyInfo()]
+            return [IsAuthenticated(), IsSeller(), IsAdminOrSuperAdmin()]
         return [AllowAny()]
 
     @swagger_auto_schema(

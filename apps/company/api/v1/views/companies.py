@@ -15,7 +15,7 @@ from apps.company.api.v1.serializers.companies import (
 from apps.company.api.v1.services.companies import (
     CompanyService,
 )
-from apps.core.permissions import CanManageCompanyInfo, IsModeratorOrAdmin, IsSeller
+from apps.core.permissions import CanManageCompanyInfo, IsModeratorOrAdmin, IsSeller, IsAdminOrSuperAdmin, IsSuperAdmin
 from apps.product.api.v1.serializers.products import ProductListSerializer
 
 
@@ -23,7 +23,7 @@ class CompanyCreateListView(APIView):
 
     def get_permissions(self):
         if self.request.method == "POST":
-            return [IsAuthenticated(), IsSeller()]
+            return [IsAuthenticated(), IsSeller(), IsAdminOrSuperAdmin()]
         return [AllowAny()]
 
     @swagger_auto_schema(
@@ -60,7 +60,7 @@ class CompanyDetailUpdateDeleteView(APIView):
 
     def get_permissions(self):
         if self.request.method in ("PATCH", "DELETE"):
-            return [IsAuthenticated(), IsSeller(), CanManageCompanyInfo()]
+            return [IsAuthenticated(), IsSeller(), IsAdminOrSuperAdmin()]
         return [AllowAny()]
 
     @swagger_auto_schema(
@@ -125,7 +125,7 @@ class RegionListView(APIView):
 
 
 class DraftCompaniesView(APIView):
-    permission_classes = [IsAuthenticated, IsModeratorOrAdmin]
+    permission_classes = [IsAuthenticated, IsModeratorOrAdmin, IsSuperAdmin]
     @swagger_auto_schema(
         responses={200: CompanyListSerializer},
         tags=["Company"],
@@ -157,7 +157,7 @@ class DraftCompaniesView(APIView):
 
 
 class DraftCompanyDetailView(APIView):
-    permission_classes = [IsAuthenticated, IsModeratorOrAdmin]
+    permission_classes = [IsAuthenticated, IsModeratorOrAdmin, IsSuperAdmin]
     @swagger_auto_schema(
         request_body=DraftCompanySerializer,
         responses={200: CompanyDetailListSerializer},

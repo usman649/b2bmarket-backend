@@ -1,3 +1,4 @@
+from apps.core.permissions import IsModerator
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -13,11 +14,7 @@ from apps.product.api.v1.services.products import ProductService
 
 
 class ProductListCreateView(APIView):
-
-    def get_permissions(self):
-        if self.request.method == "POST":
-            return [IsAuthenticated(), IsSeller(), CanManageProducts()]
-        return [IsAuthenticated(), IsSeller()]
+    permission_classes = [IsAuthenticated, IsSeller, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         responses={200: ProductListSerializer},
@@ -76,11 +73,7 @@ class ProductListCreateView(APIView):
 
 
 class ProductDetailUpdateDeleteView(APIView):
-
-    def get_permissions(self):
-        if self.request.method in ("PATCH", "DELETE"):
-            return [IsAuthenticated(), IsSeller(), CanManageProducts()]
-        return [IsAuthenticated()]
+    permission_classes = [IsAuthenticated, IsSeller, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         responses={201: ProductDetailSerializer},

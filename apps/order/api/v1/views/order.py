@@ -3,7 +3,7 @@ from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
-from apps.core.permissions import CanManageSales, IsBuyer, IsSeller
+from apps.core.permissions import CanManageSales, IsBuyer, IsSeller, IsAdminOrSuperAdmin
 from apps.order.api.v1.serializers.order import (
     OrderCreateUpdateSerializer,
     OrderListSerializer,
@@ -15,8 +15,8 @@ class OrderListView(APIView):
 
     def get_permissions(self):
         if self.request.method == "POST":
-            return [IsAuthenticated(), IsBuyer()]
-        return [IsAuthenticated()]
+            return [IsAuthenticated(), IsBuyer(), IsAdminOrSuperAdmin()]
+        return [IsAuthenticated(), IsAdminOrSuperAdmin()]
 
     @swagger_auto_schema(
         responses={200: OrderListSerializer(many=True)},
@@ -60,8 +60,8 @@ class OrderDetailView(APIView):
 
     def get_permissions(self):
         if self.request.method == "PATCH":
-            return [IsAuthenticated(), IsSeller(), CanManageSales()]
-        return [IsAuthenticated()]
+            return [IsAuthenticated(), IsSeller(), IsAdminOrSuperAdmin()]
+        return [IsAuthenticated(), IsAdminOrSuperAdmin()]
 
     @swagger_auto_schema(
         responses={200: OrderListSerializer},

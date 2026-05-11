@@ -9,11 +9,11 @@ from apps.company.api.v1.serializers.certificates import (
 from apps.company.api.v1.services.certificates import (
     CompanyCertificateService,
 )
-from apps.core.permissions import CanManageCompanyInfo, IsSeller
+from apps.core.permissions import CanManageCompanyInfo, IsSeller, IsAdminOrSuperAdmin
 
 
 class CompanyCertificateCreateView(APIView):
-    permission_classes = [IsAuthenticated, IsSeller, CanManageCompanyInfo]
+    permission_classes = [IsAuthenticated, IsSeller, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         request_body=CompanyCertificateCreateUpdateSerializer,
@@ -45,7 +45,7 @@ class CompanyCertificateDetailUpdateDeleteView(APIView):
 
     def get_permissions(self):
         if self.request.method in ("PATCH", "DELETE"):
-            return [IsAuthenticated(), IsSeller(), CanManageCompanyInfo()]
+            return [IsAuthenticated(), IsSeller(), IsAdminOrSuperAdmin()]
         return [AllowAny()]
 
     @swagger_auto_schema(
