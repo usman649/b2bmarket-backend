@@ -8,7 +8,7 @@ from apps.core.api.v1.serializers.aboutus import (
     AboutUsSerializer,
 )
 from apps.core.api.v1.services.aboutus import AboutUsImagesService, AboutUsService
-from core.permissions import IsAdminOrSuperAdmin
+from apps.core.permissions import IsAdminOrSuperAdmin
 
 
 class AboutUsView(APIView):
