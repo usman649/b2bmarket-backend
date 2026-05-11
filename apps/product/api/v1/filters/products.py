@@ -1,5 +1,5 @@
 import django_filters
-from django.db.models import Q
+from django.db.models import Count, Q
 
 from apps.product.models import Attribute, AttributeValue, Product
 
@@ -58,8 +58,11 @@ class ProductDynamicFilter(django_filters.FilterSet):
         )
 
     def filter_popular(self, queryset, name, value):
-        queryset = queryset.all()
-        return queryset
+        if not value:
+            return queryset
+        return queryset.annotate(
+            orders_count=Count("product_variants__order", distinct=True)
+        ).order_by("-orders_count", "-created_at")
 
     def filter_by_attribute_values(self, queryset, name, value):
         category_id = self.data.get("category")

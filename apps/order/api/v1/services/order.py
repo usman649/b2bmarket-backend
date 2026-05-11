@@ -18,7 +18,9 @@ class OrderService(BaseService):
     def get_all_orders(self):
         user = self.request.user
         orders = self.db.get_all(user, query_params=self.request.query_params)
-        return self.get_paginated_response(orders, OrderListSerializer)
+        return self.get_paginated_response(
+            orders, OrderListSerializer, context={"request": self.request}
+        )
 
     def get_order(self, pk):
         order = self.db.get_by_id(pk)
@@ -26,14 +28,19 @@ class OrderService(BaseService):
             raise ObjectNotFoundException(
                 message="Order not found", message_key="order_not_found"
             )
-        return self.get_response(order, OrderListSerializer)
+        return self.get_response(
+            order, OrderListSerializer, context={"request": self.request}
+        )
 
     def create_order(self):
         serializer = OrderCreateUpdateSerializer(data=self.request.data)
         serializer.is_valid(raise_exception=True)
         order = self.db.create(self.request.user, serializer.validated_data)
         return self.get_response(
-            order, OrderListSerializer, status_code=status.HTTP_201_CREATED
+            order,
+            OrderListSerializer,
+            context={"request": self.request},
+            status_code=status.HTTP_201_CREATED,
         )
 
     def update_order(self, pk):
@@ -57,4 +64,6 @@ class OrderService(BaseService):
 
         self.db.update(order, validated_data)
 
-        return self.get_response(order, OrderListSerializer)
+        return self.get_response(
+            order, OrderListSerializer, context={"request": self.request}
+        )

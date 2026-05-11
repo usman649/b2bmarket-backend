@@ -13,9 +13,14 @@ class Conversation(CreatedUpdatedAbstractModel):
         on_delete=models.SET_NULL,
         null=True,
         related_name="conversations",
+        blank=True,
     )
     order = models.OneToOneField(
-        "order.Order", on_delete=models.SET_NULL, null=True, related_name="conversation"
+        "order.Order",
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="conversation",
+        blank=True,
     )
     buyer = models.ForeignKey(
         "authentication.User",
@@ -32,7 +37,7 @@ class Conversation(CreatedUpdatedAbstractModel):
     type = models.CharField(max_length=10, choices=Type.choices, default=Type.PRODUCT)
 
     def __str__(self):
-        return self.order or self.product_variant
+        return str(self.id)
 
 
 class Message(CreatedUpdatedAbstractModel):
@@ -42,12 +47,12 @@ class Message(CreatedUpdatedAbstractModel):
     sender = models.ForeignKey(
         "authentication.User", on_delete=models.CASCADE, related_name="sent_messages"
     )
-    message = models.TextField()
+    message = models.TextField(blank=True, default="")
     system_message = models.JSONField(null=True, blank=True)
     is_read = models.BooleanField(default=False)
 
     def __str__(self):
-        return self.message
+        return str(self.id)
 
 
 class File(CreatedUpdatedAbstractModel):
@@ -71,4 +76,4 @@ class File(CreatedUpdatedAbstractModel):
     file = models.FileField(upload_to="chat/files/")
 
     def __str__(self):
-        return self.file
+        return str(self.id)

@@ -1,6 +1,7 @@
 from apps.authentication.models import User
 from apps.company.models import Company, CompanyMember, Region
 from apps.core.exceptions import ObjectNotFoundException
+from apps.order.models import Order
 from apps.product.models import Product
 
 
@@ -17,6 +18,7 @@ class CompanyRepository:
             "companies": Company.objects.count(),
             "products": Product.objects.count(),
             "users": User.objects.count(),
+            "orders": Order.objects.count(),
         }
 
     def get_company(self, company_id):
@@ -77,19 +79,35 @@ class CompanyRepository:
         return Region.objects.all()
 
 
-    def get_draft_companies(self):
-        company = Company.objects.filter(status=Company.CompanyStatus.DRAFT)
-        if not company:
-            raise ObjectNotFoundException(
-                message="Company not found",
-            )
-        return company
 
     def get_draft_company(self, company_id):
-        company = Company.objects.filter(status=Company.CompanyStatus.DRAFT, id=company_id).first()
+        company = Company.objects.filter(id=company_id).first()
         if not company:
             raise ObjectNotFoundException(
                 message="Company not found",
                 message_key="company_not_found",
             )
         return company
+
+    def get_public_company(self, company_id):
+        company = Company.objects.filter(
+            status=Company.CompanyStatus.ACTIVE,
+            id=company_id,
+        ).first()
+        if not company:
+            raise ObjectNotFoundException(
+                message="Company not found",
+                message_key="company_not_found",
+            )
+        return company
+
+    def get_public_companies(self):
+        companies = Company.objects.filter(
+            status=Company.CompanyStatus.ACTIVE,
+        )
+        if not companies:
+            raise ObjectNotFoundException(
+                message="Company not found",
+                message_key="company_not_found",
+            )
+        return companies
