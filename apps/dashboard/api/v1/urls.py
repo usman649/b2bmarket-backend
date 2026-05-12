@@ -10,6 +10,16 @@ from apps.dashboard.api.v1.views.admins import (
     TopCompaniesByOrdersAPIView,
     UserCountsAPIView,
 )
+from apps.dashboard.api.v1.views.sellers import (
+    SellerBuyerEngagementAPIView,
+    SellerHeroAPIView,
+    SellerKPIsAPIView,
+    SellerRecentOrdersAPIView,
+    SellerRevenueMomentumAPIView,
+    SellerRFQPipelineAPIView,
+    SellerSalesByCategoryAPIView,
+    SellerTopProductsAPIView,
+)
 
 urlpatterns = [
     path(
@@ -27,7 +37,11 @@ urlpatterns = [
         MonthlyRevenueStatsAPIView.as_view(),
         name="admin-monthly-revenue",
     ),
-    path("admins/user-counts/", UserCountsAPIView.as_view(), name="admin-user-counts"),
+    path(
+        "admins/user-counts/",
+        UserCountsAPIView.as_view(),
+        name="admin-user-counts",
+    ),
     path(
         "admins/rfq-orders-by-status/",
         RFQOrderStatusCountAPIView.as_view(),
@@ -47,5 +61,45 @@ urlpatterns = [
         "admins/orders-by-category/",
         OrdersCountByCategoryAPIView.as_view(),
         name="admin-orders-by-category",
+    ),
+    path(
+        "seller-dashboard/hero-summary/",
+        SellerHeroAPIView.as_view(),
+        name="seller-dashboard-hero-summary",
+    ),
+    path(
+        "seller-dashboard/kpis/",
+        SellerKPIsAPIView.as_view(),
+        name="seller-dashboard-kpis",
+    ),
+    path(
+        "seller-dashboard/revenue-momentum/",
+        SellerRevenueMomentumAPIView.as_view(),
+        name="seller-dashboard-revenue-momentum",
+    ),
+    path(
+        "seller-dashboard/sales-by-category/",
+        SellerSalesByCategoryAPIView.as_view(),
+        name="seller-dashboard-sales-by-category",
+    ),
+    path(
+        "seller-dashboard/buyer-engagement/",
+        SellerBuyerEngagementAPIView.as_view(),
+        name="seller-dashboard-buyer-engagement",
+    ),
+    path(
+        "seller-dashboard/rfq-pipeline/",
+        SellerRFQPipelineAPIView.as_view(),
+        name="seller-dashboard-rfq-pipeline",
+    ),
+    path(
+        "seller-dashboard/top-products/",
+        SellerTopProductsAPIView.as_view(),
+        name="seller-dashboard-top-products",
+    ),
+    path(
+        "seller-dashboard/recent-orders/",
+        SellerRecentOrdersAPIView.as_view(),
+        name="seller-dashboard-recent-orders",
     ),
 ]
