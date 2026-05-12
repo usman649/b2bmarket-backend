@@ -29,11 +29,6 @@ class BuyerEngagementSerializer(serializers.Serializer):
     chats = serializers.IntegerField()
 
 
-class RfqPipelineSerializer(serializers.Serializer):
-    status = serializers.CharField()
-    count = serializers.IntegerField()
-
-
 class TopProductSerializer(serializers.Serializer):
     product_id = serializers.IntegerField()
     product = serializers.CharField()
@@ -49,3 +44,11 @@ class RecentOrderSerializer(serializers.Serializer):
     amount = serializers.FloatField()
     status = serializers.CharField()
 
+
+class RfqPipelineSerializer(serializers.Serializer):
+    new = serializers.IntegerField(default=0)
+    pending = serializers.IntegerField(default=0)
+    negotiation = serializers.IntegerField(default=0)
+    accepted = serializers.IntegerField(default=0)
+    rejected = serializers.IntegerField(default=0)
+    closed = serializers.IntegerField(default=0)

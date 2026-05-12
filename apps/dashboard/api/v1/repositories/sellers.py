@@ -249,7 +249,7 @@ class SellerRepository:
         ]
 
     def get_rfq_pipeline(self, user):
-        stats = self.get_orders(user).filter(
+        return self.get_orders(user).filter(
             order_type=Order.OrderType.RFQ
         ).aggregate(
             new=Count(
@@ -277,33 +277,6 @@ class SellerRepository:
                 filter=Q(status=Order.OrderStatus.CLOSED),
             ),
         )
-
-        return [
-            {
-                "status": "New",
-                "count": stats["new"] or 0,
-            },
-            {
-                "status": "Pending",
-                "count": stats["pending"] or 0,
-            },
-            {
-                "status": "Negotiation",
-                "count": stats["negotiation"] or 0,
-            },
-            {
-                "status": "Accepted",
-                "count": stats["accepted"] or 0,
-            },
-            {
-                "status": "Rejected",
-                "count": stats["rejected"] or 0,
-            },
-            {
-                "status": "Closed",
-                "count": stats["closed"] or 0,
-            },
-        ]
 
     def get_products_with_order_stats(self, user):
         decimal_field = DecimalField(max_digits=20, decimal_places=2)
@@ -407,7 +380,7 @@ class SellerRepository:
                 "product_variant",
                 "product_variant__product",
             )
-            .order_by("-created_at")[:8]
+            .order_by("-created_at")[:5]
         )
 
         return [

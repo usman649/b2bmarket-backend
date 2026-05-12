@@ -54,10 +54,6 @@ class SellerService(BaseService):
                 "delta": 0,
                 "note": rfq_stats["total_rfqs"],
             },
-            {
-                "value": 92,
-                "delta": 3,
-            },
         ]
 
         return self.get_response(
@@ -93,9 +89,8 @@ class SellerService(BaseService):
 
     def get_rfq_pipeline(self, *args, **kwargs):
         data = self.db.get_rfq_pipeline(self.request.user)
-        return self.get_response(
-            data, RfqPipelineSerializer, many=True, context={"request": self.request}
-        )
+        serializer = RfqPipelineSerializer(data)
+        return self.get_response_object(serializer.data, RfqPipelineSerializer, context={"request": self.request})
 
     def get_top_products(self, *args, **kwargs):
         data = self.db.get_top_products(self.request.user)
