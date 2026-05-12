@@ -3,12 +3,17 @@ from rest_framework import status
 from apps.company.models import CompanyMember
 from apps.core.exceptions import ObjectNotFoundException
 from apps.core.services import BaseService
-from apps.product.api.v1.filters.products import ProductDynamicFilter, ProductFilter
+from apps.product.api.v1.filters.products import (
+    ProductDynamicFilter,
+    ProductFilter,
+)
 from apps.product.api.v1.repositories.products import ProductRepository
 from apps.product.api.v1.serializers.products import (
+    DraftProductSerializer,
+    GlobalSearchSerializer,
     ProductCreateUpdateSerializer,
     ProductDetailSerializer,
-    ProductListSerializer, ProductSerializer, DraftProductSerializer,
+    ProductListSerializer,
 )
 
 
@@ -93,10 +98,19 @@ class ProductService(BaseService):
             many=True,
         )
 
+    def get_public_product_detail(self, *args, **kwargs):
+        product = self.db.get_product(product_id=kwargs.get("id"))
+        return self.get_response_object(
+            product, ProductDetailSerializer, context={"request": self.request}
+        )
+
     def get_draft_products(self, *args, **kwargs):
         products = self.db.get_draft_products()
         return self.get_response(
-            products, ProductListSerializer, many=True, context={"request": self.request}
+            products,
+            ProductListSerializer,
+            many=True,
+            context={"request": self.request},
         )
 
     def update_draft_product(self, *args, **kwargs):
@@ -111,4 +125,14 @@ class ProductService(BaseService):
         new_product = serializer.save()
         return self.get_response_object(
             new_product, DraftProductSerializer, context={"request": self.request}
+        )
+
+    def global_search(self, *args, **kwargs):
+        search = self.request.query_params.get("search")
+        items = self.db.get_all_items(search)
+
+        return self.get_response_object(
+            items,
+            GlobalSearchSerializer,
+            context={"request": self.request},
         )

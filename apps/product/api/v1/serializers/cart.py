@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.product.api.v1.serializers.products import ProductSerializer, ProductListSerializer
+from apps.product.api.v1.serializers.products import ProductListSerializer
 from apps.product.models import Cart, CartItem
 
 

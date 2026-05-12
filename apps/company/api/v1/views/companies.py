@@ -27,7 +27,7 @@ from apps.product.api.v1.serializers.products import ProductListSerializer
 class CompanyCreateListView(APIView):
     def get_permissions(self):
         if self.request.method == "POST":
-            return [IsAuthenticated(), IsSeller() | IsAdminOrSuperAdmin()]
+            return [IsAuthenticated(), (IsSeller | IsAdminOrSuperAdmin)()]
         return [AllowAny()]
 
     @swagger_auto_schema(
@@ -63,7 +63,7 @@ class CompanyStatisticsView(APIView):
 class CompanyDetailUpdateDeleteView(APIView):
     def get_permissions(self):
         if self.request.method in ("PATCH", "DELETE"):
-            return [IsAuthenticated(), IsSeller() | IsAdminOrSuperAdmin()]
+            return [IsAuthenticated(), (IsSeller | IsAdminOrSuperAdmin)()]
         return [AllowAny()]
 
     @swagger_auto_schema(

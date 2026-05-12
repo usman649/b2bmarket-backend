@@ -42,7 +42,7 @@ class CompanyGalleryListView(APIView):
 class CompanyGalleryDetailUpdateDeleteView(APIView):
     def get_permissions(self):
         if self.request.method in ("PATCH", "DELETE"):
-            return [IsAuthenticated(), IsSeller() | IsAdminOrSuperAdmin()]
+            return [IsAuthenticated(), (IsSeller | IsAdminOrSuperAdmin)()]
         return [AllowAny()]
 
     @swagger_auto_schema(

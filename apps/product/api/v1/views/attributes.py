@@ -18,7 +18,7 @@ class AttributeListCreateView(APIView):
     def get_permissions(self):
         if self.request.method == "POST":
             return [IsAuthenticated(), IsAdminOrSuperAdmin()]
-        return [IsAuthenticated(), IsAdminOrSuperAdmin() | IsSeller()]
+        return [IsAuthenticated(), (IsAdminOrSuperAdmin | IsSeller)()]
 
     @swagger_auto_schema(
         responses={200: AttributeListSerializer},
