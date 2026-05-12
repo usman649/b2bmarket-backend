@@ -4,7 +4,6 @@ from apps.company.models import CompanyMember
 from apps.core.exceptions import ObjectNotFoundException
 from apps.core.services import BaseService
 from apps.product.api.v1.filters.products import (
-    GlobalSearchFilter,
     ProductDynamicFilter,
     ProductFilter,
 )
@@ -108,7 +107,10 @@ class ProductService(BaseService):
     def get_draft_products(self, *args, **kwargs):
         products = self.db.get_draft_products()
         return self.get_response(
-            products, ProductListSerializer, many=True, context={"request": self.request}
+            products,
+            ProductListSerializer,
+            many=True,
+            context={"request": self.request},
         )
 
     def update_draft_product(self, *args, **kwargs):
@@ -126,29 +128,11 @@ class ProductService(BaseService):
         )
 
     def global_search(self, *args, **kwargs):
-        items = self.db.get_all_items()
-
-        products = GlobalSearchFilter(
-            self.request.query_params,
-            queryset=items["products"],
-        ).qs[:5]
-
-        categories = GlobalSearchFilter(
-            self.request.query_params,
-            queryset=items["categories"],
-        ).qs[:5]
-
-        companies = GlobalSearchFilter(
-            self.request.query_params,
-            queryset=items["companies"],
-        ).qs[:5]
+        search = self.request.query_params.get("search")
+        items = self.db.get_all_items(search)
 
         return self.get_response_object(
-            {
-                "products": products,
-                "categories": categories,
-                "companies": companies,
-            },
+            items,
             GlobalSearchSerializer,
             context={"request": self.request},
         )

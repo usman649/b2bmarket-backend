@@ -37,10 +37,25 @@ class ProductRepository:
             )
         return product
 
-    def get_all_items(self):
-        products = Product.objects.filter(status=Product.ProductStatus.ACTIVE)
-        categories = Category.objects.all()
-        companies = Company.objects.filter(status=Company.CompanyStatus.ACTIVE)
+    def get_all_items(self, search):
+        if search:
+            products = Variant.objects.filter(
+                product__name__icontains=search,
+                product__status=Product.ProductStatus.ACTIVE,
+                is_active=True,
+            )[:5]
+            categories = Category.objects.filter(
+                name__icontains=search, is_active=True
+            )[:5]
+            companies = Company.objects.filter(
+                name__icontains=search, status=Company.CompanyStatus.ACTIVE
+            )[:5]
+        else:
+            products = Variant.objects.filter(
+                product__status=Product.ProductStatus.ACTIVE, is_active=True
+            )[:5]
+            categories = Category.objects.filter(is_active=True)[:5]
+            companies = Company.objects.filter(status=Company.CompanyStatus.ACTIVE)[:5]
         return {
             "products": products,
             "categories": categories,

@@ -23,8 +23,11 @@ class UnitService(BaseService):
             queryset=unfiltered_units,
             request=self.request,
         ).qs
-        return self.get_paginated_response(
-            filtered_units, UnitListSerializer, context={"request": self.request}
+        return self.get_response(
+            filtered_units,
+            UnitListSerializer,
+            many=True,
+            context={"request": self.request},
         )
 
     def create_unit(self, *args, **kwargs):

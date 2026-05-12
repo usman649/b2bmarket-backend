@@ -119,15 +119,24 @@ class ProductDetailSerializer(ProductListSerializer):
 
 class ProductSerializer(serializers.Serializer):
     id = serializers.IntegerField()
-    name = serializers.CharField()
-    owner = serializers.IntegerField(read_only=True, source="owner.id")
-    category = serializers.IntegerField(read_only=True, source="category.id")
+    name = serializers.CharField(source="product.name")
+    media = serializers.SerializerMethodField()
+    owner = serializers.IntegerField(read_only=True, source="product.owner.id")
+    category = serializers.IntegerField(read_only=True, source="product.category.id")
+
+    def get_media(self, obj):
+        first = obj.product_variant_medias.first()
+        if not first or not first.file:
+            return None
+        request = self.context.get("request")
+        url = first.file.url
+        return request.build_absolute_uri(url) if request else url
 
 
 class DraftProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
-        fields = ('id', 'description_moderator', 'status')
+        fields = ("id", "description_moderator", "status")
 
 
 class GlobalSearchSerializer(serializers.Serializer):
