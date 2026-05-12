@@ -194,22 +194,36 @@ class SellerRepository:
         )
 
     def get_sales_by_category(self, user):
-        rows = (
-            self.get_revenue_orders(user)
-            .filter(product_variant__product__category__isnull=False)
-            .values(
-                category_name=F("product_variant__product__category__name")
-            )
-            .annotate(value=Count("id"))
-            .order_by("-value")[:6]
+        top_names = (
+            Order.objects.filter(product_variant__product__category__isnull=False)
+            .values("product_variant__product__category__name")
+            .annotate(counts=Count("id"))
+            .order_by("-counts")
+            .values("product_variant__product__category__name")[:3]
         )
-        return [
-            {
-                "category": row["category_name"],
-                "value": row["value"],
-            }
-            for row in rows
-        ]
+
+        return list(
+            Order.objects.filter(product_variant__product__category__isnull=False,
+                                 product_variant__product__owner_id__in=self.get_company_ids(user))
+            .annotate(
+                category_name=Case(
+                    When(
+                        product_variant__product__category__name__in=top_names,
+                        then=F("product_variant__product__category__name"),
+                    ),
+                    default=Value("Others"),
+                )
+            )
+            .values("category_name")
+            .annotate(orders_count=Count("id"))
+            .order_by(
+                Case(
+                    When(category_name="Others", then=Value(1)),
+                    default=Value(0),
+                ),
+                "-orders_count",
+            )
+        )
 
     def get_buyer_engagement(self, user):
         since = timezone.now().date() - timezone.timedelta(days=6)
@@ -282,87 +296,69 @@ class SellerRepository:
         decimal_field = DecimalField(max_digits=20, decimal_places=2)
         integer_field = IntegerField()
 
-        product_orders = (
-            Order.objects.filter(
-                product_variant__product_id=OuterRef("pk")
+        products = list(
+            Product.objects.filter(
+                owner_id__in=self.get_company_ids(user)
             )
-            .values("product_variant__product_id")
-            .annotate(total=Count("id"))
-            .values("total")[:1]
         )
+        product_ids = [product.id for product in products]
 
-        product_revenue = (
-            Order.objects.filter(
-                product_variant__product_id=OuterRef("pk"),
-                status__in=[
-                    Order.OrderStatus.ACCEPTED,
-                    Order.OrderStatus.CLOSED,
-                ],
-            )
-            .values("product_variant__product_id")
+        order_stats = {
+            item["product_id"]: item
+            for item in self.get_orders(user)
+            .filter(product_variant__product_id__in=product_ids)
+            .values(product_id=F("product_variant__product_id"))
             .annotate(
-                total=Coalesce(
-                    Sum(self.get_line_total_expression()),
+                orders_count=Count("id"),
+                revenue=Coalesce(
+                    Sum(
+                        self.get_line_total_expression(),
+                        filter=Q(
+                            status__in=[
+                                Order.OrderStatus.ACCEPTED,
+                                Order.OrderStatus.CLOSED,
+                            ]
+                        ),
+                    ),
                     Value(0, output_field=decimal_field),
                     output_field=decimal_field,
-                )
+                ),
             )
-            .values("total")[:1]
-        )
+        }
 
-        product_stock = (
-            Variant.objects.filter(
-                product_id=OuterRef("pk")
+        stock_stats = {
+            item["product_id"]: item["stock"]
+            for item in Variant.objects.filter(
+                product_id__in=product_ids
             )
             .values("product_id")
             .annotate(
-                total=Coalesce(
+                stock=Coalesce(
                     Sum("stock_quantity"),
                     Value(0, output_field=integer_field),
                     output_field=integer_field,
                 )
             )
-            .values("total")[:1]
-        )
+        }
 
-        return Product.objects.filter(
-            owner_id__in=self.get_company_ids(user)
-        ).annotate(
-            orders_count=Coalesce(
-                Subquery(product_orders, output_field=integer_field),
-                Value(0, output_field=integer_field),
-                output_field=integer_field,
-            ),
-            revenue=Coalesce(
-                Subquery(product_revenue, output_field=decimal_field),
-                Value(0, output_field=decimal_field),
-                output_field=decimal_field,
-            ),
-            stock=Coalesce(
-                Subquery(product_stock, output_field=integer_field),
-                Value(0, output_field=integer_field),
-                output_field=integer_field,
-            ),
-        )
+        for product in products:
+            stats = order_stats.get(product.id, {})
+            product.orders_count = stats.get("orders_count") or 0
+            product.revenue = stats.get("revenue") or 0
+            product.stock = stock_stats.get(product.id) or 0
+
+        return products
 
     def get_top_products(self, user):
-        products = self.get_products_with_order_stats(user).order_by(
-            "-orders_count",
-            "-revenue",
-            "name",
+         return sorted(
+            self.get_products_with_order_stats(user),
+            key=lambda product: (
+                -(product.orders_count or 0),
+                -(product.revenue or 0),
+                product.name or "",
+            ),
         )[:5]
 
-        return [
-            {
-                "product_id": product.id,
-                "product": product.name,
-                "sku": product.sku,
-                "orders": product.orders_count,
-                "revenue": product.revenue,
-                "stock_health": min(100, int(product.stock or 0)),
-            }
-            for product in products
-        ]
 
     def get_order_total(self, order):
         price = order.product_variant.price_override
@@ -373,7 +369,7 @@ class SellerRepository:
         return (price or 0) * order.quantity
 
     def get_recent_orders(self, user):
-        orders = (
+        return (
             self.get_orders(user)
             .select_related(
                 "buyer",
@@ -382,13 +378,3 @@ class SellerRepository:
             )
             .order_by("-created_at")[:5]
         )
-
-        return [
-            {
-                "buyer": order.buyer.full_name,
-                "order": f"ORD-{order.id}",
-                "amount": self.get_order_total(order),
-                "status": order.get_status_display(),
-            }
-            for order in orders
-        ]

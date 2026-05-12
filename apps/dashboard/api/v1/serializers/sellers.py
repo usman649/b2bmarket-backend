@@ -19,8 +19,8 @@ class RevenueMomentumSerializer(serializers.Serializer):
 
 
 class SalesByCategorySerializer(serializers.Serializer):
-    category = serializers.CharField()
-    value = serializers.IntegerField()
+    category_name = serializers.CharField()
+    orders_count = serializers.IntegerField()
 
 
 class BuyerEngagementSerializer(serializers.Serializer):
@@ -30,18 +30,21 @@ class BuyerEngagementSerializer(serializers.Serializer):
 
 
 class TopProductSerializer(serializers.Serializer):
-    product_id = serializers.IntegerField()
-    product = serializers.CharField()
+    product_id = serializers.IntegerField(source="id")
+    product = serializers.CharField(source="name")
     sku = serializers.CharField(allow_null=True, allow_blank=True)
-    orders = serializers.IntegerField()
-    revenue = serializers.FloatField()
-    stock_health = serializers.IntegerField()
+    orders = serializers.IntegerField(source="orders_count", default=0)
+    revenue = serializers.FloatField(default=0)
+    stock_health = serializers.SerializerMethodField()
+
+    def get_stock_health(self, obj):
+        return min(100, int(obj.stock or 0))
 
 
 class RecentOrderSerializer(serializers.Serializer):
-    buyer = serializers.CharField()
-    order = serializers.CharField()
-    amount = serializers.FloatField()
+    buyer = serializers.CharField(source="buyer.full_name", default="")
+    order = serializers.CharField(source="id")
+    amount = serializers.FloatField(source="total_price", default=0)
     status = serializers.CharField()
 
 
