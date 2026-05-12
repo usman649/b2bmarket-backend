@@ -24,7 +24,6 @@ class AttributeFilterSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     name = serializers.CharField()
     attribute_type = serializers.CharField()
-    unit = serializers.CharField(source="unit.unit")
     values = AttributeValueFilterSerializer(
         source="attribute_values",
         many=True,
