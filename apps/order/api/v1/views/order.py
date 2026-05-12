@@ -14,7 +14,7 @@ from apps.order.api.v1.services.order import OrderService
 class OrderListView(APIView):
     def get_permissions(self):
         if self.request.method == "POST":
-            return [IsAuthenticated(), IsBuyer() | IsAdminOrSuperAdmin()]
+            return [IsAuthenticated(), (IsBuyer | IsAdminOrSuperAdmin)()]
         return [IsAuthenticated(), IsAdminOrSuperAdmin()]
 
     @swagger_auto_schema(
@@ -58,7 +58,7 @@ class OrderListView(APIView):
 class OrderDetailView(APIView):
     def get_permissions(self):
         if self.request.method == "PATCH":
-            return [IsAuthenticated(), IsSeller() | IsAdminOrSuperAdmin()]
+            return [IsAuthenticated(), (IsSeller | IsAdminOrSuperAdmin)()]
         return [IsAuthenticated(), IsAdminOrSuperAdmin()]
 
     @swagger_auto_schema(
