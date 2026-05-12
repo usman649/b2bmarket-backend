@@ -3,6 +3,7 @@ from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
+from apps.core.permissions import IsAdminOrSuperAdmin, IsSeller
 from apps.product.api.v1.serializers.attributes import (
     AttributeCreateSerializer,
     AttributeFilterSerializer,
@@ -14,7 +15,10 @@ from apps.product.api.v1.services.attributes import (
 
 
 class AttributeListCreateView(APIView):
-    permission_classes = [IsAuthenticated]
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsAuthenticated(), IsAdminOrSuperAdmin()]
+        return [IsAuthenticated(), IsAdminOrSuperAdmin() | IsSeller()]
 
     @swagger_auto_schema(
         responses={200: AttributeListSerializer},
@@ -49,7 +53,7 @@ class AttributeListCreateView(APIView):
 
 
 class AttributeUpdateDeleteView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         responses={200: AttributeListSerializer},

@@ -1,5 +1,5 @@
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
 from apps.company.api.v1.serializers.galleries import (
@@ -9,10 +9,11 @@ from apps.company.api.v1.serializers.galleries import (
 from apps.company.api.v1.services.galleries import (
     CompanyGalleryService,
 )
+from apps.core.permissions import IsAdminOrSuperAdmin, IsSeller
 
 
 class CompanyGalleryCreateView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated, IsSeller | IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         request_body=CompanyGalleryCreateUpdateSerializer,
@@ -39,7 +40,10 @@ class CompanyGalleryListView(APIView):
 
 
 class CompanyGalleryDetailUpdateDeleteView(APIView):
-    permission_classes = [AllowAny]
+    def get_permissions(self):
+        if self.request.method in ("PATCH", "DELETE"):
+            return [IsAuthenticated(), IsSeller() | IsAdminOrSuperAdmin()]
+        return [AllowAny()]
 
     @swagger_auto_schema(
         request_body=CompanyGalleryCreateUpdateSerializer,

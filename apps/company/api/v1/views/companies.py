@@ -15,11 +15,20 @@ from apps.company.api.v1.serializers.companies import (
 from apps.company.api.v1.services.companies import (
     CompanyService,
 )
+from apps.core.permissions import (
+    IsAdminOrSuperAdmin,
+    IsModeratorOrAdmin,
+    IsSeller,
+    IsSuperAdmin,
+)
 from apps.product.api.v1.serializers.products import ProductListSerializer
 
 
 class CompanyCreateListView(APIView):
-    permission_classes = [AllowAny]
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsAuthenticated(), IsSeller() | IsAdminOrSuperAdmin()]
+        return [AllowAny()]
 
     @swagger_auto_schema(
         responses={200: CompanyListSerializer},
@@ -52,7 +61,10 @@ class CompanyStatisticsView(APIView):
 
 
 class CompanyDetailUpdateDeleteView(APIView):
-    permission_classes = [AllowAny]
+    def get_permissions(self):
+        if self.request.method in ("PATCH", "DELETE"):
+            return [IsAuthenticated(), IsSeller() | IsAdminOrSuperAdmin()]
+        return [AllowAny()]
 
     @swagger_auto_schema(
         responses={200: CompanyListSerializer},
@@ -92,7 +104,7 @@ class CompanyProductView(APIView):
 
 
 class SellerCompanyView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsSeller]
 
     @swagger_auto_schema(
         responses={200: CompanyDetailListSerializer},
@@ -116,7 +128,8 @@ class RegionListView(APIView):
 
 
 class DraftCompaniesView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsModeratorOrAdmin | IsSuperAdmin]
+
     @swagger_auto_schema(
         responses={200: CompanyListSerializer},
         tags=["Company"],
@@ -136,19 +149,20 @@ class DraftCompaniesView(APIView):
             openapi.Parameter(
                 name="status",
                 in_=openapi.IN_QUERY,
-                description="Filter products by status : draft, active, inactive, blocked",
+                description="Filter products by status : "
+                "draft, active, inactive, blocked",
                 type=openapi.TYPE_STRING,
             ),
         ],
         operation_description="API to get Draft Companies",
     )
-
     def get(self, request, *args, **kwargs):
         return CompanyService(request=request).get_draft_companies(*args, **kwargs)
 
 
 class DraftCompanyDetailView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsModeratorOrAdmin | IsSuperAdmin]
+
     @swagger_auto_schema(
         request_body=DraftCompanySerializer,
         responses={200: CompanyDetailListSerializer},
@@ -161,18 +175,19 @@ class DraftCompanyDetailView(APIView):
 
 class PublicCompanyDetailView(APIView):
     permission_classes = [AllowAny]
+
     @swagger_auto_schema(
         responses={200: CompanyDetailListSerializer},
         tags=["Company"],
         operation_description="Company Detail ",
     )
-
     def get(self, request, *args, **kwargs):
         return CompanyService(request=request).get_public_company(*args, **kwargs)
 
 
 class PublicCompanyListView(APIView):
     permission_classes = [AllowAny]
+
     @swagger_auto_schema(
         responses={200: CompanyListSerializer},
         tags=["Company"],
@@ -198,6 +213,5 @@ class PublicCompanyListView(APIView):
         ],
         operation_description="Company List",
     )
-
     def get(self, request, *args, **kwargs):
         return CompanyService(request=request).get_public_companies(*args, **kwargs)

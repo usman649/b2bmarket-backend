@@ -8,10 +8,14 @@ from apps.product.api.v1.serializers.units import (
     UnitListSerializer,
 )
 from apps.product.api.v1.services.units import UnitService
+from apps.core.permissions import IsAdminOrSuperAdmin, IsSeller
 
 
 class UnitListCreateView(APIView):
-    permission_classes = [IsAuthenticated]
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsAuthenticated(), IsAdminOrSuperAdmin()]
+        return [IsAuthenticated(), IsSeller()]
 
     @swagger_auto_schema(
         responses={200: UnitListSerializer},
@@ -40,7 +44,7 @@ class UnitListCreateView(APIView):
 
 
 class UnitUpdateDeleteView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminOrSuperAdmin]
 
     @swagger_auto_schema(
         responses={200: UnitListSerializer},
