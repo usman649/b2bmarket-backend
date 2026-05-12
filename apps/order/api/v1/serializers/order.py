@@ -1,6 +1,8 @@
 from rest_framework import serializers
 
-from apps.order.models import Order
+from apps.company.api.v1.serializers.companies import CompanyListSerializer
+from apps.company.models import Company
+from apps.order.models import Order, OrderItem
 from apps.product.models import Attribute, AttributeValue, Category, Variant
 
 
@@ -37,9 +39,23 @@ class RFQAttributeSerializer(serializers.Serializer):
     value = serializers.CharField(required=False, allow_null=True)
 
 
-class OrderCreateUpdateSerializer(serializers.Serializer):
-    order_type = serializers.ChoiceField(choices=Order.OrderType.choices)
-    status = serializers.ChoiceField(choices=Order.OrderStatus.choices)
+class OrderItemSerializer(serializers.ModelSerializer):
+    product_variant = ProductVariantDetailSerializer(read_only=True)
+
+    class Meta:
+        model = OrderItem
+        fields = (
+            "id",
+            "product_variant",
+            "quantity",
+            "price_min",
+            "price_max",
+            "category",
+            "description",
+        )
+
+
+class OrderItemCreateSerializer(serializers.Serializer):
     product_variant = serializers.PrimaryKeyRelatedField(queryset=Variant.objects.all())
     category = serializers.PrimaryKeyRelatedField(
         queryset=Category.objects.all(), required=False, allow_null=True
@@ -52,18 +68,10 @@ class OrderCreateUpdateSerializer(serializers.Serializer):
     price_max = serializers.DecimalField(
         max_digits=14, decimal_places=2, required=False, allow_null=True
     )
-    deadline = serializers.DateTimeField(required=False, allow_null=True)
-    attributes = RFQAttributeSerializer(many=True, required=False)
 
     def validate(self, data):
         variant = data.get("product_variant")
         quantity = data.get("quantity")
-        order_type = data.get("order_type")
-
-        if order_type == Order.OrderType.RFQ and not data.get("category"):
-            raise serializers.ValidationError(
-                {"category": "You must select category for the RFQ order"}
-            )
 
         if variant and quantity:
             if quantity < variant.moq_override:
@@ -84,15 +92,31 @@ class OrderCreateUpdateSerializer(serializers.Serializer):
         return data
 
 
+class OrderCreateUpdateSerializer(serializers.Serializer):
+    order_type = serializers.ChoiceField(choices=Order.OrderType.choices)
+    status = serializers.ChoiceField(choices=Order.OrderStatus.choices)
+    company = serializers.PrimaryKeyRelatedField(
+        queryset=Company.objects.all()
+    )
+    deadline = serializers.DateTimeField(required=False, allow_null=True)
+    items = OrderItemCreateSerializer(many=True)
+    attributes = RFQAttributeSerializer(many=True, required=False)
+
+    def validate_items(self, items):
+        if not items:
+            raise serializers.ValidationError("At least one item is required.")
+        return items
+
+
 class OrderListSerializer(serializers.Serializer):
     id = serializers.IntegerField(read_only=True)
     buyer = serializers.StringRelatedField()
+    company = CompanyListSerializer(read_only=True)
     order_type = serializers.CharField()
     status = serializers.CharField()
-    product_variant = ProductVariantDetailSerializer(read_only=True)
-    quantity = serializers.IntegerField()
+    deadline = serializers.DateTimeField(read_only=True)
     created_at = serializers.DateTimeField(read_only=True)
-
+    items = OrderItemSerializer(many=True, read_only=True)
     attributes = serializers.SerializerMethodField()
 
     def get_attributes(self, obj):

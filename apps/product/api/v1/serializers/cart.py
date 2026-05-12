@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.company.api.v1.serializers.companies import CompanyListSerializer
 from apps.product.api.v1.serializers.products import ProductListSerializer
 from apps.product.models import Cart, CartItem
 
@@ -19,20 +20,74 @@ class CartItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CartItem
-        fields = ("id", "product", "quantity")
+        fields = ("id", "product", "quantity", "company")
 
 
 class CartListSerializer(serializers.ModelSerializer):
-    items = CartItemSerializer(source="cartitem_set", many=True, read_only=True)
+    groups = serializers.SerializerMethodField()
 
     class Meta:
         model = Cart
-        fields = ("id", "items")
+        fields = ("id", "groups")
+
+    def get_groups(self, obj):
+        items = obj.cartitem_set.select_related(
+            "product", "company", "product__owner"
+        ).all()
+        grouped = {}
+        for item in items:
+            company = item.company or item.product.owner if item.product else None
+            if company not in grouped:
+                grouped[company] = []
+            grouped[company].append(item)
+
+        groups_data = []
+        for company, company_items in grouped.items():
+            company_serializer = CompanyListSerializer(
+                company, context=self.context
+            ) if company else None
+            items_serializer = CartItemSerializer(
+                company_items, many=True, context=self.context
+            )
+            groups_data.append(
+                {
+                    "company": company_serializer.data if company_serializer else None,
+                    "items": items_serializer.data,
+                }
+            )
+        return groups_data
 
 
 class CartSerializer(serializers.ModelSerializer):
-    items = CartItemSerializer(source="cartitem_set", many=True, read_only=True)
+    groups = serializers.SerializerMethodField()
 
     class Meta:
         model = Cart
-        fields = ("id", "items")
+        fields = ("id", "groups")
+
+    def get_groups(self, obj):
+        items = obj.cartitem_set.select_related(
+            "product", "company", "product__owner"
+        ).all()
+        grouped = {}
+        for item in items:
+            company = item.company or item.product.owner if item.product else None
+            if company not in grouped:
+                grouped[company] = []
+            grouped[company].append(item)
+
+        groups_data = []
+        for company, company_items in grouped.items():
+            company_serializer = CompanyListSerializer(
+                company, context=self.context
+            ) if company else None
+            items_serializer = CartItemSerializer(
+                company_items, many=True, context=self.context
+            )
+            groups_data.append(
+                {
+                    "company": company_serializer.data if company_serializer else None,
+                    "items": items_serializer.data,
+                }
+            )
+        return groups_data

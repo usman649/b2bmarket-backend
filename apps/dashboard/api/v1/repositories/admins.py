@@ -35,13 +35,14 @@ class AdminRepository:
         since = timezone.now().date() - timezone.timedelta(days=30)
         decimal_field = DecimalField(max_digits=20, decimal_places=2)
         line_total = ExpressionWrapper(
-            Coalesce(F("product_variant__price_override"), Value(0)) * F("quantity"),
+            Coalesce(F("items__product_variant__price_override"), Value(0))
+            * F("items__quantity"),
             output_field=decimal_field,
         )
 
         order_stats = Order.objects.filter(created_at__date__gte=since).aggregate(
             total_spent=Coalesce(Sum(line_total), Value(0), output_field=decimal_field),
-            orders_count=Count("id"),
+            orders_count=Count("id", distinct=True),
         )
 
         user_stats = User.objects.filter(created_at__date__gte=since).aggregate(
@@ -101,26 +102,26 @@ class AdminRepository:
 
     def get_orders_count_by_category(self):
         top_names = (
-            Order.objects.filter(product_variant__product__category__isnull=False)
-            .values("product_variant__product__category__name")
-            .annotate(counts=Count("id"))
+            Order.objects.filter(items__category__isnull=False)
+            .values("items__category__name")
+            .annotate(counts=Count("id", distinct=True))
             .order_by("-counts")
-            .values("product_variant__product__category__name")[:3]
+            .values("items__category__name")[:3]
         )
 
         return list(
-            Order.objects.filter(product_variant__product__category__isnull=False)
+            Order.objects.filter(items__category__isnull=False)
             .annotate(
                 category_name=Case(
                     When(
-                        product_variant__product__category__name__in=top_names,
-                        then=F("product_variant__product__category__name"),
+                        items__category__name__in=top_names,
+                        then=F("items__category__name"),
                     ),
                     default=Value("Others"),
                 )
             )
             .values("category_name")
-            .annotate(orders_count=Count("id"))
+            .annotate(orders_count=Count("id", distinct=True))
             .order_by(
                 Case(
                     When(category_name="Others", then=Value(1)),
@@ -133,12 +134,13 @@ class AdminRepository:
     def get_top_companies_by_orders(self):
         decimal_field = DecimalField(max_digits=20, decimal_places=2)
         line_total = ExpressionWrapper(
-            Coalesce(F("product_variant__price_override"), Value(0)) * F("quantity"),
+            Coalesce(F("items__product_variant__price_override"), Value(0))
+            * F("items__quantity"),
             output_field=decimal_field,
         )
         return list(
             Order.objects.values(
-                company_name=F("product_variant__product__owner__name"),
+                company_name=F("company__name"),
             )
             .annotate(
                 orders_count=Count("id"),
@@ -153,7 +155,8 @@ class AdminRepository:
         now = timezone.now()
         decimal_field = DecimalField(max_digits=20, decimal_places=2)
         line_total = ExpressionWrapper(
-            Coalesce(F("product_variant__price_override"), Value(0)) * F("quantity"),
+            Coalesce(F("items__product_variant__price_override"), Value(0))
+            * F("items__quantity"),
             output_field=decimal_field,
         )
 

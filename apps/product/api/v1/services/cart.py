@@ -8,6 +8,7 @@ from apps.core.exceptions import (
     ObjectNotFoundException,
 )
 from apps.core.services import BaseService
+from apps.order.api.v1.repositories.order import OrderRepository
 from apps.product.api.v1.repositories.cart import CartRepository
 from apps.product.api.v1.serializers.cart import (
     CartCreateSerializer,
@@ -21,6 +22,7 @@ class CartService(BaseService):
     def __init__(self, request, product_id=None):
         super().__init__(request)
         self.db = CartRepository()
+        self.order_db = OrderRepository()
         self.product_id = product_id
 
     def post(self, *args, **kwargs):
@@ -57,6 +59,7 @@ class CartService(BaseService):
             cart=cart,
             product=product,
             quantity=quantity,
+            company=product.owner,
         )
 
         response = self.get_response_object(
@@ -147,4 +150,49 @@ class CartService(BaseService):
             CartUpdateSerializer,
             context={"request": self.request},
             status_code=status.HTTP_200_OK,
+        )
+
+    def checkout(self, *args, **kwargs):
+        grouped = self.db.get_cart_items_grouped_by_company(
+            user=self.request.user
+        )
+
+        if not grouped:
+            raise ObjectNotFoundException("Cart is empty")
+
+        order_ids = []
+        for company, items in grouped.items():
+            items_data = []
+            for item in items:
+                variant = self.db.get_product_variant(item.product)
+                if variant:
+                    items_data.append(
+                        {
+                            "product_variant": variant,
+                            "quantity": item.quantity,
+                        }
+                    )
+
+            if items_data:
+                order = self.order_db.create_order_from_cart_group(
+                    buyer=self.request.user,
+                    company=company,
+                    items_data=items_data,
+                )
+                order_ids.append(order.id)
+
+        self.db.clear_cart(user=self.request.user)
+
+        from apps.order.api.v1.repositories.order import OrderRepository
+
+        orders = OrderRepository().get_all_by_ids(order_ids)
+
+        from apps.order.api.v1.serializers.order import OrderListSerializer
+
+        return self.get_response(
+            orders,
+            OrderListSerializer,
+            context={"request": self.request},
+            many=True,
+            status_code=status.HTTP_201_CREATED,
         )
