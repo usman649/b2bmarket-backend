@@ -1,3 +1,5 @@
+from django.db.models import Count
+
 from apps.authentication.models import User
 from apps.company.models import Company, CompanyMember, Region
 from apps.core.exceptions import ObjectNotFoundException
@@ -10,8 +12,12 @@ class CompanyRepository:
         self.request = request
 
     def get_companies(self):
-        companies = Company.objects.all()
-        return companies
+        return Company.objects.annotate(
+            order_counts=Count(
+                "owner_products__product_variants__order", distinct=True
+            ),
+            member_counts=Count("members", distinct=True),
+        )
 
     def get_company_statistics(self):
         return {
@@ -22,7 +28,6 @@ class CompanyRepository:
         }
 
     def get_company(self, company_id):
-
         member = CompanyMember.objects.filter(
             company_id=company_id,
             user=self.request.user,
@@ -78,8 +83,6 @@ class CompanyRepository:
     def get_regions(self):
         return Region.objects.all()
 
-
-
     def get_draft_company(self, company_id):
         company = Company.objects.filter(id=company_id).first()
         if not company:
@@ -102,12 +105,9 @@ class CompanyRepository:
         return company
 
     def get_public_companies(self):
-        companies = Company.objects.filter(
-            status=Company.CompanyStatus.ACTIVE,
+        return Company.objects.filter(status=Company.CompanyStatus.ACTIVE).annotate(
+            order_counts=Count(
+                "owner_products__product_variants__order", distinct=True
+            ),
+            member_counts=Count("members", distinct=True),
         )
-        if not companies:
-            raise ObjectNotFoundException(
-                message="Company not found",
-                message_key="company_not_found",
-            )
-        return companies

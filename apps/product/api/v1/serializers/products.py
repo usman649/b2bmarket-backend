@@ -53,6 +53,7 @@ class CharacteristicBaseSerializer(serializers.Serializer):
 
 class VariantBaseSerializer(serializers.Serializer):
     id = serializers.IntegerField()
+    description = serializers.CharField()
     moq_override = serializers.IntegerField()
     price_override = serializers.DecimalField(max_digits=14, decimal_places=2)
     sku_variant = serializers.CharField()

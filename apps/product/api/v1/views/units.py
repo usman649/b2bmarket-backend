@@ -3,19 +3,19 @@ from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
+from apps.core.permissions import IsAdminOrSuperAdmin, IsSeller
 from apps.product.api.v1.serializers.units import (
     UnitCreateSerializer,
     UnitListSerializer,
 )
 from apps.product.api.v1.services.units import UnitService
-from apps.core.permissions import IsAdminOrSuperAdmin, IsSeller
 
 
 class UnitListCreateView(APIView):
     def get_permissions(self):
         if self.request.method == "POST":
             return [IsAuthenticated(), IsAdminOrSuperAdmin()]
-        return [IsAuthenticated(), IsSeller()]
+        return [IsAuthenticated(), (IsSeller | IsAdminOrSuperAdmin)()]
 
     @swagger_auto_schema(
         responses={200: UnitListSerializer},

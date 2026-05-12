@@ -5,8 +5,8 @@ from apps.company.api.v1.serializers.certificates import (
     CompanyCertificateListSerializer,
 )
 from apps.company.api.v1.serializers.galleries import CompanyGalleryListSerializer
-from apps.company.models import Company, Feature, CompanyMember
-from apps.core.exceptions import BaseUnauthorizedException, ActionNotAllowedException
+from apps.company.models import Company, CompanyMember, Feature
+from apps.core.exceptions import ActionNotAllowedException, BaseUnauthorizedException
 
 
 class RegionListSerializer(serializers.Serializer):
@@ -29,6 +29,8 @@ class CompanyListSerializer(serializers.Serializer):
     description_moderator = serializers.CharField()
 
     contacts = serializers.SerializerMethodField()
+    order_counts = serializers.IntegerField(read_only=True)
+    member_counts = serializers.IntegerField(read_only=True)
 
     def get_contacts(self, obj):
         return {
@@ -235,10 +237,11 @@ class CompanyUpdateSerializer(serializers.ModelSerializer):
             )
         return instance
 
+
 class DraftCompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = Company
-        fields = ('id', 'status', 'description_moderator')
+        fields = ("id", "status", "description_moderator")
 
 
 class CompanySerializer(serializers.Serializer):
