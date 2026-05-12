@@ -7,6 +7,7 @@ from apps.product.models import Attribute, AttributeValue, Product
 class ProductFilter(django_filters.FilterSet):
     search = django_filters.CharFilter(method="search_filter")
     category = django_filters.NumberFilter(field_name="category_id")
+    status = django_filters.ChoiceFilter(choices=Product.ProductStatus.choices)
     product_type = django_filters.ChoiceFilter(choices=Product.ProductType.choices)
     price_type = django_filters.ChoiceFilter(choices=Product.PriceType.choices)
     price_min = django_filters.NumberFilter(
@@ -28,6 +29,7 @@ class ProductFilter(django_filters.FilterSet):
             "price_min",
             "price_max",
             "is_active",
+            "status",
         )
 
     def search_filter(self, queryset, name, value):

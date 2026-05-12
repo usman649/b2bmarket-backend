@@ -105,11 +105,15 @@ class ProductService(BaseService):
         )
 
     def get_draft_products(self, *args, **kwargs):
-        products = self.db.get_draft_products()
-        return self.get_response(
-            products,
+        unfiltered_products = self.db.get_products()
+        filtered_products = ProductFilter(
+            data=self.request.query_params,
+            queryset=unfiltered_products,
+            request=self.request,
+        ).qs
+        return self.get_paginated_response(
+            filtered_products,
             ProductListSerializer,
-            many=True,
             context={"request": self.request},
         )
 

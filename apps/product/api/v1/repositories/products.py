@@ -18,14 +18,6 @@ class ProductRepository:
 
         return product
 
-    def get_draft_products(self):
-        product = Product.objects.filter(status=Product.ProductStatus.DRAFT)
-        if not product:
-            raise ObjectNotFoundException(
-                message="Product not found", message_key="product_not_found"
-            )
-        return product
-
     def get_draft_product(self, product_id):
         product = Product.objects.filter(
             status=Product.ProductStatus.DRAFT,
