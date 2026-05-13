@@ -1,3 +1,5 @@
+import uuid
+
 from rest_framework import status
 
 from apps.core.exceptions import (
@@ -17,6 +19,12 @@ class FavouriteService(BaseService):
         super().__init__(request)
         self.db = FavouriteRepository()
 
+    def _get_session_key(self):
+        session_key = self.request.COOKIES.get("sessionid")
+        if not session_key:
+            session_key = str(uuid.uuid4())
+        return session_key
+
     def post(self, *args, **kwargs):
         serializer = FavouriteCreateSerializer(
             data=self.request.data,
@@ -25,10 +33,11 @@ class FavouriteService(BaseService):
         serializer.is_valid(raise_exception=True)
 
         product_id = serializer.validated_data.get("product_id")
-        session_key = self.request.COOKIES.get("sessionid")
         is_favourite = serializer.validated_data.get("is_favourite")
 
         user = self.request.user if self.request.user.is_authenticated else None
+        session_key = self._get_session_key() if not user else ""
+
         product_model = self.db.get_product(product_id)
 
         if not product_model:
@@ -42,7 +51,7 @@ class FavouriteService(BaseService):
             favourite = self.db.create_favourite(
                 product=product_model,
                 user=user,
-                session_key=session_key if not user else None,
+                session_key=session_key,
             )
 
             response = self.get_response(
@@ -59,7 +68,8 @@ class FavouriteService(BaseService):
                 context={"request": self.request.data},
                 status_code=status.HTTP_200_OK,
             )
-        if not user and session_key:
+
+        if not user:
             response.set_cookie(
                 "sessionid",
                 session_key,
