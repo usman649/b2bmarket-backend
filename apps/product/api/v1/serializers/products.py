@@ -120,7 +120,7 @@ class ProductDetailSerializer(ProductListSerializer):
 
 
 class ProductSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
+    id = serializers.IntegerField(source="product.id")
     name = serializers.CharField(source="product.name")
     media = serializers.SerializerMethodField()
     owner = serializers.IntegerField(read_only=True, source="product.owner.id")
