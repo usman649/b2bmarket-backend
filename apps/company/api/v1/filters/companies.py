@@ -37,10 +37,7 @@ class CompanyFilter(django_filters.FilterSet):
             ).order_by("-products_count", "-created_at")
         if value == "most_ordered":
             return queryset.annotate(
-                orders_count=Count(
-                    "owner_products__product_variants__order",
-                    distinct=True,
-                )
+                orders_count=Count("company_orders", distinct=True)
             ).order_by("-orders_count", "-created_at")
         return queryset.order_by("-created_at")
 
@@ -48,10 +45,7 @@ class CompanyFilter(django_filters.FilterSet):
         if not value:
             return queryset
         return queryset.annotate(
-            orders_count=Count(
-                "owner_products__product_variants__order",
-                distinct=True,
-            )
+            orders_count=Count("company_orders", distinct=True)
         ).order_by("-orders_count", "-created_at")
 
 
