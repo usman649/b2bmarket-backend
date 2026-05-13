@@ -42,7 +42,7 @@ class FavouriteService(BaseService):
             favourite = self.db.create_favourite(
                 product=product_model,
                 user=user,
-                session_key=self.request.COOKIES.get("sessionid"),
+                session_key=session_key if not user else None,
             )
 
             response = self.get_response(

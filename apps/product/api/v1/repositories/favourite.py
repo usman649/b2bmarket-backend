@@ -6,9 +6,16 @@ class FavouriteRepository:
         return Product.objects.filter(id=product_id).first()
 
     def favourite_exists(self, product_id, user=None, session_key=None):
-        return Favourite.objects.filter(
-            product_id=product_id, user=user, session_key=session_key
-        ).exists()
+        filters = {"product_id": product_id}
+
+        if user:
+            filters["user"] = user
+        elif session_key:
+            filters["session_key"] = session_key
+        else:
+            return False
+
+        return Favourite.objects.filter(**filters).exists()
 
     def create_favourite(self, product, user=None, session_key=None):
         return Favourite.objects.create(
