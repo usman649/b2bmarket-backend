@@ -1,12 +1,12 @@
 import django_filters
 from django.db.models import Count, Q
 
-from apps.product.models import Attribute, AttributeValue, Product
+from apps.product.models import Attribute, AttributeValue, Category, Product
 
 
 class ProductFilter(django_filters.FilterSet):
     search = django_filters.CharFilter(method="search_filter")
-    category = django_filters.NumberFilter(field_name="category_id")
+    category = django_filters.NumberFilter(method="filter_category")
     status = django_filters.ChoiceFilter(choices=Product.ProductStatus.choices)
     product_type = django_filters.ChoiceFilter(choices=Product.ProductType.choices)
     price_type = django_filters.ChoiceFilter(choices=Product.PriceType.choices)
@@ -39,10 +39,23 @@ class ProductFilter(django_filters.FilterSet):
             | Q(product_variants__sku_variant__icontains=value)
         )
 
+    def filter_category(self, queryset, name, value):
+        descendant_ids = self._get_descendant_category_ids(value)
+        return queryset.filter(category_id__in=descendant_ids)
+
+    def _get_descendant_category_ids(self, category_id):
+        ids = [category_id]
+        children = Category.objects.filter(
+            parent_id=category_id
+        ).values_list("id", flat=True)
+        for child_id in children:
+            ids.extend(self._get_descendant_category_ids(child_id))
+        return ids
+
 
 class ProductDynamicFilter(django_filters.FilterSet):
     search = django_filters.CharFilter(method="search_filter")
-    category = django_filters.NumberFilter(field_name="category_id")
+    category = django_filters.NumberFilter(method="filter_category")
     price_min = django_filters.NumberFilter(field_name="price_min", lookup_expr="gte")
     price_max = django_filters.NumberFilter(field_name="price_max", lookup_expr="lte")
     product_type = django_filters.CharFilter(field_name="product_type")
@@ -58,6 +71,19 @@ class ProductDynamicFilter(django_filters.FilterSet):
             | Q(sku__icontains=value)
             | Q(product_variants__sku_variant__icontains=value)
         )
+
+    def filter_category(self, queryset, name, value):
+        descendant_ids = self._get_descendant_category_ids(value)
+        return queryset.filter(category_id__in=descendant_ids)
+
+    def _get_descendant_category_ids(self, category_id):
+        ids = [category_id]
+        children = Category.objects.filter(
+            parent_id=category_id
+        ).values_list("id", flat=True)
+        for child_id in children:
+            ids.extend(self._get_descendant_category_ids(child_id))
+        return ids
 
     def filter_popular(self, queryset, name, value):
         if not value:
