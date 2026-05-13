@@ -34,7 +34,9 @@ class CartRepository:
         else:
             return Cart.objects.none()
 
-        return Cart.objects.filter(**filters).prefetch_related("cartitem_set__product")
+        return Cart.objects.filter(**filters).prefetch_related(
+            "cartitem_set__product", "cartitem_set__company"
+        )
 
     def create_cart(self, user=None, session_key=None):
         data = {
@@ -49,11 +51,14 @@ class CartRepository:
 
         return Cart.objects.create(**data)
 
-    def create_cart_item(self, cart, product, quantity, user=None, session_key=None):
+    def create_cart_item(
+        self, cart, product, quantity, company=None, user=None, session_key=None
+    ):
         data = {
             "cart": cart,
             "product": product,
             "quantity": quantity,
+            "company": company,
         }
 
         if user:
@@ -85,3 +90,38 @@ class CartRepository:
 
     def get_product_variant_by_product_id(self, product_id):
         return Variant.objects.filter(product_id=product_id).first()
+
+    def get_cart_items_grouped_by_company(self, user=None, session_key=None):
+        filters = {}
+        if user:
+            filters["cart__user"] = user
+        elif session_key:
+            filters["cart__session_key"] = session_key
+        else:
+            return {}
+
+        items = (
+            CartItem.objects.filter(**filters)
+            .select_related("product", "company", "product__owner")
+            .all()
+        )
+
+        grouped = {}
+        for item in items:
+            company = item.company or item.product.owner
+            if company not in grouped:
+                grouped[company] = []
+            grouped[company].append(item)
+
+        return grouped
+
+    def clear_cart(self, user=None, session_key=None):
+        filters = {}
+        if user:
+            filters["cart__user"] = user
+        elif session_key:
+            filters["cart__session_key"] = session_key
+        else:
+            return
+
+        CartItem.objects.filter(**filters).delete()

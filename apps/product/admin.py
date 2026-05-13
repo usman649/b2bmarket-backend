@@ -98,6 +98,6 @@ class CartAdmin(admin.ModelAdmin):
 
 @admin.register(CartItem)
 class CartItemAdmin(admin.ModelAdmin):
-    list_display = ("id", "cart", "product", "quantity")
-    list_filter = ("cart", "product")
+    list_display = ("id", "cart", "product", "quantity", "company")
+    list_filter = ("cart", "product", "company")
     search_fields = ("cart", "product")
