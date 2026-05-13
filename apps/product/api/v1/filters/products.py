@@ -63,7 +63,7 @@ class ProductDynamicFilter(django_filters.FilterSet):
         if not value:
             return queryset
         return queryset.annotate(
-            orders_count=Count("product_variants__order", distinct=True)
+            orders_count=Count("product_variants__order_items__order", distinct=True)
         ).order_by("-orders_count", "-created_at")
 
     def filter_by_attribute_values(self, queryset, name, value):

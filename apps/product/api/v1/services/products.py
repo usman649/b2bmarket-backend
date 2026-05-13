@@ -1,5 +1,6 @@
 from rest_framework import status
 
+from apps.authentication.models import User
 from apps.company.models import CompanyMember
 from apps.core.exceptions import ObjectNotFoundException
 from apps.core.services import BaseService
@@ -23,14 +24,21 @@ class ProductService(BaseService):
         self.db = ProductRepository()
 
     def get_products(self, *args, **kwargs):
-        membership = (
-            CompanyMember.objects.select_related("company")
-            .filter(user=self.request.user)
-            .first()
-        )
-        if not membership:
-            return self.get_paginated_response([], context={"request": self.request})
-        unfiltered_products = self.db.get_products(membership.company)
+        user = self.request.user
+        if user.role in (User.Roles.ADMIN, User.Roles.SUPER_ADMIN):
+            unfiltered_products = self.db.get_products()
+        else:
+            membership = (
+                CompanyMember.objects.select_related("company")
+                .filter(user=user)
+                .first()
+            )
+            if not membership:
+                return self.get_paginated_response(
+                    [], context={"request": self.request}
+                )
+            unfiltered_products = self.db.get_products(membership.company)
+
         filtered_products = ProductFilter(
             data=self.request.query_params,
             queryset=unfiltered_products,
