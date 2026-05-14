@@ -99,11 +99,8 @@ class ProductService(BaseService):
             queryset=unfiltered_products,
             request=self.request,
         ).qs
-        return self.get_response(
-            filtered_product,
-            ProductListSerializer,
-            context={"request": self.request},
-            many=True,
+        return self.get_paginated_response(
+            filtered_product, ProductListSerializer, context={"request": self.request}
         )
 
     def get_public_product_detail(self, *args, **kwargs):
