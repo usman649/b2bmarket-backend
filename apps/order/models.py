@@ -21,20 +21,37 @@ class Order(CreatedUpdatedAbstractModel):
     buyer = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="orders"
     )
+    company = models.ForeignKey(
+        "company.Company", on_delete=models.CASCADE, related_name="company_orders",
+        null=True,
+    )
     order_type = models.CharField(
         max_length=10, choices=OrderType.choices, default=OrderType.READY
     )
     status = models.CharField(
         max_length=20, choices=OrderStatus.choices, default=OrderStatus.NEW
     )
-    product_variant = models.ForeignKey("product.Variant", on_delete=models.CASCADE)
     deadline = models.DateTimeField(null=True, blank=True)
 
+    class Meta:
+        verbose_name = "Order"
+        verbose_name_plural = "Orders"
+
+    def __str__(self):
+        return f"Order {self.id} - {self.buyer} -> {self.company}"
+
+
+class OrderItem(CreatedUpdatedAbstractModel):
+    order = models.ForeignKey(
+        Order, on_delete=models.CASCADE, related_name="items"
+    )
+    product_variant = models.ForeignKey(
+        "product.Variant", on_delete=models.CASCADE, related_name="order_items"
+    )
     category = models.ForeignKey(
         "product.Category", on_delete=models.SET_NULL, null=True, blank=True
     )
     description = models.TextField(default="", blank=True)
-
     quantity = models.PositiveIntegerField()
     price_min = models.DecimalField(
         max_digits=14, decimal_places=2, null=True, blank=True
@@ -44,11 +61,11 @@ class Order(CreatedUpdatedAbstractModel):
     )
 
     class Meta:
-        verbose_name = "Order"
-        verbose_name_plural = "Orders"
+        verbose_name = "Order Item"
+        verbose_name_plural = "Order Items"
 
     def __str__(self):
-        return f"{self.id} - {self.product_variant}"
+        return f"{self.product_variant} x{self.quantity}"
 
 
 class RFQOrderAttribute(models.Model):

@@ -5,7 +5,11 @@ from apps.product.api.v1.views.attributes import (
     AttributeUpdateDeleteView,
     CategoryFilterableAttributesView,
 )
-from apps.product.api.v1.views.cart import CartAPIView, CartUpdateDeleteAPIView
+from apps.product.api.v1.views.cart import (
+    CartAPIView,
+    CartCheckoutAPIView,
+    CartUpdateDeleteAPIView,
+)
 from apps.product.api.v1.views.categories import (
     CategoriesPublicListView,
     CategoryBreadcrumbView,
@@ -105,6 +109,11 @@ urlpatterns = [
     # favourite and cart
     path("favourite/", FavouriteAPIView.as_view(), name="favourite"),
     path("cart/", CartAPIView.as_view(), name="cart"),
+    path(
+        "cart/checkout/",
+        CartCheckoutAPIView.as_view(),
+        name="cart-checkout",
+    ),
     path(
         "cart/<int:pk>/", CartUpdateDeleteAPIView.as_view(), name="cart-delete-update"
     ),

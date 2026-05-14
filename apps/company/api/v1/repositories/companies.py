@@ -13,9 +13,7 @@ class CompanyRepository:
 
     def get_companies(self):
         return Company.objects.annotate(
-            order_counts=Count(
-                "owner_products__product_variants__order", distinct=True
-            ),
+            order_counts=Count("company_orders", distinct=True),
             member_counts=Count("members", distinct=True),
         )
 
@@ -106,8 +104,6 @@ class CompanyRepository:
 
     def get_public_companies(self):
         return Company.objects.filter(status=Company.CompanyStatus.ACTIVE).annotate(
-            order_counts=Count(
-                "owner_products__product_variants__order", distinct=True
-            ),
+            order_counts=Count("company_orders", distinct=True),
             member_counts=Count("members", distinct=True),
         )

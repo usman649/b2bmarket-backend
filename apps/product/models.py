@@ -322,6 +322,12 @@ class CartItem(CreatedUpdatedAbstractModel):
         null=True,
     )
     quantity = models.PositiveIntegerField(default=0)
+    company = models.ForeignKey(
+        "company.Company",
+        on_delete=models.CASCADE,
+        null=True,
+        related_name="cart_items",
+    )
 
     def __str__(self):
         return f"{self.cart} - {self.product} - {self.quantity}"
