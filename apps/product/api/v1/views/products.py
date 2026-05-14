@@ -3,7 +3,7 @@ from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
-from apps.core.permissions import IsAdminOrSuperAdmin, IsSeller
+from apps.core.permissions import IsAdminOrSuperAdmin, IsSeller, IsModeratorOrAdmin
 from apps.product.api.v1.serializers.products import (
     DraftProductSerializer,
     GlobalSearchSerializer,
@@ -183,7 +183,7 @@ class ProductDetailView(APIView):
 
 
 class DraftProductView(APIView):
-    permission_classes = [IsAuthenticated, IsAdminOrSuperAdmin]
+    permission_classes = [IsAuthenticated, IsModeratorOrAdmin]
 
     @swagger_auto_schema(
         responses={201: ProductListSerializer},
@@ -245,7 +245,7 @@ class DraftProductView(APIView):
 
 
 class DraftProductDetailView(APIView):
-    permission_classes = [IsAuthenticated, IsAdminOrSuperAdmin]
+    permission_classes = [IsAuthenticated, IsModeratorOrAdmin]
 
     @swagger_auto_schema(
         request_body=DraftProductSerializer,
