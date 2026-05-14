@@ -13,7 +13,7 @@ from django.db.models import (
     Value,
     When,
 )
-from django.db.models.functions import Coalesce, ExtractMonth
+from django.db.models.functions import Coalesce, ExtractMonth, TruncDate
 from django.utils import timezone
 
 from apps.chat.models import Conversation, Message
@@ -238,41 +238,31 @@ class SellerRepository:
         )
 
     def get_buyer_engagement(self, user):
-        since = timezone.now().date() - timezone.timedelta(days=6)
+        today = timezone.now().date()
+        week_start = today - timezone.timedelta(days=today.weekday())
 
-        rows = (
+        return list(
             Conversation.objects.filter(
+                created_at__date__gte=week_start,
+                created_at__date__lte=today,
                 seller=user,
-                created_at__date__gte=since,
             )
             .annotate(
-                weekday=Case(
-                    When(created_at__week_day=2, then=Value("Mon")),
-                    When(created_at__week_day=3, then=Value("Tue")),
-                    When(created_at__week_day=4, then=Value("Wed")),
-                    When(created_at__week_day=5, then=Value("Thu")),
-                    When(created_at__week_day=6, then=Value("Fri")),
-                    When(created_at__week_day=7, then=Value("Sat")),
-                    When(created_at__week_day=1, then=Value("Sun")),
+                views=Value(0, output_field=IntegerField()),
+                day=Case(
+                    When(created_at__week_day=2, then=Value("Monday")),
+                    When(created_at__week_day=3, then=Value("Tuesday")),
+                    When(created_at__week_day=4, then=Value("Wednesday")),
+                    When(created_at__week_day=5, then=Value("Thursday")),
+                    When(created_at__week_day=6, then=Value("Friday")),
+                    When(created_at__week_day=7, then=Value("Saturday")),
+                    When(created_at__week_day=1, then=Value("Sunday")),
                 )
             )
-            .values("weekday")
+            .values("day", "views")
             .annotate(chats=Count("id"))
+            .order_by("day")
         )
-
-        chats_by_day = {
-            row["weekday"]: row["chats"]
-            for row in rows
-        }
-
-        return [
-            {
-                "day": day,
-                "views": 0,
-                "chats": chats_by_day.get(day, 0),
-            }
-            for day in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-        ]
 
     def get_rfq_pipeline(self, user):
         return self.get_orders(user).filter(
@@ -380,15 +370,5 @@ class SellerRepository:
                 "buyer",
                 "company",
                 "conversation",
-            )
-            .prefetch_related(
-                Prefetch(
-                    "items",
-                    queryset=Order.items.rel.related_model.objects.select_related(
-                        "product_variant",
-                        "product_variant__product",
-                    ),
-                )
-            )
-            .order_by("-created_at")[:5]
+            ).order_by("-created_at")[:5]
         )
