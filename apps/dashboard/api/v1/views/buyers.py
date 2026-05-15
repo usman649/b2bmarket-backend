@@ -4,6 +4,7 @@ from rest_framework.permissions import IsAuthenticated
 
 from drf_yasg.utils import swagger_auto_schema
 
+from apps.core.permissions import IsBuyer
 from apps.dashboard.api.v1.serializers.buyers import (
     BuyerKpiSerializer,
     BuyerPurchaseMomentumSerializer,
@@ -16,7 +17,7 @@ from apps.dashboard.api.v1.services.buyers import BuyerService
 
 
 class BuyerKpiAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsBuyer]
 
     @swagger_auto_schema(
         tags=["Buyer Dashboard"],
@@ -29,7 +30,7 @@ class BuyerKpiAPIView(APIView):
 
 
 class BuyerPurchaseMomentumAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsBuyer]
 
     @swagger_auto_schema(
         tags=["Buyer Dashboard"],
@@ -42,7 +43,7 @@ class BuyerPurchaseMomentumAPIView(APIView):
 
 
 class BuyerStatusMixAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsBuyer]
 
     @swagger_auto_schema(
         tags=["Buyer Dashboard"],
@@ -55,7 +56,7 @@ class BuyerStatusMixAPIView(APIView):
 
 
 class BuyerOrderTypeSplitAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsBuyer]
 
     @swagger_auto_schema(
         tags=["Buyer Dashboard"],
@@ -68,7 +69,7 @@ class BuyerOrderTypeSplitAPIView(APIView):
 
 
 class BuyerRecentBuyingActivityAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsBuyer]
 
     @swagger_auto_schema(
         tags=["Buyer Dashboard"],
@@ -81,7 +82,7 @@ class BuyerRecentBuyingActivityAPIView(APIView):
 
 
 class BuyerSummaryAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsBuyer]
 
     @swagger_auto_schema(
         tags=["Buyer Dashboard"],

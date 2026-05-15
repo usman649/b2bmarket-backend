@@ -25,11 +25,11 @@ class BuyerService(BaseService):
         data = self.db.get_kpis(self.request.user)
         return self.get_response_object(data, BuyerKpiSerializer, context={"request": self.request})
 
-    def get_purchase_momentum(self):
+    def get_purchase_momentum(self, *args, **kwargs):
         queryset = self.db.get_purchase_momentum(self.request.user)
         return self.get_response(queryset, BuyerPurchaseMomentumSerializer, many=True, context={"request": self.request})
 
-    def get_status_mix(self):
+    def get_status_mix(self, *args, **kwargs):
         stats = self.db.get_status_mix(self.request.user)
 
         data = [
@@ -77,7 +77,7 @@ class BuyerService(BaseService):
 
         return self.get_response(data, BuyerOrderTypeSplitSerializer, many=True, context={"request": self.request})
 
-    def get_recent_buying_activity(self):
+    def get_recent_buying_activity(self, *args, **kwargs):
         queryset = self.db.get_recent_buying_activity(self.request.user)
         return self.get_response(queryset, BuyerRecentActivitySerializer, many=True, context={"request": self.request})
 
