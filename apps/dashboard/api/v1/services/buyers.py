@@ -66,11 +66,11 @@ class BuyerService(BaseService):
 
         data = [
             {
-                "type": "Ready",
+                "type": "ready",
                 "count": stats["ready"],
             },
             {
-                "type": "RFQ",
+                "type": "rfq",
                 "count": stats["rfq"],
             },
         ]

@@ -1,4 +1,5 @@
-from django.db.models import Count, Sum, Q, F, Value, DecimalField, IntegerField, ExpressionWrapper, Max
+from django.db.models import Count, Sum, Q, F, Value, DecimalField, IntegerField, ExpressionWrapper, Max, Case, When, \
+    CharField
 from django.db.models.functions import Coalesce, TruncMonth
 from django.utils import timezone
 
@@ -52,17 +53,37 @@ class BuyerRepository:
         return (
             self.get_orders(user)
             .filter(created_at__date__gte=six_months_ago)
-            .annotate(month=TruncMonth("created_at"))
-            .values("month")
+            .annotate(month_date=TruncMonth("created_at"))
+            .values("month_date")
             .annotate(
-                orders=Coalesce(Count("id", distinct=True), Value(0), output_field=IntegerField()),
+                month=Case(
+                    When(month_date__month=1, then=Value("jan")),
+                    When(month_date__month=2, then=Value("feb")),
+                    When(month_date__month=3, then=Value("mar")),
+                    When(month_date__month=4, then=Value("apr")),
+                    When(month_date__month=5, then=Value("may")),
+                    When(month_date__month=6, then=Value("jun")),
+                    When(month_date__month=7, then=Value("jul")),
+                    When(month_date__month=8, then=Value("aug")),
+                    When(month_date__month=9, then=Value("sep")),
+                    When(month_date__month=10, then=Value("oct")),
+                    When(month_date__month=11, then=Value("nov")),
+                    When(month_date__month=12, then=Value("dec")),
+                    output_field=CharField(),
+                ),
+                orders=Coalesce(
+                    Count("id", distinct=True),
+                    Value(0),
+                    output_field=IntegerField(),
+                ),
                 spend=Coalesce(
                     Sum(self.get_amount_expression()),
                     Value(0),
                     output_field=DecimalField(max_digits=20, decimal_places=2),
                 ),
             )
-            .order_by("month")
+            .values("month", "orders", "spend")
+            .order_by("month_date")
         )
 
     def get_status_mix(self, user):
