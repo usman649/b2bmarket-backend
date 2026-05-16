@@ -102,6 +102,13 @@ class OrderRepository:
                 OrderItem.objects.create(order=order, **item_data)
             return order
 
+    def delete(self, pk):
+        order = self.get_by_id(pk)
+        if order:
+            order.delete()
+            return True
+        return False
+
     def get_all_by_ids(self, ids):
         return Order.objects.filter(id__in=ids).select_related(
             "buyer", "company"
