@@ -213,7 +213,7 @@ class AttributeValue(CreatedUpdatedAbstractModel):
     )
     value = models.CharField(max_length=255)
     image = models.FileField(
-        upload_to="products/attributes/images/", null=True, blank=True
+        upload_to="products/attribute_values/images/", null=True, blank=True
     )
 
     class Meta:
