@@ -7,8 +7,10 @@ from apps.authentication.api.v1.serializers.users import (
     UserMeSerializer,
     UserRefreshTokenSerializer,
     UserRegisterSerializer, UserUpdateSerializer, UserUpdatePasswordSerializer, UserUpdateEmailSerializer,
+    UsersSerializers, UserUpdateSerializers,
 )
 from apps.authentication.api.v1.services.users import UserService
+from apps.core.permissions import IsAdminOrSuperAdmin
 from apps.core.services import ServiceDefaultResponseSerializer
 
 
@@ -97,3 +99,32 @@ class UserUpdateEmailView(APIView):
     )
     def patch(self, request, *args, **kwargs):
         return UserService(request=request).update_email(*args, **kwargs)
+
+class UsersListView(APIView):
+    permission_classes = [IsAdminOrSuperAdmin]
+    @swagger_auto_schema(
+        responses={200: UsersSerializers},
+        tags=["User"],
+        operation_description="List all users",
+    )
+    def get(self, request, *args, **kwargs):
+        return UserService(request=request).get_users()
+
+class UsersDetailView(APIView):
+    permission_classes = [IsAdminOrSuperAdmin]
+    @swagger_auto_schema(
+        responses={200: UsersSerializers},
+        tags=["User"],
+        operation_description="user details",
+    )
+    def get(self, request, *args, **kwargs):
+        return UserService(request=request).get_user(*args, **kwargs)
+
+    @swagger_auto_schema(
+        request_body=UserUpdateSerializers,
+        responses={200: UsersSerializers},
+        tags=["User"],
+        operation_description="user update",
+    )
+    def patch(self, request, *args, **kwargs):
+        return UserService(request=request).user_update(*args, **kwargs)

@@ -94,3 +94,20 @@ class UserUpdateEmailSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ('id', 'email')
+
+class UsersSerializers(serializers.Serializer):
+    id = serializers.IntegerField()
+    full_name = serializers.CharField()
+    email = serializers.EmailField()
+    phone_number = serializers.CharField()
+    role = serializers.ChoiceField(choices=User.Roles.choices)
+    is_verified = serializers.BooleanField(required=False)
+    is_active = serializers.BooleanField(required=False)
+    is_staff = serializers.BooleanField(required=False)
+    is_blocked = serializers.BooleanField(required=False)
+    block_reason = serializers.CharField(required=False)
+
+class UserUpdateSerializers(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ('id', 'full_name', 'email', 'phone_number', 'role', 'is_verified', 'is_active', 'is_staff', 'is_blocked', 'block_reason')

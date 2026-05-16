@@ -7,6 +7,7 @@ from apps.authentication.api.v1.serializers.users import (
     UserMeSerializer,
     UserRefreshTokenSerializer,
     UserRegisterSerializer, UserUpdateSerializer, UserUpdatePasswordSerializer, UserUpdateEmailSerializer,
+    UserSerializer, UsersSerializers, UserUpdateSerializers,
 )
 from apps.authentication.api.v1.services.user_manager import UserManager
 from apps.authentication.api.v1.utils.otp import send_verification_email
@@ -22,7 +23,7 @@ from apps.product.utils import merge_session_to_db, merge_session_to_db_cart
 class UserService(BaseService):
     def __init__(self, request):
         super().__init__(request)
-        self.db = UserRepository
+        self.db = UserRepository()
 
     def me(self, *args, **kwargs):
         return self.get_response_object(
@@ -160,5 +161,31 @@ class UserService(BaseService):
             }
         )
 
+    def get_users(self, *args, **kwargs):
+        users = self.db.get_users()
+        return self.get_paginated_response(users, UsersSerializers, context={"request": self.request})
 
+    def get_user(self, *args, **kwargs):
+        user = self.db.get_user(user_id=kwargs.get("pk"))
+        return self.get_response_object(
+            user,
+            UsersSerializers,
+            context={"request": self.request},
+        )
 
+    def user_update(self, *args, **kwargs):
+        user = self.db.get_user(user_id=kwargs.get("pk"))
+        serializer = UserUpdateSerializers(
+            instance=user,
+            data=self.request.data,
+            partial=True,
+            context={"request": self.request},
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return self.get_response_object(
+            serializer.instance,
+            UsersSerializers,
+            context={"request": self.request},
+        )
