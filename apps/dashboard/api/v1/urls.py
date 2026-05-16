@@ -10,6 +10,8 @@ from apps.dashboard.api.v1.views.admins import (
     TopCompaniesByOrdersAPIView,
     UserCountsAPIView,
 )
+from apps.dashboard.api.v1.views.buyers import BuyerSummaryAPIView, BuyerRecentBuyingActivityAPIView, \
+    BuyerOrderTypeSplitAPIView, BuyerStatusMixAPIView, BuyerPurchaseMomentumAPIView, BuyerKpiAPIView
 from apps.dashboard.api.v1.views.sellers import (
     SellerBuyerEngagementAPIView,
     SellerHeroAPIView,
@@ -101,5 +103,35 @@ urlpatterns = [
         "sellers/recent-orders/",
         SellerRecentOrdersAPIView.as_view(),
         name="seller-dashboard-recent-orders",
+    ),
+    path(
+        "buyers/kpis/",
+        BuyerKpiAPIView.as_view(),
+        name="buyer-dashboard-kpis",
+    ),
+    path(
+        "buyers/purchase-momentum/",
+        BuyerPurchaseMomentumAPIView.as_view(),
+        name="buyer-dashboard-purchase-momentum",
+    ),
+    path(
+        "buyers/status-mix/",
+        BuyerStatusMixAPIView.as_view(),
+        name="buyer-dashboard-status-mix",
+    ),
+    path(
+        "buyers/order-type-split/",
+        BuyerOrderTypeSplitAPIView.as_view(),
+        name="buyer-dashboard-order-type-split",
+    ),
+    path(
+        "buyers/recent-buying-activity/",
+        BuyerRecentBuyingActivityAPIView.as_view(),
+        name="buyer-dashboard-recent-buying-activity",
+    ),
+    path(
+        "buyers/summary/",
+        BuyerSummaryAPIView.as_view(),
+        name="buyer-dashboard-summary",
     ),
 ]
