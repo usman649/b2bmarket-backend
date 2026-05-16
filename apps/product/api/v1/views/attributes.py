@@ -6,7 +6,6 @@ from rest_framework.views import APIView
 from apps.core.permissions import IsAdminOrSuperAdmin, IsSeller
 from apps.product.api.v1.serializers.attributes import (
     AttributeCreateSerializer,
-    AttributeFilterSerializer,
     AttributeListSerializer,
 )
 from apps.product.api.v1.services.attributes import (
@@ -76,9 +75,18 @@ class CategoryFilterableAttributesView(APIView):
     permission_classes = [AllowAny]
 
     @swagger_auto_schema(
-        responses={200: AttributeFilterSerializer},
         tags=["Attribute"],
-        operation_description="Get filterable attributes by category ID",
+        operation_description="Get price range and filterable attributes. "
+        "Optionally filter by category ID.",
+        manual_parameters=[
+            openapi.Parameter(
+                name="category",
+                in_=openapi.IN_QUERY,
+                description="Category ID to filter attributes "
+                "and price range (optional)",
+                type=openapi.TYPE_INTEGER,
+            ),
+        ],
     )
     def get(self, request, *args, **kwargs):
         return AttributeService(request=request).get_filterable_attributes(

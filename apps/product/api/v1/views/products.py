@@ -3,9 +3,8 @@ from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
-from apps.core.permissions import IsAdminOrSuperAdmin, IsSeller, IsModeratorOrAdmin
+from apps.core.permissions import IsAdminOrSuperAdmin, IsSeller
 from apps.product.api.v1.serializers.products import (
-    DraftProductSerializer,
     GlobalSearchSerializer,
     ProductCreateUpdateSerializer,
     ProductDetailSerializer,
@@ -169,7 +168,7 @@ class ProductTopView(APIView):
                 in_=openapi.IN_QUERY,
                 description="Filter products by company ID",
                 type=openapi.TYPE_INTEGER,
-            )
+            ),
         ],
     )
     def get(self, request, *args, **kwargs):
@@ -186,81 +185,6 @@ class ProductDetailView(APIView):
     )
     def get(self, request, *args, **kwargs):
         return ProductService(request=request).get_product(*args, **kwargs)
-
-
-class DraftProductView(APIView):
-    permission_classes = [IsAuthenticated, IsModeratorOrAdmin]
-
-    @swagger_auto_schema(
-        responses={201: ProductListSerializer},
-        tags=["Product"],
-        operation_description="API to get draft products",
-        manual_parameters=[
-            openapi.Parameter(
-                name="search",
-                in_=openapi.IN_QUERY,
-                description="Search products by name, SKU, or variant SKU",
-                type=openapi.TYPE_STRING,
-            ),
-            openapi.Parameter(
-                name="category",
-                in_=openapi.IN_QUERY,
-                description="Filter products by category ID",
-                type=openapi.TYPE_INTEGER,
-            ),
-            openapi.Parameter(
-                name="status",
-                in_=openapi.IN_QUERY,
-                description="Filter products by status",
-                type=openapi.TYPE_STRING,
-            ),
-            openapi.Parameter(
-                name="product_type",
-                in_=openapi.IN_QUERY,
-                description="Filter products by product type",
-                type=openapi.TYPE_STRING,
-            ),
-            openapi.Parameter(
-                name="price_type",
-                in_=openapi.IN_QUERY,
-                description="Filter products by price type",
-                type=openapi.TYPE_STRING,
-            ),
-            openapi.Parameter(
-                name="price_min",
-                in_=openapi.IN_QUERY,
-                description="Filter products by minimum price",
-                type=openapi.TYPE_NUMBER,
-            ),
-            openapi.Parameter(
-                name="price_max",
-                in_=openapi.IN_QUERY,
-                description="Filter products by maximum price",
-                type=openapi.TYPE_NUMBER,
-            ),
-            openapi.Parameter(
-                name="is_active",
-                in_=openapi.IN_QUERY,
-                description="Filter products by is_active",
-                type=openapi.TYPE_BOOLEAN,
-            ),
-        ],
-    )
-    def get(self, request, *args, **kwargs):
-        return ProductService(request=request).get_draft_products(*args, **kwargs)
-
-
-class DraftProductDetailView(APIView):
-    permission_classes = [IsAuthenticated, IsModeratorOrAdmin]
-
-    @swagger_auto_schema(
-        request_body=DraftProductSerializer,
-        responses={201: DraftProductSerializer},
-        tags=["Product"],
-        operation_description="API to patch draft products",
-    )
-    def patch(self, request, *args, **kwargs):
-        return ProductService(request=request).update_draft_product(*args, **kwargs)
 
 
 class GlobalSearchView(APIView):
