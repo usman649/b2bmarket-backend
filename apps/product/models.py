@@ -198,9 +198,6 @@ class Attribute(CreatedUpdatedAbstractModel):
     is_filterable = models.BooleanField(
         default=True,
     )
-    color = models.FileField(
-        upload_to="products/attributes/colors/", null=True, blank=True
-    )
 
     class Meta:
         verbose_name = "Attribute"
@@ -215,6 +212,9 @@ class AttributeValue(CreatedUpdatedAbstractModel):
         "product.Attribute", on_delete=models.CASCADE, related_name="attribute_values"
     )
     value = models.CharField(max_length=255)
+    image = models.FileField(
+        upload_to="products/attribute_values/images/", null=True, blank=True
+    )
 
     class Meta:
         verbose_name = "Attribute value"

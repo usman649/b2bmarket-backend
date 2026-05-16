@@ -6,14 +6,21 @@ from apps.authentication.api.v1.serializers.users import (
     UserLoginSerializer,
     UserMeSerializer,
     UserRefreshTokenSerializer,
-    UserRegisterSerializer, UserUpdateSerializer, UserUpdatePasswordSerializer, UserUpdateEmailSerializer,
+    UserRegisterSerializer,
+    UsersSerializers,
+    UserUpdateEmailSerializer,
+    UserUpdatePasswordSerializer,
+    UserUpdateSerializer,
+    UserUpdateSerializers,
 )
 from apps.authentication.api.v1.services.user_manager import UserManager
 from apps.authentication.api.v1.utils.otp import send_verification_email
 from apps.authentication.models import User
 from apps.core.exceptions import (
     InvalidAuthCredentialsException,
-    UserAlreadyExistsException, ValidationError,
+    PermissionDeniedException,
+    UserAlreadyExistsException,
+    ValidationError,
 )
 from apps.core.services import BaseService
 from apps.product.utils import merge_session_to_db, merge_session_to_db_cart
@@ -22,7 +29,7 @@ from apps.product.utils import merge_session_to_db, merge_session_to_db_cart
 class UserService(BaseService):
     def __init__(self, request):
         super().__init__(request)
-        self.db = UserRepository
+        self.db = UserRepository()
 
     def me(self, *args, **kwargs):
         return self.get_response_object(
@@ -111,22 +118,19 @@ class UserService(BaseService):
             self.request.user,
             data=self.request.data,
             partial=True,
-            context={'request': self.request}
+            context={"request": self.request},
         )
         if not serializer.is_valid():
             raise ValidationError(serializer.errors)
         serializer.save()
         return self.get_response_object(
-            serializer.data,
-            UserUpdateSerializer,
-            context={"request": self.request}
+            serializer.data, UserUpdateSerializer, context={"request": self.request}
         )
 
     def update_password(self, *args, **kwargs):
         user = self.request.user
         serializer = UserUpdatePasswordSerializer(
-            instance=self.request.user,
-            data=self.request.data
+            instance=self.request.user, data=self.request.data
         )
         serializer.is_valid(raise_exception=True)
         user.set_password(serializer.validated_data["new_password"])
@@ -144,8 +148,7 @@ class UserService(BaseService):
     def update_email(self, *args, **kwargs):
         user = self.request.user
         serializer = UserUpdateEmailSerializer(
-            instance=self.request.user,
-            data=self.request.data
+            instance=self.request.user, data=self.request.data
         )
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data.get("email")
@@ -160,5 +163,55 @@ class UserService(BaseService):
             }
         )
 
+    def get_users(self, *args, **kwargs):
+        users = self.db.get_users()
+        return self.get_paginated_response(
+            users, UsersSerializers, context={"request": self.request}
+        )
 
+    def get_user(self, *args, **kwargs):
+        user = self.db.get_user(user_id=kwargs.get("pk"))
+        return self.get_response_object(
+            user,
+            UsersSerializers,
+            context={"request": self.request},
+        )
 
+    def user_update(self, *args, **kwargs):
+        user = self.db.get_user(user_id=kwargs.get("pk"))
+        if self.request.user.role == User.Roles.ADMIN and user.role in [
+            User.Roles.ADMIN
+        ]:
+            raise PermissionDeniedException(
+                message="Admins cannot update other admins",
+                message_key="cannot_update_admin",
+            )
+
+        serializer = UserUpdateSerializers(
+            instance=user,
+            data=self.request.data,
+            partial=True,
+            context={"request": self.request},
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return self.get_response_object(
+            serializer.instance,
+            UsersSerializers,
+            context={"request": self.request},
+        )
+
+    def user_delete(self, *args, **kwargs):
+        user = self.db.get_user(user_id=kwargs.get("pk"))
+        if self.request.user.role == User.Roles.ADMIN and user.role in [
+            User.Roles.ADMIN
+        ]:
+            raise PermissionDeniedException(
+                message="Admins cannot delete other admins",
+                message_key="cannot_delete_admin",
+            )
+        user.delete()
+        return self.get_response_object(
+            obj={"result": "User deleted"},
+        )
