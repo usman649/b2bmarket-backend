@@ -20,12 +20,12 @@ from apps.product.api.v1.views.categories import (
 )
 from apps.product.api.v1.views.constructors import (
     ConstructorListCreateView,
+    DraftProductDetailView,
+    DraftProductView,
     VariantConstructorCreateView,
 )
 from apps.product.api.v1.views.favourite import FavouriteAPIView
 from apps.product.api.v1.views.products import (
-    DraftProductDetailView,
-    DraftProductView,
     GlobalSearchView,
     ProductDetailUpdateDeleteView,
     ProductDetailView,
@@ -73,24 +73,16 @@ urlpatterns = [
         CategoryPublicBreadcrumbView.as_view(),
         name="public-category-breadcrumb",
     ),
-    # products
+    # products (constructor-based)
     path("", ConstructorListCreateView.as_view(), name="product-list-create"),
     path(
         "<int:id>/",
         ProductDetailUpdateDeleteView.as_view(),
         name="product-detail-update-delete",
     ),
-    path(
-        "public/",
-        ProductTopView.as_view(),
-        name="product-public",
-    ),
-    path(
-        "public/<int:id>/",
-        ProductDetailView.as_view(),
-        name="product-detail",
-    ),
-    # product variants
+    path("public/", ProductTopView.as_view(), name="product-public"),
+    path("public/<int:id>/", ProductDetailView.as_view(), name="product-detail"),
+    # variants (constructor-based)
     path(
         "variants/",
         VariantConstructorCreateView.as_view(),
@@ -101,6 +93,7 @@ urlpatterns = [
         ProductVariantUpdateDeleteDetailView.as_view(),
         name="product-variant-update-delete-detail",
     ),
+    # draft / review
     path("draft/products/", DraftProductView.as_view(), name="draft-products"),
     path(
         "draft/product/<int:id>/",
@@ -110,20 +103,12 @@ urlpatterns = [
     # favourite and cart
     path("favourite/", FavouriteAPIView.as_view(), name="favourite"),
     path("cart/", CartAPIView.as_view(), name="cart"),
-    path(
-        "cart/checkout/",
-        CartCheckoutAPIView.as_view(),
-        name="cart-checkout",
-    ),
+    path("cart/checkout/", CartCheckoutAPIView.as_view(), name="cart-checkout"),
     path(
         "cart/<int:pk>/", CartUpdateDeleteAPIView.as_view(), name="cart-delete-update"
     ),
     # attributes
-    path(
-        "attributes/",
-        AttributeListCreateView.as_view(),
-        name="attributes-list",
-    ),
+    path("attributes/", AttributeListCreateView.as_view(), name="attributes-list"),
     path(
         "attributes/<int:id>/",
         AttributeUpdateDeleteView.as_view(),
@@ -135,16 +120,8 @@ urlpatterns = [
         name="public-categories-attributes",
     ),
     # units
-    path(
-        "units/",
-        UnitListCreateView.as_view(),
-        name="unit-list",
-    ),
-    path(
-        "units/<int:id>/",
-        UnitUpdateDeleteView.as_view(),
-        name="unit-update-delete",
-    ),
+    path("units/", UnitListCreateView.as_view(), name="unit-list"),
+    path("units/<int:id>/", UnitUpdateDeleteView.as_view(), name="unit-update-delete"),
     # attribute values
     path(
         "attributes/values/",
@@ -157,9 +134,5 @@ urlpatterns = [
         name="attribute-values-update-delete",
     ),
     # global search
-    path(
-        "global-search/",
-        GlobalSearchView.as_view(),
-        name="global-search",
-    ),
+    path("global-search/", GlobalSearchView.as_view(), name="global-search"),
 ]

@@ -4,10 +4,7 @@ from apps.authentication.models import User
 from apps.company.models import CompanyMember
 from apps.core.exceptions import ObjectNotFoundException
 from apps.core.services import BaseService
-from apps.product.api.v1.filters.products import (
-    ProductDynamicFilter,
-    ProductFilter,
-)
+from apps.product.api.v1.filters.products import ProductDynamicFilter, ProductFilter
 from apps.product.api.v1.repositories.products import ProductRepository
 from apps.product.api.v1.serializers.products import (
     GlobalSearchSerializer,
@@ -88,17 +85,10 @@ class ProductService(BaseService):
         )
 
     def update_product(self, *args, **kwargs):
-        old_product = self.db.get_product(product_id=kwargs.get("id"))
-        serializer = ProductCreateUpdateSerializer(
-            data=self.request.data,
-            instance=old_product,
-            partial=True,
-            context={"request": self.request},
-        )
-        serializer.is_valid(raise_exception=True)
-        new_product = serializer.save()
-        return self.get_response_object(
-            new_product, ProductListSerializer, context={"request": self.request}
+        from apps.product.api.v1.services.constructors import ConstructorService
+
+        return ConstructorService(request=self.request).update_product_via_constructor(
+            *args, **kwargs
         )
 
     def top_products(self, *args, **kwargs):
@@ -121,7 +111,6 @@ class ProductService(BaseService):
     def global_search(self, *args, **kwargs):
         search = self.request.query_params.get("search")
         items = self.db.get_all_items(search)
-
         return self.get_response_object(
             items,
             GlobalSearchSerializer,

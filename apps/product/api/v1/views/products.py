@@ -3,18 +3,13 @@ from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
-from apps.core.permissions import IsAdminOrSuperAdmin, IsModeratorOrAdmin, IsSeller
-from apps.product.api.v1.serializers.constructors import (
-    ConstructorReviewSerializer,
-    ProductConstructorListSerializer,
-)
+from apps.core.permissions import IsAdminOrSuperAdmin, IsSeller
 from apps.product.api.v1.serializers.products import (
     GlobalSearchSerializer,
     ProductCreateUpdateSerializer,
     ProductDetailSerializer,
     ProductListSerializer,
 )
-from apps.product.api.v1.services.constructors import ConstructorService
 from apps.product.api.v1.services.products import ProductService
 
 
@@ -190,39 +185,6 @@ class ProductDetailView(APIView):
     )
     def get(self, request, *args, **kwargs):
         return ProductService(request=request).get_product(*args, **kwargs)
-
-
-class DraftProductView(APIView):
-    permission_classes = [IsAuthenticated, IsModeratorOrAdmin]
-
-    @swagger_auto_schema(
-        responses={200: ProductConstructorListSerializer},
-        tags=["Product"],
-        operation_description="API to list all pending product "
-        "constructors for review (excludes accepted)",
-    )
-    def get(self, request, *args, **kwargs):
-        return ConstructorService(request=request).list_draft_constructors(
-            *args, **kwargs
-        )
-
-
-class DraftProductDetailView(APIView):
-    permission_classes = [IsAuthenticated, IsModeratorOrAdmin | IsAdminOrSuperAdmin]
-
-    @swagger_auto_schema(
-        request_body=ConstructorReviewSerializer,
-        responses={200: ProductConstructorListSerializer},
-        tags=["Product"],
-        operation_description=(
-            "API for moderator/admin to review a product constructor. "
-            "Update status and moderator_comment. "
-            "If status is set to 'accepted', the constructor is automatically "
-            "converted into a real Product with its variants."
-        ),
-    )
-    def patch(self, request, *args, **kwargs):
-        return ConstructorService(request=request).review_constructor(*args, **kwargs)
 
 
 class GlobalSearchView(APIView):

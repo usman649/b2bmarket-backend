@@ -62,6 +62,12 @@ class ProductConstructorListSerializer(serializers.Serializer):
     updated_at = serializers.DateTimeField()
 
 
+class ConstructorReviewSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductConstructor
+        fields = ("id", "status", "moderator_comment")
+
+
 class _AttributeValueInputSerializer(serializers.Serializer):
     attribute = serializers.IntegerField()
     value = serializers.IntegerField()
@@ -181,11 +187,18 @@ class VariantConstructorCreateUpdateSerializer(serializers.ModelSerializer):
         self._set_characteristics(variant_constructor, characteristics_data)
         return variant_constructor
 
-
-class ConstructorReviewSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = ProductConstructor
-        fields = ("id", "status", "moderator_comment")
+    def update(self, instance, validated_data):
+        attributes_data = validated_data.pop("attributes", [])
+        images_data = validated_data.pop("images", [])
+        characteristics_data = validated_data.pop("characteristics", [])
+        variant_constructor = super().update(instance, validated_data)
+        if attributes_data:
+            self._set_attributes(variant_constructor, attributes_data)
+        if images_data:
+            self._set_images(variant_constructor, images_data)
+        if characteristics_data:
+            self._set_characteristics(variant_constructor, characteristics_data)
+        return variant_constructor
 
 
 class VariantConstructorListSerializer(serializers.Serializer):
