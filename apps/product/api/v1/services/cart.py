@@ -3,7 +3,6 @@ import uuid
 from rest_framework import status
 
 from apps.core.exceptions import (
-    ObjectAlreadyExistsException,
     ObjectIsNotAvailableException,
     ObjectNotFoundException,
 )
@@ -16,6 +15,7 @@ from apps.product.api.v1.serializers.cart import (
     CartListSerializer,
     CartUpdateSerializer,
 )
+from apps.product.models import CartItem
 
 
 class CartService(BaseService):
@@ -36,8 +36,6 @@ class CartService(BaseService):
         quantity = serializer.validated_data.get("quantity")
 
         product_variant = self.db.get_product_variant(product)
-        if not product_variant or quantity > product_variant.stock_quantity:
-            raise ObjectIsNotAvailableException("Object is not available")
 
         if self.request.user.is_authenticated:
             cart = self.db.get_cart(user=self.request.user.id)
@@ -52,21 +50,35 @@ class CartService(BaseService):
             if not cart:
                 cart = self.db.create_cart(session_key=session_key)
 
-        if self.db.cart_product_exists(product=product, cart=cart):
-            raise ObjectAlreadyExistsException("Object already exists")
+        existing_item = CartItem.objects.filter(cart=cart, product=product).first()
 
-        cart_item = self.db.create_cart_item(
-            cart=cart,
-            product=product,
-            quantity=quantity,
-            company=product.owner,
-        )
+        if existing_item:
+            if quantity <= 0:
+                existing_item.delete()
+                cart_item = None
+            else:
+                if not product_variant or quantity > product_variant.stock_quantity:
+                    raise ObjectIsNotAvailableException("Object is not available")
+                existing_item.quantity = quantity
+                existing_item.save(update_fields=["quantity"])
+                cart_item = existing_item
+        else:
+            if quantity <= 0:
+                raise ObjectNotFoundException("Object not found in cart")
+            if not product_variant or quantity > product_variant.stock_quantity:
+                raise ObjectIsNotAvailableException("Object is not available")
+            cart_item = self.db.create_cart_item(
+                cart=cart,
+                product=product,
+                quantity=quantity,
+                company=product.owner,
+            )
 
         response = self.get_response_object(
-            cart_item,
-            CartItemSerializer,
+            cart_item or cart,
+            CartItemSerializer if cart_item else CartListSerializer,
             context={"request": self.request},
-            status_code=status.HTTP_201_CREATED,
+            status_code=status.HTTP_200_OK,
         )
 
         if not self.request.user.is_authenticated:
