@@ -79,7 +79,6 @@ class ProductListSerializer(serializers.Serializer):
     image = serializers.FileField()
     moq = serializers.IntegerField()
     moq_unit = UnitBaseSerialzer()
-    description_moderator = serializers.CharField()
     lead_time_min = serializers.IntegerField()
     lead_time_max = serializers.IntegerField()
     industries = IndustryBaseSerializer(many=True, source="owner.industries")
@@ -138,7 +137,7 @@ class ProductSerializer(serializers.Serializer):
 class DraftProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
-        fields = ("id", "description_moderator", "status")
+        fields = ("id",)
 
 
 class GlobalSearchSerializer(serializers.Serializer):

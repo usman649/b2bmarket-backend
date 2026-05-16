@@ -198,6 +198,9 @@ class Attribute(CreatedUpdatedAbstractModel):
     is_filterable = models.BooleanField(
         default=True,
     )
+    color = models.FileField(
+        upload_to="products/attributes/colors/", null=True, blank=True
+    )
 
     class Meta:
         verbose_name = "Attribute"
