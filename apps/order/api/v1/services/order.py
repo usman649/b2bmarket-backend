@@ -1,5 +1,8 @@
 from rest_framework import status
 
+from apps.authentication.models import User
+from apps.chat.models import Conversation, Message
+from apps.company.models import CompanyMember
 from apps.core.exceptions import ObjectNotFoundException, PermissionDeniedException
 from apps.core.services import BaseService
 from apps.order.api.v1.repositories.order import OrderRepository
@@ -8,12 +11,32 @@ from apps.order.api.v1.serializers.order import (
     OrderListSerializer,
 )
 from apps.order.models import Order
+from apps.product.models import Product, Variant
 
 
 class OrderService(BaseService):
     def __init__(self, request):
         super().__init__(request)
         self.db = OrderRepository()
+
+    def _detect_order_type(self, items_data):
+        variant_ids = [item.get("product_variant") for item in items_data if item.get("product_variant")]
+        if not variant_ids:
+            return Order.OrderType.READY
+        product_types = set(
+            Variant.objects.filter(id__in=variant_ids)
+            .values_list("product__product_type", flat=True)
+            .distinct()
+        )
+        if not product_types:
+            return Order.OrderType.READY
+        if product_types == {Product.ProductType.READY}:
+            return Order.OrderType.READY
+        if product_types == {Product.ProductType.MADE_TO_ORDER}:
+            return Order.OrderType.RFQ
+        if product_types == {Product.ProductType.BOTH}:
+            return Order.OrderType.READY
+        return Order.OrderType.BOTH
 
     def get_all_orders(self):
         user = self.request.user
@@ -35,7 +58,11 @@ class OrderService(BaseService):
     def create_order(self):
         serializer = OrderCreateUpdateSerializer(data=self.request.data)
         serializer.is_valid(raise_exception=True)
-        order = self.db.create(self.request.user, serializer.validated_data)
+        validated_data = serializer.validated_data
+        if "order_type" not in validated_data:
+            validated_data["order_type"] = self._detect_order_type(validated_data.get("items", []))
+        order = self.db.create(self.request.user, validated_data)
+        self._create_order_conversation(order)
         return self.get_response(
             order,
             OrderListSerializer,
@@ -43,8 +70,41 @@ class OrderService(BaseService):
             status_code=status.HTTP_201_CREATED,
         )
 
-    def update_order(self, pk):
+    def _create_order_conversation(self, order):
+        seller = (
+            CompanyMember.objects.filter(company=order.company, user__role=User.Roles.SELLER)
+            .select_related("user")
+            .first()
+        )
+        conversation, created = Conversation.objects.get_or_create(
+            order=order,
+            defaults={
+                "type": Conversation.Type.ORDER,
+                "buyer": order.buyer,
+                "seller": seller.user if seller else None,
+            },
+        )
+        if created:
+            msg = f"Order #{order.id} has been created."
+            if order.order_type == Order.OrderType.RFQ:
+                msg += " Start negotiating!"
+            Message.objects.create(
+                conversation=conversation,
+                sender=order.buyer,
+                system_message={
+                    "type": "order_created",
+                    "order_id": order.id,
+                    "order_type": order.order_type,
+                    "message": msg,
+                },
+            )
+
+    def update_order(self, pk, partial=True):
         order = self.db.get_by_id(pk)
+        if not order:
+            raise ObjectNotFoundException(
+                message="Order not found", message_key="order_not_found"
+            )
         data = self.request.data
         is_negotiation = order.status == Order.OrderStatus.NEGOTIATION
 
@@ -55,7 +115,7 @@ class OrderService(BaseService):
                     message="You can change the status only."
                 )
 
-        serializer = OrderCreateUpdateSerializer(data=data, partial=True)
+        serializer = OrderCreateUpdateSerializer(data=data, partial=partial)
         serializer.is_valid(raise_exception=True)
         validated_data = serializer.validated_data
 
@@ -67,3 +127,12 @@ class OrderService(BaseService):
         return self.get_response(
             order, OrderListSerializer, context={"request": self.request}
         )
+
+    def delete_order(self, pk):
+        order = self.db.get_by_id(pk)
+        if not order:
+            raise ObjectNotFoundException(
+                message="Order not found", message_key="order_not_found"
+            )
+        self.db.delete(pk)
+        return self.get_response_object(status_code=status.HTTP_204_NO_CONTENT)

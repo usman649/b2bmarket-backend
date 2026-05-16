@@ -37,7 +37,7 @@ class OrderListView(APIView):
             openapi.Parameter(
                 "order_type",
                 openapi.IN_QUERY,
-                description="Filter by type (ready, rfq)",
+                description="Filter by type (ready, rfq, both)",
                 type=openapi.TYPE_STRING,
             ),
         ],
@@ -57,8 +57,10 @@ class OrderListView(APIView):
 
 class OrderDetailView(APIView):
     def get_permissions(self):
-        if self.request.method == "PATCH":
+        if self.request.method in ("PATCH", "PUT"):
             return [IsAuthenticated(), (IsSeller | IsAdminOrSuperAdmin)()]
+        elif self.request.method == "DELETE":
+            return [IsAuthenticated(), IsAdminOrSuperAdmin()]
         return [IsAuthenticated(), IsAdminOrSuperAdmin()]
 
     @swagger_auto_schema(
@@ -73,7 +75,24 @@ class OrderDetailView(APIView):
         responses={200: OrderListSerializer},
         request_body=OrderCreateUpdateSerializer,
         tags=["Order"],
-        operation_description="API to update a specific order",
+        operation_description="API to partially update a specific order",
     )
     def patch(self, request, pk):
-        return OrderService(request=request).update_order(pk)
+        return OrderService(request=request).update_order(pk, partial=True)
+
+    @swagger_auto_schema(
+        responses={200: OrderListSerializer},
+        request_body=OrderCreateUpdateSerializer,
+        tags=["Order"],
+        operation_description="API to fully update a specific order",
+    )
+    def put(self, request, pk):
+        return OrderService(request=request).update_order(pk, partial=False)
+
+    @swagger_auto_schema(
+        responses={204: "No Content"},
+        tags=["Order"],
+        operation_description="API to delete a specific order",
+    )
+    def delete(self, request, pk):
+        return OrderService(request=request).delete_order(pk)

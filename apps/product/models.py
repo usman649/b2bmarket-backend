@@ -274,7 +274,7 @@ class Favourite(CreatedUpdatedAbstractModel):
             ),
             models.UniqueConstraint(
                 fields=["session_key", "product"],
-                condition=models.Q(session_key__isnull=False),
+                condition=~models.Q(session_key=""),
                 name="unique_session_product",
             ),
         ]

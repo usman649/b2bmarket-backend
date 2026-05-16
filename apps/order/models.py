@@ -9,6 +9,7 @@ class Order(CreatedUpdatedAbstractModel):
     class OrderType(models.TextChoices):
         READY = "ready", _("Ready")
         RFQ = "rfq", _("RFQ")
+        BOTH = "both", _("Both")
 
     class OrderStatus(models.TextChoices):
         NEW = "new", _("New")
@@ -31,6 +32,7 @@ class Order(CreatedUpdatedAbstractModel):
     status = models.CharField(
         max_length=20, choices=OrderStatus.choices, default=OrderStatus.NEW
     )
+    budget = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
     deadline = models.DateTimeField(null=True, blank=True)
 
     class Meta:
