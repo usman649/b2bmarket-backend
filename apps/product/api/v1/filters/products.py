@@ -62,6 +62,7 @@ class ProductDynamicFilter(django_filters.FilterSet):
         field_name="product_variants__product_attribute_values__attribute_value_id",
         method="filter_by_attribute_values",
     )
+    company = django_filters.CharFilter(field_name="owner")
 
     def search_filter(self, queryset, name, value):
         return queryset.filter(
