@@ -85,7 +85,6 @@ class ProductListSerializer(serializers.Serializer):
     variants = serializers.IntegerField(source="product_variants.count")
     company = CompanySerializer(source="owner")
     image = serializers.FileField()
-    status = serializers.CharField()
     updated_at = serializers.DateTimeField()
     created_at = serializers.DateTimeField()
 
