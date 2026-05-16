@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.company.api.v1.serializers.companies import CompanySerializer
+from apps.company.models import Company
 from apps.product.api.v1.serializers.categories import CategoryListSerializer
 from apps.product.models import (
     Attribute,
@@ -90,10 +91,15 @@ class ProductListSerializer(serializers.Serializer):
 
 
 class ProductCreateUpdateSerializer(serializers.ModelSerializer):
+    owner = serializers.PrimaryKeyRelatedField(
+        queryset=Company.objects.all(), required=False, allow_null=True
+    )
+
     class Meta:
         model = Product
         fields = (
             "id",
+            "owner",
             "name_uz",
             "name_ru",
             "name_en",

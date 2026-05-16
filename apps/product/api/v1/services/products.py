@@ -49,18 +49,28 @@ class ProductService(BaseService):
         )
 
     def create_product(self, *args, **kwargs):
-        membership = (
-            CompanyMember.objects.select_related("company")
-            .filter(user=self.request.user)
-            .first()
-        )
-        if not membership:
-            raise ObjectNotFoundException(message="No company related to this user")
         serializer = ProductCreateUpdateSerializer(
             data=self.request.data, context={"request": self.request}
         )
         serializer.is_valid(raise_exception=True)
-        product = serializer.save(owner=membership.company)
+
+        user = self.request.user
+        owner = serializer.validated_data.pop("owner", None)
+
+        if user.role in (User.Roles.ADMIN, User.Roles.SUPER_ADMIN):
+            if not owner:
+                raise ObjectNotFoundException(message="Owner company is required")
+        else:
+            membership = (
+                CompanyMember.objects.select_related("company")
+                .filter(user=user)
+                .first()
+            )
+            if not membership:
+                raise ObjectNotFoundException(message="No company related to this user")
+            owner = membership.company
+
+        product = serializer.save(owner=owner)
         return self.get_response_object(
             product, ProductListSerializer, context={"request": self.request}
         )
