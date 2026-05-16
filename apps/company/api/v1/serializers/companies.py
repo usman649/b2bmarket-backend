@@ -26,6 +26,7 @@ class CompanyListSerializer(serializers.Serializer):
     region = RegionListSerializer(read_only=True)
     industries = IndustryListSerializer(read_only=True, many=True)
     status = serializers.CharField()
+    description_moderator = serializers.CharField()
 
     contacts = serializers.SerializerMethodField()
     order_counts = serializers.IntegerField(read_only=True)
@@ -240,7 +241,7 @@ class CompanyUpdateSerializer(serializers.ModelSerializer):
 class DraftCompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = Company
-        fields = ("id", "status")
+        fields = ("id", "status", "description_moderator")
 
 
 class CompanySerializer(serializers.Serializer):
