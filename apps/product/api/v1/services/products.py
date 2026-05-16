@@ -10,7 +10,6 @@ from apps.product.api.v1.filters.products import (
 )
 from apps.product.api.v1.repositories.products import ProductRepository
 from apps.product.api.v1.serializers.products import (
-    DraftProductSerializer,
     GlobalSearchSerializer,
     ProductCreateUpdateSerializer,
     ProductDetailSerializer,
@@ -117,33 +116,6 @@ class ProductService(BaseService):
         product = self.db.get_product(product_id=kwargs.get("id"))
         return self.get_response_object(
             product, ProductDetailSerializer, context={"request": self.request}
-        )
-
-    def get_draft_products(self, *args, **kwargs):
-        unfiltered_products = self.db.get_products()
-        filtered_products = ProductFilter(
-            data=self.request.query_params,
-            queryset=unfiltered_products,
-            request=self.request,
-        ).qs
-        return self.get_paginated_response(
-            filtered_products,
-            ProductListSerializer,
-            context={"request": self.request},
-        )
-
-    def update_draft_product(self, *args, **kwargs):
-        product = self.db.get_draft_product(product_id=kwargs.get("id"))
-        serializer = DraftProductSerializer(
-            data=self.request.data,
-            instance=product,
-            partial=True,
-            context={"request": self.request},
-        )
-        serializer.is_valid(raise_exception=True)
-        new_product = serializer.save()
-        return self.get_response_object(
-            new_product, DraftProductSerializer, context={"request": self.request}
         )
 
     def global_search(self, *args, **kwargs):

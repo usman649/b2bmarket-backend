@@ -18,14 +18,18 @@ from apps.product.api.v1.views.categories import (
     CategoryPublicBreadcrumbView,
     CategoryPublicDetailView,
 )
+from apps.product.api.v1.views.constructors import (
+    ConstructorListCreateView,
+    VariantConstructorCreateView,
+)
 from apps.product.api.v1.views.favourite import FavouriteAPIView
 from apps.product.api.v1.views.products import (
     DraftProductDetailView,
     DraftProductView,
     GlobalSearchView,
     ProductDetailUpdateDeleteView,
-    ProductListCreateView,
-    ProductTopView, ProductDetailView,
+    ProductDetailView,
+    ProductTopView,
 )
 from apps.product.api.v1.views.units import (
     UnitListCreateView,
@@ -35,10 +39,7 @@ from apps.product.api.v1.views.values import (
     AttributeValueListCreateView,
     AttributeValueUpdateDeleteView,
 )
-from apps.product.api.v1.views.variants import (
-    ProductVariantCreateView,
-    ProductVariantUpdateDeleteDetailView,
-)
+from apps.product.api.v1.views.variants import ProductVariantUpdateDeleteDetailView
 
 urlpatterns = [
     # categories
@@ -73,7 +74,7 @@ urlpatterns = [
         name="public-category-breadcrumb",
     ),
     # products
-    path("", ProductListCreateView.as_view(), name="product-list-create"),
+    path("", ConstructorListCreateView.as_view(), name="product-list-create"),
     path(
         "<int:id>/",
         ProductDetailUpdateDeleteView.as_view(),
@@ -92,7 +93,7 @@ urlpatterns = [
     # product variants
     path(
         "variants/",
-        ProductVariantCreateView.as_view(),
+        VariantConstructorCreateView.as_view(),
         name="product-variant-create",
     ),
     path(

@@ -1,0 +1,208 @@
+from rest_framework import serializers
+
+from apps.company.models import Company
+from apps.core.exceptions import ObjectNotFoundException
+from apps.product.models import (
+    Attribute,
+    AttributeValue,
+    CharacteristicConstructor,
+    Product,
+    ProductAttributeValueConstructor,
+    ProductConstructor,
+    VariantConstructor,
+    VariantMediaConstructor,
+)
+
+
+class ProductConstructorCreateUpdateSerializer(serializers.ModelSerializer):
+    owner = serializers.PrimaryKeyRelatedField(
+        queryset=Company.objects.all(), required=False, allow_null=True
+    )
+
+    class Meta:
+        model = ProductConstructor
+        fields = (
+            "id",
+            "owner",
+            "name_uz",
+            "name_ru",
+            "name_en",
+            "category",
+            "sku",
+            "image",
+            "product_type",
+            "price_type",
+            "price_min",
+            "price_max",
+            "moq",
+            "moq_unit",
+            "lead_time_min",
+            "lead_time_max",
+            "is_active",
+        )
+
+
+class ProductConstructorListSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    sku = serializers.CharField()
+    status = serializers.CharField()
+    product_type = serializers.ChoiceField(choices=Product.ProductType.choices)
+    price_type = serializers.ChoiceField(choices=Product.PriceType.choices)
+    price_min = serializers.DecimalField(max_digits=55, decimal_places=2)
+    price_max = serializers.DecimalField(max_digits=55, decimal_places=2)
+    image = serializers.FileField()
+    moq = serializers.IntegerField()
+    moq_unit = serializers.IntegerField(source="moq_unit_id")
+    lead_time_min = serializers.IntegerField()
+    lead_time_max = serializers.IntegerField()
+    moderator_comment = serializers.CharField()
+    original_product = serializers.IntegerField(source="original_product_id")
+    created_at = serializers.DateTimeField()
+    updated_at = serializers.DateTimeField()
+
+
+class _AttributeValueInputSerializer(serializers.Serializer):
+    attribute = serializers.IntegerField()
+    value = serializers.IntegerField()
+
+
+class _CharacteristicInputSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    value = serializers.CharField()
+
+
+class _CharacteristicConstructorOutputSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    value = serializers.CharField()
+
+
+class _VariantMediaConstructorOutputSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    file = serializers.FileField()
+    media_type = serializers.CharField()
+
+
+class _AttributeConstructorOutputSerializer(serializers.Serializer):
+    attribute = serializers.IntegerField(source="attribute_id")
+    attribute_value = serializers.IntegerField(source="attribute_value_id")
+
+
+class VariantConstructorCreateUpdateSerializer(serializers.ModelSerializer):
+    attributes = _AttributeValueInputSerializer(
+        many=True, write_only=True, required=False
+    )
+    images = serializers.ListField(
+        child=serializers.FileField(), required=False, write_only=True
+    )
+    characteristics = _CharacteristicInputSerializer(
+        many=True, write_only=True, required=False
+    )
+
+    class Meta:
+        model = VariantConstructor
+        fields = (
+            "id",
+            "product_constructor",
+            "description_uz",
+            "description_ru",
+            "description_en",
+            "sku_variant",
+            "price_override",
+            "moq_override",
+            "stock_quantity",
+            "attributes",
+            "images",
+            "characteristics",
+            "is_active",
+        )
+
+    def _set_attributes(self, variant_constructor, attributes_data):
+        ProductAttributeValueConstructor.objects.filter(
+            variant_constructor=variant_constructor
+        ).delete()
+        items = []
+        for item in attributes_data:
+            attribute = Attribute.objects.filter(id=item["attribute"]).first()
+            if not attribute:
+                raise ObjectNotFoundException(
+                    message="Attribute not found", message_key="attribute_not_found"
+                )
+            value = AttributeValue.objects.filter(id=item["value"]).first()
+            if not value:
+                raise ObjectNotFoundException(
+                    message="Attribute value not found",
+                    message_key="attribute_value_not_found",
+                )
+            items.append(
+                ProductAttributeValueConstructor(
+                    variant_constructor=variant_constructor,
+                    attribute=attribute,
+                    attribute_value=value,
+                )
+            )
+        ProductAttributeValueConstructor.objects.bulk_create(items)
+
+    def _set_images(self, variant_constructor, images_data):
+        user = self.context["request"].user
+        variant_constructor.variant_media_constructors.all().delete()
+        VariantMediaConstructor.objects.bulk_create(
+            [
+                VariantMediaConstructor(
+                    user=user,
+                    variant_constructor=variant_constructor,
+                    file=image,
+                )
+                for image in images_data
+            ]
+        )
+
+    def _set_characteristics(self, variant_constructor, characteristics_data):
+        CharacteristicConstructor.objects.filter(
+            variant_constructor=variant_constructor
+        ).delete()
+        CharacteristicConstructor.objects.bulk_create(
+            [
+                CharacteristicConstructor(
+                    variant_constructor=variant_constructor, **item
+                )
+                for item in characteristics_data
+            ]
+        )
+
+    def create(self, validated_data):
+        attributes_data = validated_data.pop("attributes", [])
+        images_data = validated_data.pop("images", [])
+        characteristics_data = validated_data.pop("characteristics", [])
+        variant_constructor = super().create(validated_data)
+        self._set_attributes(variant_constructor, attributes_data)
+        self._set_images(variant_constructor, images_data)
+        self._set_characteristics(variant_constructor, characteristics_data)
+        return variant_constructor
+
+
+class ConstructorReviewSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductConstructor
+        fields = ("id", "status", "moderator_comment")
+
+
+class VariantConstructorListSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    product_constructor = serializers.IntegerField(source="product_constructor_id")
+    description = serializers.CharField()
+    sku_variant = serializers.CharField()
+    price_override = serializers.DecimalField(max_digits=14, decimal_places=2)
+    moq_override = serializers.IntegerField()
+    stock_quantity = serializers.IntegerField()
+    is_active = serializers.BooleanField()
+    characteristics = _CharacteristicConstructorOutputSerializer(
+        many=True, source="characteristic_constructors"
+    )
+    medias = _VariantMediaConstructorOutputSerializer(
+        many=True, source="variant_media_constructors"
+    )
+    attributes = _AttributeConstructorOutputSerializer(
+        many=True, source="attribute_value_constructors"
+    )
