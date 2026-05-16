@@ -102,13 +102,13 @@ class CartRepository:
 
         items = (
             CartItem.objects.filter(**filters)
-            .select_related("product", "company", "product__owner")
+            .select_related("product", "company", "product__product__owner")
             .all()
         )
 
         grouped = {}
         for item in items:
-            company = item.company or item.product.owner
+            company = item.company or item.product.product.owner
             if company not in grouped:
                 grouped[company] = []
             grouped[company].append(item)

@@ -11,6 +11,7 @@ from apps.order.api.v1.repositories.order import OrderRepository
 from apps.product.api.v1.repositories.cart import CartRepository
 from apps.product.api.v1.serializers.cart import (
     CartCreateSerializer,
+    CartGroupSerializer,
     CartItemSerializer,
     CartListSerializer,
     CartUpdateSerializer,
@@ -32,10 +33,8 @@ class CartService(BaseService):
         )
         serializer.is_valid(raise_exception=True)
 
-        product = serializer.validated_data.get("product")
+        product_variant = serializer.validated_data.get("product")  # already a Variant
         quantity = serializer.validated_data.get("quantity")
-
-        product_variant = self.db.get_product_variant(product)
 
         if self.request.user.is_authenticated:
             cart = self.db.get_cart(user=self.request.user.id)
@@ -50,7 +49,9 @@ class CartService(BaseService):
             if not cart:
                 cart = self.db.create_cart(session_key=session_key)
 
-        existing_item = CartItem.objects.filter(cart=cart, product=product).first()
+        existing_item = CartItem.objects.filter(
+            cart=cart, product=product_variant
+        ).first()
 
         if existing_item:
             if quantity <= 0:
@@ -69,9 +70,9 @@ class CartService(BaseService):
                 raise ObjectIsNotAvailableException("Object is not available")
             cart_item = self.db.create_cart_item(
                 cart=cart,
-                product=product,
+                product=product_variant,
                 quantity=quantity,
-                company=product.owner,
+                company=product_variant.product.owner,
             )
 
         response = self.get_response_object(
@@ -94,15 +95,20 @@ class CartService(BaseService):
 
     def get(self, *args, **kwargs):
         if self.request.user.is_authenticated:
-            cart = self.db.get_cart(user=self.request.user)
+            grouped = self.db.get_cart_items_grouped_by_company(user=self.request.user)
         else:
             session_key = self.request.COOKIES.get("sessionid")
-            cart = self.db.get_cart(session_key=session_key)
+            grouped = self.db.get_cart_items_grouped_by_company(session_key=session_key)
 
-        return self.get_response_object(
-            cart,
-            CartListSerializer,
+        groups_list = [
+            {"company": company, "items": items} for company, items in grouped.items()
+        ]
+
+        return self.get_response(
+            groups_list,
+            CartGroupSerializer,
             context={"request": self.request},
+            many=True,
             status_code=status.HTTP_200_OK,
         )
 
@@ -164,9 +170,7 @@ class CartService(BaseService):
         )
 
     def checkout(self, *args, **kwargs):
-        grouped = self.db.get_cart_items_grouped_by_company(
-            user=self.request.user
-        )
+        grouped = self.db.get_cart_items_grouped_by_company(user=self.request.user)
 
         if not grouped:
             raise ObjectNotFoundException("Cart is empty")

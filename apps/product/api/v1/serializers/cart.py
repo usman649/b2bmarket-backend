@@ -15,12 +15,30 @@ class CartUpdateSerializer(serializers.Serializer):
     quantity = serializers.IntegerField()
 
 
+class CartVariantSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    sku_variant = serializers.CharField()
+    description = serializers.CharField()
+    price_override = serializers.DecimalField(
+        max_digits=14, decimal_places=2, allow_null=True
+    )
+    moq_override = serializers.IntegerField()
+    stock_quantity = serializers.IntegerField()
+    is_active = serializers.BooleanField()
+
+
 class CartItemSerializer(serializers.ModelSerializer):
-    product = ProductListSerializer(read_only=True)
+    product = ProductListSerializer(read_only=True, source="product.product")
+    variant = CartVariantSerializer(read_only=True, source="product")
 
     class Meta:
         model = CartItem
-        fields = ("id", "product", "quantity", "company")
+        fields = ("id", "product", "variant", "quantity", "company")
+
+
+class CartGroupSerializer(serializers.Serializer):
+    company = CompanyListSerializer(allow_null=True)
+    items = CartItemSerializer(many=True)
 
 
 class CartListSerializer(serializers.ModelSerializer):
@@ -32,20 +50,24 @@ class CartListSerializer(serializers.ModelSerializer):
 
     def get_groups(self, obj):
         items = obj.cartitem_set.select_related(
-            "product", "company", "product__owner"
+            "product", "company", "product__product__owner"
         ).all()
         grouped = {}
         for item in items:
-            company = item.company or item.product.owner if item.product else None
+            company = item.company or (
+                item.product.product.owner if item.product else None
+            )
             if company not in grouped:
                 grouped[company] = []
             grouped[company].append(item)
 
         groups_data = []
         for company, company_items in grouped.items():
-            company_serializer = CompanyListSerializer(
-                company, context=self.context
-            ) if company else None
+            company_serializer = (
+                CompanyListSerializer(company, context=self.context)
+                if company
+                else None
+            )
             items_serializer = CartItemSerializer(
                 company_items, many=True, context=self.context
             )
@@ -67,20 +89,24 @@ class CartSerializer(serializers.ModelSerializer):
 
     def get_groups(self, obj):
         items = obj.cartitem_set.select_related(
-            "product", "company", "product__owner"
+            "product", "company", "product__product__owner"
         ).all()
         grouped = {}
         for item in items:
-            company = item.company or item.product.owner if item.product else None
+            company = item.company or (
+                item.product.product.owner if item.product else None
+            )
             if company not in grouped:
                 grouped[company] = []
             grouped[company].append(item)
 
         groups_data = []
         for company, company_items in grouped.items():
-            company_serializer = CompanyListSerializer(
-                company, context=self.context
-            ) if company else None
+            company_serializer = (
+                CompanyListSerializer(company, context=self.context)
+                if company
+                else None
+            )
             items_serializer = CartItemSerializer(
                 company_items, many=True, context=self.context
             )
