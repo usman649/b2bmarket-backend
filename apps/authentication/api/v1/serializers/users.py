@@ -101,6 +101,7 @@ class UsersSerializers(serializers.Serializer):
     email = serializers.EmailField()
     phone_number = serializers.CharField()
     role = serializers.ChoiceField(choices=User.Roles.choices)
+    password = serializers.CharField(write_only=True, required=True)
     is_verified = serializers.BooleanField(required=False)
     is_active = serializers.BooleanField(required=False)
     is_staff = serializers.BooleanField(required=False)
@@ -110,4 +111,4 @@ class UsersSerializers(serializers.Serializer):
 class UserUpdateSerializers(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ('id', 'full_name', 'email', 'phone_number', 'role', 'is_verified', 'is_active', 'is_staff', 'is_blocked', 'block_reason')
+        fields = ('id', 'full_name', 'email', 'phone_number', 'role', 'password', 'is_verified', 'is_active', 'is_staff', 'is_blocked', 'block_reason')

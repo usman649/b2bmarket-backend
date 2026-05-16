@@ -128,3 +128,12 @@ class UsersDetailView(APIView):
     )
     def patch(self, request, *args, **kwargs):
         return UserService(request=request).user_update(*args, **kwargs)
+
+    @swagger_auto_schema(
+        responses={200: UsersSerializers},
+        tags=["User"],
+        operation_description="User delete",
+    )
+
+    def delete(self, request, *args, **kwargs):
+        return UserService(request=request).user_delete(*args, **kwargs)

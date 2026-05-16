@@ -5,8 +5,6 @@ from apps.core.exceptions import ObjectNotFoundException
 class UserRepository:
     def get_users(self):
         users = User.objects.all()
-        if not users:
-            return []
         return users
 
     def get_user(self, user_id):

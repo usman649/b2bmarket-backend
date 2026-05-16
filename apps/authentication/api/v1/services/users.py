@@ -14,7 +14,7 @@ from apps.authentication.api.v1.utils.otp import send_verification_email
 from apps.authentication.models import User
 from apps.core.exceptions import (
     InvalidAuthCredentialsException,
-    UserAlreadyExistsException, ValidationError,
+    UserAlreadyExistsException, ValidationError, PermissionDeniedException,
 )
 from apps.core.services import BaseService
 from apps.product.utils import merge_session_to_db, merge_session_to_db_cart
@@ -175,6 +175,9 @@ class UserService(BaseService):
 
     def user_update(self, *args, **kwargs):
         user = self.db.get_user(user_id=kwargs.get("pk"))
+        if user.role in [User.Roles.ADMIN, User.Roles.SUPER_ADMIN]:
+            raise PermissionDeniedException()
+
         serializer = UserUpdateSerializers(
             instance=user,
             data=self.request.data,
@@ -188,4 +191,13 @@ class UserService(BaseService):
             serializer.instance,
             UsersSerializers,
             context={"request": self.request},
+        )
+
+    def user_delete(self, *args, **kwargs):
+        user = self.db.get_user(user_id=kwargs.get("pk"))
+        if user.role in [User.Roles.ADMIN, User.Roles.SUPER_ADMIN]:
+            raise PermissionDeniedException()
+        user.delete()
+        return self.get_response_object(
+            obj={"result": "User deleted"},
         )
