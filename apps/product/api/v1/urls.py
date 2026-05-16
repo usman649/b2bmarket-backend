@@ -115,9 +115,9 @@ urlpatterns = [
         name="attribute-update-delete",
     ),
     path(
-        "public/categories/<int:id>/attributes/",
+        "public/filter/",
         CategoryFilterableAttributesView.as_view(),
-        name="public-categories-attributes",
+        name="public-filter",
     ),
     # units
     path("units/", UnitListCreateView.as_view(), name="unit-list"),

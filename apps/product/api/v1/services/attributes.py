@@ -1,4 +1,5 @@
 from rest_framework import status
+from rest_framework.response import Response
 
 from apps.core.services import BaseService
 from apps.product.api.v1.filters.attributes import AttributeFilter
@@ -69,11 +70,17 @@ class AttributeService(BaseService):
         )
 
     def get_filterable_attributes(self, *args, **kwargs):
-        category_id = kwargs.get("id")
+        category_id = self.request.query_params.get("category")
+        category_id = int(category_id) if category_id else None
         attributes = self.db.get_filterable_attributes(category_id)
-        return self.get_response(
-            attributes,
-            AttributeFilterSerializer,
-            many=True,
-            context={"request": self.request},
+        price_min, price_max = self.db.get_price_range(category_id)
+        attributes_data = AttributeFilterSerializer(
+            attributes, many=True, context={"request": self.request}
+        ).data
+        return Response(
+            {
+                "price_min": price_min,
+                "price_max": price_max,
+                "attributes": attributes_data,
+            }
         )
