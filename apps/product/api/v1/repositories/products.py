@@ -20,7 +20,6 @@ class ProductRepository:
 
     def get_draft_product(self, product_id):
         product = Product.objects.filter(
-            status=Product.ProductStatus.DRAFT,
             id=product_id,
         ).first()
         if not product:
