@@ -34,27 +34,27 @@ class BuyerService(BaseService):
 
         data = [
             {
-                "status": "New",
+                "status": "new",
                 "count": stats["new"],
             },
             {
-                "status": "Pending",
+                "status": "pending",
                 "count": stats["pending"],
             },
             {
-                "status": "Negotiation",
+                "status": "negotiation",
                 "count": stats["negotiation"],
             },
             {
-                "status": "Accepted",
+                "status": "accepted",
                 "count": stats["accepted"],
             },
             {
-                "status": "Rejected",
+                "status": "rejected",
                 "count": stats["rejected"],
             },
             {
-                "status": "Closed",
+                "status": "closed",
                 "count": stats["closed"],
             },
         ]
@@ -66,11 +66,11 @@ class BuyerService(BaseService):
 
         data = [
             {
-                "type": "Ready",
+                "type": "ready",
                 "count": stats["ready"],
             },
             {
-                "type": "RFQ",
+                "type": "rfq",
                 "count": stats["rfq"],
             },
         ]
