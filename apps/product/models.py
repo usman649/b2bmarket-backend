@@ -471,7 +471,7 @@ class Cart(CreatedUpdatedAbstractModel):
 class CartItem(CreatedUpdatedAbstractModel):
     cart = models.ForeignKey("Cart", on_delete=models.CASCADE)
     product = models.ForeignKey(
-        "Product",
+        "product.Variant",
         on_delete=models.CASCADE,
         related_name="cart_product",
         blank=True,
