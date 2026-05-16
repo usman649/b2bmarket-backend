@@ -1,6 +1,13 @@
 from modeltranslation.translator import TranslationOptions, translator
 
-from apps.product.models import Attribute, Category, Product, Variant
+from apps.product.models import (
+    Attribute,
+    Category,
+    Product,
+    ProductConstructor,
+    Variant,
+    VariantConstructor,
+)
 
 
 class CategoryTranslationOptions(TranslationOptions):
@@ -29,3 +36,17 @@ class AttributeTranslationOptions(TranslationOptions):
 
 
 translator.register(Attribute, AttributeTranslationOptions)
+
+
+class ProductConstructorTranslationOptions(TranslationOptions):
+    fields = ("name",)
+
+
+translator.register(ProductConstructor, ProductConstructorTranslationOptions)
+
+
+class VariantConstructorTranslationOptions(TranslationOptions):
+    fields = ("description",)
+
+
+translator.register(VariantConstructor, VariantConstructorTranslationOptions)

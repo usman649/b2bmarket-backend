@@ -164,6 +164,12 @@ class ProductTopView(APIView):
                 type=openapi.TYPE_ARRAY,
                 items=openapi.Items(type=openapi.TYPE_INTEGER),
             ),
+            openapi.Parameter(
+                name="company",
+                in_=openapi.IN_QUERY,
+                description="Filter products by company ID",
+                type=openapi.TYPE_INTEGER,
+            )
         ],
     )
     def get(self, request, *args, **kwargs):

@@ -60,12 +60,6 @@ class Product(CreatedUpdatedAbstractModel):
         RANGE = "range", _("Range")  # Narx diapazoni
         ON_REQUEST = "on_request", _("On request")  # Narx so'rov bo'yicha
 
-    class ProductStatus(models.TextChoices):
-        DRAFT = "draft", _("Draft")
-        ACTIVE = "active", _("Active")
-        INACTIVE = "inactive", _("Inactive")
-        BLOCKED = "blocked", _("Blocked")
-
     name = models.CharField(max_length=255)
     owner = models.ForeignKey(
         "company.Company", on_delete=models.CASCADE, related_name="owner_products"
@@ -108,15 +102,6 @@ class Product(CreatedUpdatedAbstractModel):
     lead_time_max = models.PositiveSmallIntegerField(
         blank=True, default=0
     )  # Ishlab chiqarish muddati max (kun)
-    status = models.CharField(
-        max_length=20,
-        choices=ProductStatus.choices,
-        default=ProductStatus.DRAFT,
-    )
-    description_moderator = models.TextField(
-        blank=True,
-        null=True,
-    ) # moderator nima uchun statusni tanlaganini yozishi uchun description
 
     class Meta:
         verbose_name = "Product"
@@ -227,6 +212,9 @@ class AttributeValue(CreatedUpdatedAbstractModel):
         "product.Attribute", on_delete=models.CASCADE, related_name="attribute_values"
     )
     value = models.CharField(max_length=255)
+    image = models.FileField(
+        upload_to="products/attribute_values/images/", null=True, blank=True
+    )
 
     class Meta:
         verbose_name = "Attribute value"
@@ -296,6 +284,174 @@ class Favourite(CreatedUpdatedAbstractModel):
         ordering = ("-created_at",)
 
 
+class ProductConstructor(CreatedUpdatedAbstractModel):
+    class Status(models.TextChoices):
+        DRAFT = "draft", _("Draft")
+        REVIEWING = "reviewing", _("Reviewing")
+        RETURNED_FOR_CORRECTION = (
+            "returned_for_correction",
+            _("Returned for correction"),
+        )
+        ACCEPTED = "accepted", _("Accepted")
+
+    name = models.CharField(max_length=255)
+    owner = models.ForeignKey(
+        "company.Company",
+        on_delete=models.CASCADE,
+        related_name="owner_product_constructors",
+    )
+    category = models.ForeignKey(
+        "product.Category",
+        on_delete=models.CASCADE,
+        related_name="category_product_constructors",
+        null=True,
+    )
+    sku = models.CharField(max_length=255)
+    image = models.FileField(
+        upload_to="product_constructors/files/", null=True, blank=True
+    )
+    product_type = models.CharField(
+        max_length=20,
+        choices=Product.ProductType.choices,
+        default=Product.ProductType.READY,
+    )
+    price_type = models.CharField(
+        max_length=20,
+        choices=Product.PriceType.choices,
+        default=Product.PriceType.ON_REQUEST,
+    )
+    price_min = models.DecimalField(
+        max_digits=55, decimal_places=2, blank=True, default=0
+    )
+    price_max = models.DecimalField(
+        max_digits=55, decimal_places=2, blank=True, default=0
+    )
+    is_active = models.BooleanField(default=True)
+    moq = models.PositiveIntegerField()
+    moq_unit = models.ForeignKey(
+        "product.Unit",
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="moq_unit_product_constructors",
+    )
+    lead_time_min = models.PositiveSmallIntegerField(blank=True, default=0)
+    lead_time_max = models.PositiveSmallIntegerField(blank=True, default=0)
+    status = models.CharField(
+        max_length=30,
+        choices=Status.choices,
+        default=Status.DRAFT,
+    )
+    moderator_comment = models.TextField(blank=True, default="")
+    original_product = models.OneToOneField(
+        "product.Product",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="product_constructor",
+    )
+
+    class Meta:
+        verbose_name = "Product Constructor"
+        verbose_name_plural = "Product Constructors"
+
+    def __str__(self):
+        return f"{self.name} ({self.status})"
+
+
+class VariantConstructor(CreatedUpdatedAbstractModel):
+    product_constructor = models.ForeignKey(
+        "product.ProductConstructor",
+        on_delete=models.CASCADE,
+        related_name="variant_constructors",
+    )
+    description = models.TextField(blank=True, default="")
+    sku_variant = models.CharField(max_length=150, blank=True)
+    price_override = models.DecimalField(
+        max_digits=14, decimal_places=2, null=True, blank=True
+    )
+    moq_override = models.PositiveIntegerField(blank=True, default=0)
+    stock_quantity = models.PositiveIntegerField(blank=True, default=0)
+    is_active = models.BooleanField(default=True)
+    original_variant = models.ForeignKey(
+        "product.Variant",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="variant_constructors",
+    )
+
+    class Meta:
+        verbose_name = "Variant Constructor"
+        verbose_name_plural = "Variant Constructors"
+
+    def __str__(self):
+        return f"{self.product_constructor.name} — variant"
+
+
+class CharacteristicConstructor(CreatedUpdatedAbstractModel):
+    variant_constructor = models.ForeignKey(
+        "product.VariantConstructor",
+        on_delete=models.CASCADE,
+        related_name="characteristic_constructors",
+    )
+    name = models.CharField(max_length=255)
+    value = models.CharField(max_length=255)
+
+    class Meta:
+        verbose_name = "Characteristic Constructor"
+        verbose_name_plural = "Characteristic Constructors"
+
+    def __str__(self):
+        return self.name
+
+
+class VariantMediaConstructor(CreatedUpdatedAbstractModel):
+    class MediaType(models.TextChoices):
+        PHOTO = "photo", _("Photo")
+        VIDEO = "video", _("Video")
+
+    user = models.ForeignKey(
+        "authentication.User",
+        on_delete=models.CASCADE,
+        related_name="user_variant_media_constructors",
+    )
+    variant_constructor = models.ForeignKey(
+        "product.VariantConstructor",
+        on_delete=models.CASCADE,
+        related_name="variant_media_constructors",
+    )
+    file = models.FileField(upload_to="product_constructors/media/")
+    media_type = models.CharField(
+        max_length=10,
+        choices=MediaType.choices,
+        default=MediaType.PHOTO,
+    )
+
+    class Meta:
+        verbose_name = "Variant Media Constructor"
+        verbose_name_plural = "Variant Media Constructors"
+
+    def __str__(self):
+        return f"{self.variant_constructor} - {self.file}"
+
+
+class ProductAttributeValueConstructor(CreatedUpdatedAbstractModel):
+    variant_constructor = models.ForeignKey(
+        "product.VariantConstructor",
+        on_delete=models.CASCADE,
+        related_name="attribute_value_constructors",
+    )
+    attribute = models.ForeignKey("product.Attribute", on_delete=models.CASCADE)
+    attribute_value = models.ForeignKey(
+        "product.AttributeValue", on_delete=models.CASCADE
+    )
+
+    class Meta:
+        unique_together = ("variant_constructor", "attribute", "attribute_value")
+        verbose_name = "Product Attribute Value Constructor"
+        verbose_name_plural = "Product Attribute Value Constructors"
+
+
 class Cart(CreatedUpdatedAbstractModel):
     user = models.ForeignKey(
         "authentication.User",
@@ -315,7 +471,7 @@ class Cart(CreatedUpdatedAbstractModel):
 class CartItem(CreatedUpdatedAbstractModel):
     cart = models.ForeignKey("Cart", on_delete=models.CASCADE)
     product = models.ForeignKey(
-        "Product",
+        "product.Variant",
         on_delete=models.CASCADE,
         related_name="cart_product",
         blank=True,

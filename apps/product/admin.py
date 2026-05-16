@@ -7,12 +7,17 @@ from apps.product.models import (
     CartItem,
     Category,
     Characteristic,
+    CharacteristicConstructor,
     Favourite,
     Product,
     ProductAttributeValue,
+    ProductAttributeValueConstructor,
+    ProductConstructor,
     Unit,
     Variant,
+    VariantConstructor,
     VariantMedia,
+    VariantMediaConstructor,
 )
 
 
@@ -101,3 +106,49 @@ class CartItemAdmin(admin.ModelAdmin):
     list_display = ("id", "cart", "product", "quantity", "company")
     list_filter = ("cart", "product", "company")
     search_fields = ("cart", "product")
+
+
+@admin.register(ProductConstructor)
+class ProductConstructorAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "name",
+        "owner",
+        "category",
+        "price_type",
+        "status",
+        "is_active",
+    )
+    list_filter = ("status", "is_active", "price_type", "product_type")
+    search_fields = ("name", "sku")
+
+
+class VariantMediaConstructorInline(admin.TabularInline):
+    model = VariantMediaConstructor
+    extra = 1
+
+
+@admin.register(VariantConstructor)
+class VariantConstructorAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "product_constructor",
+        "sku_variant",
+        "price_override",
+        "stock_quantity",
+        "is_active",
+    )
+    list_filter = ("is_active",)
+    search_fields = ("product_constructor__name", "sku_variant")
+    inlines = [VariantMediaConstructorInline]
+
+
+@admin.register(CharacteristicConstructor)
+class CharacteristicConstructorAdmin(admin.ModelAdmin):
+    list_display = ("id", "name", "value", "variant_constructor")
+    search_fields = ("id", "name", "value")
+
+
+@admin.register(ProductAttributeValueConstructor)
+class ProductAttributeValueConstructorAdmin(admin.ModelAdmin):
+    list_display = ("id", "variant_constructor", "attribute", "attribute_value")

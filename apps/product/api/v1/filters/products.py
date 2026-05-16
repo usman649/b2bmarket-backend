@@ -7,7 +7,6 @@ from apps.product.models import Attribute, AttributeValue, Category, Product
 class ProductFilter(django_filters.FilterSet):
     search = django_filters.CharFilter(method="search_filter")
     category = django_filters.NumberFilter(method="filter_category")
-    status = django_filters.ChoiceFilter(choices=Product.ProductStatus.choices)
     product_type = django_filters.ChoiceFilter(choices=Product.ProductType.choices)
     price_type = django_filters.ChoiceFilter(choices=Product.PriceType.choices)
     price_min = django_filters.NumberFilter(
@@ -29,7 +28,6 @@ class ProductFilter(django_filters.FilterSet):
             "price_min",
             "price_max",
             "is_active",
-            "status",
         )
 
     def search_filter(self, queryset, name, value):
@@ -45,9 +43,9 @@ class ProductFilter(django_filters.FilterSet):
 
     def _get_descendant_category_ids(self, category_id):
         ids = [category_id]
-        children = Category.objects.filter(
-            parent_id=category_id
-        ).values_list("id", flat=True)
+        children = Category.objects.filter(parent_id=category_id).values_list(
+            "id", flat=True
+        )
         for child_id in children:
             ids.extend(self._get_descendant_category_ids(child_id))
         return ids
@@ -64,6 +62,7 @@ class ProductDynamicFilter(django_filters.FilterSet):
         field_name="product_variants__product_attribute_values__attribute_value_id",
         method="filter_by_attribute_values",
     )
+    company = django_filters.CharFilter(field_name="owner")
 
     def search_filter(self, queryset, name, value):
         return queryset.filter(
@@ -78,9 +77,9 @@ class ProductDynamicFilter(django_filters.FilterSet):
 
     def _get_descendant_category_ids(self, category_id):
         ids = [category_id]
-        children = Category.objects.filter(
-            parent_id=category_id
-        ).values_list("id", flat=True)
+        children = Category.objects.filter(parent_id=category_id).values_list(
+            "id", flat=True
+        )
         for child_id in children:
             ids.extend(self._get_descendant_category_ids(child_id))
         return ids
