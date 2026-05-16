@@ -25,6 +25,7 @@ class BuyerOrderTypeSplitSerializer(serializers.Serializer):
 
 
 class BuyerRecentActivitySerializer(serializers.Serializer):
+    id = serializers.IntegerField()
     product = serializers.CharField(source="product_name", allow_null=True)
     type = serializers.CharField(source="product_type", allow_null=True)
     quantity = serializers.IntegerField()
