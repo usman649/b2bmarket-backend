@@ -93,12 +93,17 @@ class OrderItemCreateSerializer(serializers.Serializer):
 
 
 class OrderCreateUpdateSerializer(serializers.Serializer):
-    order_type = serializers.ChoiceField(choices=Order.OrderType.choices)
+    order_type = serializers.ChoiceField(
+        choices=Order.OrderType.choices, required=False
+    )
     status = serializers.ChoiceField(choices=Order.OrderStatus.choices)
     company = serializers.PrimaryKeyRelatedField(
         queryset=Company.objects.all()
     )
     deadline = serializers.DateTimeField(required=False, allow_null=True)
+    budget = serializers.DecimalField(
+        max_digits=14, decimal_places=2, required=False, allow_null=True
+    )
     items = OrderItemCreateSerializer(many=True)
     attributes = RFQAttributeSerializer(many=True, required=False)
 
@@ -106,6 +111,14 @@ class OrderCreateUpdateSerializer(serializers.Serializer):
         if not items:
             raise serializers.ValidationError("At least one item is required.")
         return items
+
+    def validate_order_type(self, value):
+        if value == Order.OrderType.BOTH:
+            raise serializers.ValidationError(
+                "'Both' order type is auto-detected from items. "
+                "Choose 'ready' or 'rfq', or omit it."
+            )
+        return value
 
 
 class OrderListSerializer(serializers.Serializer):
@@ -115,12 +128,13 @@ class OrderListSerializer(serializers.Serializer):
     order_type = serializers.CharField()
     status = serializers.CharField()
     deadline = serializers.DateTimeField(read_only=True)
+    budget = serializers.DecimalField(max_digits=14, decimal_places=2, read_only=True)
     created_at = serializers.DateTimeField(read_only=True)
     items = OrderItemSerializer(many=True, read_only=True)
     attributes = serializers.SerializerMethodField()
 
     def get_attributes(self, obj):
-        if obj.order_type != "rfq":
+        if obj.order_type not in ("rfq", "both"):
             return {}
         return {
             attr.attribute.name: attr.value_option.value if attr.value_option else None
