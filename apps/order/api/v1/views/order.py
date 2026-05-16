@@ -37,7 +37,7 @@ class OrderListView(APIView):
             openapi.Parameter(
                 "order_type",
                 openapi.IN_QUERY,
-                description="Filter by type (ready, rfq)",
+                description="Filter by type (ready, rfq, both)",
                 type=openapi.TYPE_STRING,
             ),
         ],

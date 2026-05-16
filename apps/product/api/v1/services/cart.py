@@ -82,16 +82,15 @@ class CartService(BaseService):
 
     def get(self, *args, **kwargs):
         if self.request.user.is_authenticated:
-            cart = self.db.get_cart_list(user=self.request.user)
+            cart = self.db.get_cart(user=self.request.user)
         else:
             session_key = self.request.COOKIES.get("sessionid")
-            cart = self.db.get_cart_list(session_key=session_key)
+            cart = self.db.get_cart(session_key=session_key)
 
-        return self.get_response(
+        return self.get_response_object(
             cart,
             CartListSerializer,
             context={"request": self.request},
-            many=True,
             status_code=status.HTTP_200_OK,
         )
 
