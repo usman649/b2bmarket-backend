@@ -10,5 +10,7 @@ class UserRepository:
     def get_user(self, user_id):
         user = User.objects.filter(id=user_id).first()
         if not user:
-            raise ObjectNotFoundException()
+            raise ObjectNotFoundException(
+                message="User not found", message_key="user_not_found"
+            )
         return user

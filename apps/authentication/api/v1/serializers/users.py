@@ -2,8 +2,13 @@ from django.contrib.auth.hashers import make_password
 from rest_framework import serializers
 
 from apps.authentication.models import User
-from apps.core.exceptions import ValidationError, OldPasswordRequiredException, PasswordIncorrectException, \
-    NewPasswordRequiredException, PasswordsDontMatchException
+from apps.core.exceptions import (
+    NewPasswordRequiredException,
+    OldPasswordRequiredException,
+    PasswordIncorrectException,
+    PasswordsDontMatchException,
+    ValidationError,
+)
 
 
 class UserMeSerializer(serializers.Serializer):
@@ -62,7 +67,8 @@ class UserRefreshTokenSerializer(serializers.Serializer):
 class UserUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ('full_name', 'email', 'phone_number')
+        fields = ("full_name", "email", "phone_number")
+
 
 class UserUpdatePasswordSerializer(serializers.Serializer):
     old_password = serializers.CharField(write_only=True, required=True)
@@ -90,10 +96,12 @@ class UserUpdatePasswordSerializer(serializers.Serializer):
 
         return attrs
 
+
 class UserUpdateEmailSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ('id', 'email')
+        fields = ("id", "email")
+
 
 class UsersSerializers(serializers.Serializer):
     id = serializers.IntegerField()
@@ -101,14 +109,26 @@ class UsersSerializers(serializers.Serializer):
     email = serializers.EmailField()
     phone_number = serializers.CharField()
     role = serializers.ChoiceField(choices=User.Roles.choices)
-    password = serializers.CharField(write_only=True, required=True)
     is_verified = serializers.BooleanField(required=False)
     is_active = serializers.BooleanField(required=False)
     is_staff = serializers.BooleanField(required=False)
     is_blocked = serializers.BooleanField(required=False)
     block_reason = serializers.CharField(required=False)
 
+
 class UserUpdateSerializers(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ('id', 'full_name', 'email', 'phone_number', 'role', 'password', 'is_verified', 'is_active', 'is_staff', 'is_blocked', 'block_reason')
+        fields = (
+            "id",
+            "full_name",
+            "email",
+            "phone_number",
+            "role",
+            "password",
+            "is_verified",
+            "is_active",
+            "is_staff",
+            "is_blocked",
+            "block_reason",
+        )

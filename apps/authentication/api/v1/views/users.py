@@ -6,8 +6,12 @@ from apps.authentication.api.v1.serializers.users import (
     UserLoginSerializer,
     UserMeSerializer,
     UserRefreshTokenSerializer,
-    UserRegisterSerializer, UserUpdateSerializer, UserUpdatePasswordSerializer, UserUpdateEmailSerializer,
-    UsersSerializers, UserUpdateSerializers,
+    UserRegisterSerializer,
+    UsersSerializers,
+    UserUpdateEmailSerializer,
+    UserUpdatePasswordSerializer,
+    UserUpdateSerializer,
+    UserUpdateSerializers,
 )
 from apps.authentication.api.v1.services.users import UserService
 from apps.core.permissions import IsAdminOrSuperAdmin
@@ -70,6 +74,7 @@ class UserRefreshTokenView(APIView):
 
 class UserUpdateView(APIView):
     permission_classes = [IsAuthenticated]
+
     @swagger_auto_schema(
         request_body=UserUpdateSerializer,
         responses={200: ServiceDefaultResponseSerializer},
@@ -78,8 +83,10 @@ class UserUpdateView(APIView):
     def patch(self, request, *args, **kwargs):
         return UserService(request=request).update_user(*args, **kwargs)
 
+
 class UserUpdatePasswordView(APIView):
     permission_classes = [IsAuthenticated]
+
     @swagger_auto_schema(
         request_body=UserUpdatePasswordSerializer,
         responses={200: ServiceDefaultResponseSerializer},
@@ -91,6 +98,7 @@ class UserUpdatePasswordView(APIView):
 
 class UserUpdateEmailView(APIView):
     permission_classes = [IsAuthenticated]
+
     @swagger_auto_schema(
         request_body=UserUpdateEmailSerializer,
         responses={200: UserUpdateEmailSerializer},
@@ -100,8 +108,10 @@ class UserUpdateEmailView(APIView):
     def patch(self, request, *args, **kwargs):
         return UserService(request=request).update_email(*args, **kwargs)
 
+
 class UsersListView(APIView):
     permission_classes = [IsAdminOrSuperAdmin]
+
     @swagger_auto_schema(
         responses={200: UsersSerializers},
         tags=["User"],
@@ -110,8 +120,10 @@ class UsersListView(APIView):
     def get(self, request, *args, **kwargs):
         return UserService(request=request).get_users()
 
-class UsersDetailView(APIView):
+
+class UsersDetailUpdateDeleteView(APIView):
     permission_classes = [IsAdminOrSuperAdmin]
+
     @swagger_auto_schema(
         responses={200: UsersSerializers},
         tags=["User"],
@@ -134,6 +146,5 @@ class UsersDetailView(APIView):
         tags=["User"],
         operation_description="User delete",
     )
-
     def delete(self, request, *args, **kwargs):
         return UserService(request=request).user_delete(*args, **kwargs)
