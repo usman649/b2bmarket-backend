@@ -41,6 +41,7 @@ class RFQAttributeSerializer(serializers.Serializer):
 
 class OrderItemSerializer(serializers.ModelSerializer):
     product_variant = ProductVariantDetailSerializer(read_only=True)
+    total_price = serializers.SerializerMethodField()
 
     class Meta:
         model = OrderItem
@@ -50,9 +51,14 @@ class OrderItemSerializer(serializers.ModelSerializer):
             "quantity",
             "price_min",
             "price_max",
+            "total_price",
             "category",
             "description",
         )
+
+    def get_total_price(self, obj):
+        price = obj.price_min or obj.price_max or 0
+        return obj.quantity * price
 
 
 class OrderItemCreateSerializer(serializers.Serializer):

@@ -39,16 +39,11 @@ class CartRepository:
         )
 
     def create_cart(self, user=None, session_key=None):
-        data = {
-            "session_key": session_key,
-            "user": user,
-        }
-
+        data = {}
         if user:
             data["user"] = user
-        elif session_key:
+        if session_key:
             data["session_key"] = session_key
-
         return Cart.objects.create(**data)
 
     def create_cart_item(

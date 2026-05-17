@@ -30,10 +30,16 @@ class CartVariantSerializer(serializers.Serializer):
 class CartItemSerializer(serializers.ModelSerializer):
     product = ProductListSerializer(read_only=True, source="product.product")
     variant = CartVariantSerializer(read_only=True, source="product")
+    total_price = serializers.SerializerMethodField()
 
     class Meta:
         model = CartItem
-        fields = ("id", "product", "variant", "quantity", "company")
+        fields = ("id", "product", "variant", "quantity", "company", "total_price")
+
+    def get_total_price(self, obj):
+        if not obj.product:
+            return None
+        return obj.quantity * obj.product.price_min
 
 
 class CartGroupSerializer(serializers.Serializer):
