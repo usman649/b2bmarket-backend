@@ -15,6 +15,7 @@ from apps.product.api.v1.serializers.constructors import (
     VariantConstructorCreateUpdateSerializer,
     VariantConstructorListSerializer,
 )
+from apps.product.api.v1.serializers.products import ProductListSerializer
 from apps.product.models import (
     Characteristic,
     Product,
@@ -52,13 +53,13 @@ class ConstructorService(BaseService):
             User.Roles.SUPER_ADMIN,
             User.Roles.MODERATOR,
         ):
-            constructors = self.db.get_product_constructors()
+            products = self.product_db.get_products()
         else:
             membership = self._get_membership()
-            constructors = self.db.get_product_constructors(company=membership.company)
+            products = self.product_db.get_products(company=membership.company)
         return self.get_paginated_response(
-            constructors,
-            ProductConstructorListSerializer,
+            products,
+            ProductListSerializer,
             context={"request": self.request},
         )
 
