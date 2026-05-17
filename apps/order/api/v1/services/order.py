@@ -11,7 +11,7 @@ from apps.order.api.v1.serializers.order import (
     OrderListSerializer,
 )
 from apps.order.models import Order
-from apps.product.models import Product, Variant
+from apps.product.models import CartItem, Product, Variant
 
 
 class OrderService(BaseService):
@@ -69,8 +69,27 @@ class OrderService(BaseService):
         serializer = OrderCreateUpdateSerializer(data=self.request.data)
         serializer.is_valid(raise_exception=True)
         validated_data = serializer.validated_data
+
+        items_data = validated_data.pop("items", [])
+        if not items_data:
+            cart_items = CartItem.objects.filter(
+                cart__user=self.request.user,
+                company=validated_data["company"],
+            ).select_related("product__product")
+            if not cart_items:
+                raise ObjectNotFoundException(
+                    message="No cart items for this company"
+                )
+            for cart_item in cart_items:
+                items_data.append({
+                    "product_variant": cart_item.product,
+                    "quantity": cart_item.quantity,
+                })
+            cart_items.delete()
+
         if "order_type" not in validated_data:
-            validated_data["order_type"] = self._detect_order_type(validated_data.get("items", []))
+            validated_data["order_type"] = self._detect_order_type(items_data)
+        validated_data["items"] = items_data
         order = self.db.create(self.request.user, validated_data)
         self._create_order_conversation(order)
         return self.get_response(
