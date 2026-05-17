@@ -51,6 +51,16 @@ class OrderService(BaseService):
             raise ObjectNotFoundException(
                 message="Order not found", message_key="order_not_found"
             )
+        user = self.request.user
+        if user.role not in (User.Roles.ADMIN, User.Roles.SUPER_ADMIN):
+            is_buyer = order.buyer == user
+            is_seller = CompanyMember.objects.filter(
+                company=order.company, user=user
+            ).exists()
+            if not is_buyer and not is_seller:
+                raise ObjectNotFoundException(
+                    message="Order not found", message_key="order_not_found"
+                )
         return self.get_response(
             order, OrderListSerializer, context={"request": self.request}
         )
