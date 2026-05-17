@@ -20,7 +20,10 @@ class OrderService(BaseService):
         self.db = OrderRepository()
 
     def _detect_order_type(self, items_data):
-        variant_ids = [item.get("product_variant") for item in items_data if item.get("product_variant")]
+        variant_ids = [
+            getattr(item.get("product_variant"), "pk", item.get("product_variant"))
+            for item in items_data if item.get("product_variant")
+        ]
         if not variant_ids:
             return Order.OrderType.READY
         product_types = set(
@@ -82,7 +85,7 @@ class OrderService(BaseService):
                 )
             for cart_item in cart_items:
                 items_data.append({
-                    "product_variant": cart_item.product_id,
+                    "product_variant": cart_item.product,
                     "quantity": cart_item.quantity,
                 })
             cart_items.delete()
