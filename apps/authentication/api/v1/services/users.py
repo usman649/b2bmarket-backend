@@ -1,6 +1,7 @@
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.authentication.api.v1.filters.users import UserFilter
 from apps.authentication.api.v1.repositories.users import UserRepository
 from apps.authentication.api.v1.serializers.users import (
     UserLoginSerializer,
@@ -165,6 +166,7 @@ class UserService(BaseService):
 
     def get_users(self, *args, **kwargs):
         users = self.db.get_users()
+        users = UserFilter(self.request.query_params, queryset=users).qs
         return self.get_paginated_response(
             users, UsersSerializers, context={"request": self.request}
         )
