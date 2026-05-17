@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from apps.company.api.v1.serializers.companies import CompanyListSerializer
 from apps.product.api.v1.serializers.products import ProductListSerializer
+from apps.product.api.v1.utils.cart import get_cart_item_total_price
 from apps.product.models import Cart, CartItem
 
 
@@ -37,16 +38,18 @@ class CartItemSerializer(serializers.ModelSerializer):
         fields = ("id", "product", "variant", "quantity", "company", "total_price")
 
     def get_total_price(self, obj):
-        product = obj.product
-        if not product:
-            return None
-        price = getattr(product, "price_min", None) or getattr(product, "price_override", None) or 0
-        return obj.quantity * price
+        return get_cart_item_total_price(obj)
 
 
 class CartGroupSerializer(serializers.Serializer):
     company = CompanyListSerializer(allow_null=True)
     items = CartItemSerializer(many=True)
+    total_price = serializers.SerializerMethodField()
+
+    def get_total_price(self, obj):
+        return sum(
+            get_cart_item_total_price(item) or 0 for item in obj.get("items", [])
+        )
 
 
 class CartListSerializer(serializers.ModelSerializer):
