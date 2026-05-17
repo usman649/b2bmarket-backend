@@ -40,13 +40,29 @@ class CartItemSerializer(serializers.ModelSerializer):
         product = obj.product
         if not product:
             return None
-        price = getattr(product, "price_min", None) or getattr(product, "price_override", None) or 0
+        price = (
+            getattr(product, "price_min", None)
+            or getattr(product, "price_override", None)
+            or 0
+        )
         return obj.quantity * price
 
 
 class CartGroupSerializer(serializers.Serializer):
     company = CompanyListSerializer(allow_null=True)
     items = CartItemSerializer(many=True)
+    total_price = serializers.DecimalField(
+        max_digits=14, decimal_places=2, read_only=True
+    )
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["total_price"] = sum(
+            item["total_price"]
+            for item in data["items"]
+            if item.get("total_price") is not None
+        )
+        return data
 
 
 class CartListSerializer(serializers.ModelSerializer):
@@ -79,10 +95,17 @@ class CartListSerializer(serializers.ModelSerializer):
             items_serializer = CartItemSerializer(
                 company_items, many=True, context=self.context
             )
+            items_data = items_serializer.data
+            company_total = sum(
+                item["total_price"]
+                for item in items_data
+                if item.get("total_price") is not None
+            )
             groups_data.append(
                 {
                     "company": company_serializer.data if company_serializer else None,
-                    "items": items_serializer.data,
+                    "items": items_data,
+                    "company_total": company_total,
                 }
             )
         return groups_data
@@ -118,10 +141,17 @@ class CartSerializer(serializers.ModelSerializer):
             items_serializer = CartItemSerializer(
                 company_items, many=True, context=self.context
             )
+            items_data = items_serializer.data
+            company_total = sum(
+                item["total_price"]
+                for item in items_data
+                if item.get("total_price") is not None
+            )
             groups_data.append(
                 {
                     "company": company_serializer.data if company_serializer else None,
-                    "items": items_serializer.data,
+                    "items": items_data,
+                    "company_total": company_total,
                 }
             )
         return groups_data
