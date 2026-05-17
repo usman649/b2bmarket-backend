@@ -110,13 +110,8 @@ class OrderCreateUpdateSerializer(serializers.Serializer):
     budget = serializers.DecimalField(
         max_digits=14, decimal_places=2, required=False, allow_null=True
     )
-    items = OrderItemCreateSerializer(many=True)
+    items = OrderItemCreateSerializer(many=True, required=False)
     attributes = RFQAttributeSerializer(many=True, required=False)
-
-    def validate_items(self, items):
-        if not items:
-            raise serializers.ValidationError("At least one item is required.")
-        return items
 
     def validate_order_type(self, value):
         if value == Order.OrderType.BOTH:

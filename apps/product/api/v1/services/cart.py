@@ -179,21 +179,23 @@ class CartService(BaseService):
         for company, items in grouped.items():
             items_data = []
             for item in items:
-                variant = self.db.get_product_variant(item.product)
-                if variant:
+                if item.product:
                     items_data.append(
                         {
-                            "product_variant": variant,
+                            "product_variant": item.product,
                             "quantity": item.quantity,
                         }
                     )
 
             if items_data:
+                order_type = self._detect_order_type(items_data)
                 order = self.order_db.create_order_from_cart_group(
                     buyer=self.request.user,
                     company=company,
                     items_data=items_data,
+                    order_type=order_type,
                 )
+                self._create_order_conversation(order)
                 order_ids.append(order.id)
 
         self.db.clear_cart(user=self.request.user)
