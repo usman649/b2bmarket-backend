@@ -32,7 +32,6 @@ class ProductRepository:
         if search:
             products = Variant.objects.filter(
                 product__name__icontains=search,
-                product__status=Product.ProductStatus.ACTIVE,
                 is_active=True,
             )[:5]
             categories = Category.objects.filter(
@@ -42,9 +41,7 @@ class ProductRepository:
                 name__icontains=search, status=Company.CompanyStatus.ACTIVE
             )[:5]
         else:
-            products = Variant.objects.filter(
-                product__status=Product.ProductStatus.ACTIVE, is_active=True
-            )[:5]
+            products = Variant.objects.filter(is_active=True)[:5]
             categories = Category.objects.filter(is_active=True)[:5]
             companies = Company.objects.filter(status=Company.CompanyStatus.ACTIVE)[:5]
         return {
