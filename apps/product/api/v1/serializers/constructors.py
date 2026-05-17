@@ -219,3 +219,9 @@ class VariantConstructorListSerializer(serializers.Serializer):
     attributes = _AttributeConstructorOutputSerializer(
         many=True, source="attribute_value_constructors"
     )
+
+
+class ProductConstructorDetailSerializer(ProductConstructorListSerializer):
+    variants = VariantConstructorListSerializer(
+        many=True, source="variant_constructors"
+    )
