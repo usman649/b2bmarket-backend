@@ -25,12 +25,9 @@ class WeeklyJoinedUsersItemSerializer(serializers.Serializer):
 
 
 class RFQOrderStatusCountSerializer(serializers.Serializer):
-    new = serializers.IntegerField()
     negotiation = serializers.IntegerField()
-    pending = serializers.IntegerField()
     accepted = serializers.IntegerField()
     rejected = serializers.IntegerField()
-    closed = serializers.IntegerField()
 
 
 class MonthlyRevenueItemSerializer(serializers.Serializer):

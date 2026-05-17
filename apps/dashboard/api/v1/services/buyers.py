@@ -34,14 +34,6 @@ class BuyerService(BaseService):
 
         data = [
             {
-                "status": "new",
-                "count": stats["new"],
-            },
-            {
-                "status": "pending",
-                "count": stats["pending"],
-            },
-            {
                 "status": "negotiation",
                 "count": stats["negotiation"],
             },
@@ -52,10 +44,6 @@ class BuyerService(BaseService):
             {
                 "status": "rejected",
                 "count": stats["rejected"],
-            },
-            {
-                "status": "closed",
-                "count": stats["closed"],
             },
         ]
 

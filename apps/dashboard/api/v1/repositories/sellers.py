@@ -37,7 +37,6 @@ class SellerRepository:
         return self.get_orders(user).filter(
             status__in=[
                 Order.OrderStatus.ACCEPTED,
-                Order.OrderStatus.CLOSED,
             ]
         )
 
@@ -132,7 +131,6 @@ class SellerRepository:
         won_rfqs = rfq_orders.filter(
             status__in=[
                 Order.OrderStatus.ACCEPTED,
-                Order.OrderStatus.CLOSED,
             ]
         ).count()
 
@@ -268,14 +266,6 @@ class SellerRepository:
         return self.get_orders(user).filter(
             order_type=Order.OrderType.RFQ
         ).aggregate(
-            new=Count(
-                "id",
-                filter=Q(status=Order.OrderStatus.NEW),
-            ),
-            pending=Count(
-                "id",
-                filter=Q(status=Order.OrderStatus.PENDING),
-            ),
             negotiation=Count(
                 "id",
                 filter=Q(status=Order.OrderStatus.NEGOTIATION),
@@ -287,10 +277,6 @@ class SellerRepository:
             rejected=Count(
                 "id",
                 filter=Q(status=Order.OrderStatus.REJECTED),
-            ),
-            closed=Count(
-                "id",
-                filter=Q(status=Order.OrderStatus.CLOSED),
             ),
         )
 
@@ -328,7 +314,6 @@ class SellerRepository:
                         filter=Q(
                             product_variants__order_items__order__status__in=[
                                 Order.OrderStatus.ACCEPTED,
-                                Order.OrderStatus.CLOSED,
                             ]
                         ),
                     ),

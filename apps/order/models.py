@@ -12,12 +12,9 @@ class Order(CreatedUpdatedAbstractModel):
         BOTH = "both", _("Both")
 
     class OrderStatus(models.TextChoices):
-        NEW = "new", _("New")
         NEGOTIATION = "negotiation", _("Negotiation")
-        PENDING = "pending", _("Pending")
         ACCEPTED = "accepted", _("Accepted")
         REJECTED = "rejected", _("Rejected")
-        CLOSED = "closed", _("Closed")
 
     buyer = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="orders"
@@ -30,7 +27,7 @@ class Order(CreatedUpdatedAbstractModel):
         max_length=10, choices=OrderType.choices, default=OrderType.READY
     )
     status = models.CharField(
-        max_length=20, choices=OrderStatus.choices, default=OrderStatus.NEW
+        max_length=20, choices=OrderStatus.choices, default=OrderStatus.NEGOTIATION
     )
     budget = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
     deadline = models.DateTimeField(null=True, blank=True)
