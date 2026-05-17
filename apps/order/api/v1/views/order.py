@@ -15,7 +15,7 @@ class OrderListView(APIView):
     def get_permissions(self):
         if self.request.method == "POST":
             return [IsAuthenticated(), (IsBuyer | IsAdminOrSuperAdmin)()]
-        return [IsAuthenticated(), IsAdminOrSuperAdmin()]
+        return [IsAuthenticated(), (IsBuyer | IsSeller | IsAdminOrSuperAdmin)()]
 
     @swagger_auto_schema(
         responses={200: OrderListSerializer(many=True)},
@@ -61,7 +61,7 @@ class OrderDetailView(APIView):
             return [IsAuthenticated(), (IsSeller | IsAdminOrSuperAdmin)()]
         elif self.request.method == "DELETE":
             return [IsAuthenticated(), IsAdminOrSuperAdmin()]
-        return [IsAuthenticated(), IsAdminOrSuperAdmin()]
+        return [IsAuthenticated(), (IsBuyer | IsSeller | IsAdminOrSuperAdmin)()]
 
     @swagger_auto_schema(
         responses={200: OrderListSerializer},
