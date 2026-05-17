@@ -82,7 +82,7 @@ class OrderService(BaseService):
                 )
             for cart_item in cart_items:
                 items_data.append({
-                    "product_variant": cart_item.product,
+                    "product_variant": cart_item.product_id,
                     "quantity": cart_item.quantity,
                 })
             cart_items.delete()

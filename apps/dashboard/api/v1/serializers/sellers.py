@@ -49,9 +49,6 @@ class RecentOrderSerializer(serializers.Serializer):
 
 
 class RfqPipelineSerializer(serializers.Serializer):
-    new = serializers.IntegerField(default=0)
-    pending = serializers.IntegerField(default=0)
     negotiation = serializers.IntegerField(default=0)
     accepted = serializers.IntegerField(default=0)
     rejected = serializers.IntegerField(default=0)
-    closed = serializers.IntegerField(default=0)

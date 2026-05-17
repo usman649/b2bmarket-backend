@@ -102,7 +102,7 @@ class OrderCreateUpdateSerializer(serializers.Serializer):
     order_type = serializers.ChoiceField(
         choices=Order.OrderType.choices, required=False
     )
-    status = serializers.ChoiceField(choices=Order.OrderStatus.choices)
+    status = serializers.ChoiceField(choices=Order.OrderStatus.choices, required=False)
     company = serializers.PrimaryKeyRelatedField(
         queryset=Company.objects.all()
     )

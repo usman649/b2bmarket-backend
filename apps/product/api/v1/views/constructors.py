@@ -55,7 +55,7 @@ class VariantConstructorCreateView(APIView):
 
 
 class DraftProductView(APIView):
-    permission_classes = [IsAuthenticated, IsModeratorOrAdmin]
+    permission_classes = [IsAuthenticated, IsModeratorOrAdmin | IsSeller]
 
     @swagger_auto_schema(
         responses={200: ProductConstructorListSerializer},

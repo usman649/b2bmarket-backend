@@ -25,7 +25,7 @@ class CompanyOrderView(APIView):
             openapi.Parameter(
                 "status",
                 openapi.IN_QUERY,
-                description="Filter by status (new, pending, etc.)",
+                description="Filter by status (negotiation, accepted, rejected)",
                 type=openapi.TYPE_STRING,
             ),
             openapi.Parameter(

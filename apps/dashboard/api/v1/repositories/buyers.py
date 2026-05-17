@@ -12,8 +12,6 @@ class BuyerRepository:
 
     def get_active_statuses(self):
         return [
-            Order.OrderStatus.NEW,
-            Order.OrderStatus.PENDING,
             Order.OrderStatus.NEGOTIATION,
         ]
 
@@ -88,12 +86,9 @@ class BuyerRepository:
 
     def get_status_mix(self, user):
         return self.get_orders(user).aggregate(
-            new=Coalesce(Count("id", filter=Q(status=Order.OrderStatus.NEW), distinct=True), Value(0), output_field=IntegerField()),
-            pending=Coalesce(Count("id", filter=Q(status=Order.OrderStatus.PENDING), distinct=True), Value(0), output_field=IntegerField()),
             negotiation=Coalesce(Count("id", filter=Q(status=Order.OrderStatus.NEGOTIATION), distinct=True), Value(0), output_field=IntegerField()),
             accepted=Coalesce(Count("id", filter=Q(status=Order.OrderStatus.ACCEPTED), distinct=True), Value(0), output_field=IntegerField()),
             rejected=Coalesce(Count("id", filter=Q(status=Order.OrderStatus.REJECTED), distinct=True), Value(0), output_field=IntegerField()),
-            closed=Coalesce(Count("id", filter=Q(status=Order.OrderStatus.CLOSED), distinct=True), Value(0), output_field=IntegerField()),
         )
 
     def get_order_type_split(self, user):
