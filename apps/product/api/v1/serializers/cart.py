@@ -17,10 +17,16 @@ class CartUpdateSerializer(serializers.Serializer):
 
 class CartItemSerializer(serializers.ModelSerializer):
     product = ProductListSerializer(read_only=True)
+    total_price = serializers.SerializerMethodField()
 
     class Meta:
         model = CartItem
-        fields = ("id", "product", "quantity", "company")
+        fields = ("id", "product", "quantity", "company", "total_price")
+
+    def get_total_price(self, obj):
+        if not obj.product:
+            return None
+        return obj.quantity * obj.product.price_min
 
 
 class CartListSerializer(serializers.ModelSerializer):
