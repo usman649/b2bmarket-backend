@@ -37,9 +37,11 @@ class CartItemSerializer(serializers.ModelSerializer):
         fields = ("id", "product", "variant", "quantity", "company", "total_price")
 
     def get_total_price(self, obj):
-        if not obj.product:
+        product = obj.product
+        if not product:
             return None
-        return obj.quantity * obj.product.price_min
+        price = getattr(product, "price_min", None) or getattr(product, "price_override", None) or 0
+        return obj.quantity * price
 
 
 class CartGroupSerializer(serializers.Serializer):
