@@ -19,6 +19,7 @@ from apps.product.api.v1.views.categories import (
     CategoryPublicDetailView,
 )
 from apps.product.api.v1.views.constructors import (
+    ConstructorDetailView,
     ConstructorListCreateView,
     DraftProductDetailView,
     DraftProductView,
@@ -92,6 +93,12 @@ urlpatterns = [
         "variants/<int:id>/",
         ProductVariantUpdateDeleteDetailView.as_view(),
         name="product-variant-update-delete-detail",
+    ),
+    # constructor detail
+    path(
+        "constructor/<int:id>/",
+        ConstructorDetailView.as_view(),
+        name="constructor-detail",
     ),
     # draft / review
     path("draft/products/", DraftProductView.as_view(), name="draft-products"),
