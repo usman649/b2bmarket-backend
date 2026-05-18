@@ -151,12 +151,6 @@ class ProductTopView(APIView):
                 type=openapi.TYPE_BOOLEAN,
             ),
             openapi.Parameter(
-                name="attribute",
-                in_=openapi.IN_QUERY,
-                description="Filters products according to attributes (to values)",
-                type=openapi.TYPE_INTEGER,
-            ),
-            openapi.Parameter(
                 name="values",
                 in_=openapi.IN_QUERY,
                 description="Filter products by attribute value IDs",

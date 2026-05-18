@@ -1,6 +1,7 @@
 from rest_framework import status
 
 from apps.authentication.models import User
+from apps.chat.api.v1.serializers.conversations import ConversationListSerializer
 from apps.chat.models import Conversation, Message
 from apps.company.models import CompanyMember
 from apps.core.exceptions import ObjectNotFoundException, PermissionDeniedException
@@ -22,7 +23,8 @@ class OrderService(BaseService):
     def _detect_order_type(self, items_data):
         variant_ids = [
             getattr(item.get("product_variant"), "pk", item.get("product_variant"))
-            for item in items_data if item.get("product_variant")
+            for item in items_data
+            if item.get("product_variant")
         ]
         if not variant_ids:
             return Order.OrderType.READY
@@ -80,14 +82,14 @@ class OrderService(BaseService):
                 company=validated_data["company"],
             ).select_related("product__product")
             if not cart_items:
-                raise ObjectNotFoundException(
-                    message="No cart items for this company"
-                )
+                raise ObjectNotFoundException(message="No cart items for this company")
             for cart_item in cart_items:
-                items_data.append({
-                    "product_variant": cart_item.product,
-                    "quantity": cart_item.quantity,
-                })
+                items_data.append(
+                    {
+                        "product_variant": cart_item.product,
+                        "quantity": cart_item.quantity,
+                    }
+                )
             cart_items.delete()
 
         if "order_type" not in validated_data:
@@ -104,7 +106,9 @@ class OrderService(BaseService):
 
     def _create_order_conversation(self, order):
         seller = (
-            CompanyMember.objects.filter(company=order.company, user__role=User.Roles.SELLER)
+            CompanyMember.objects.filter(
+                company=order.company, user__role=User.Roles.SELLER
+            )
             .select_related("user")
             .first()
         )
@@ -168,3 +172,30 @@ class OrderService(BaseService):
             )
         self.db.delete(pk)
         return self.get_response_object(status_code=status.HTTP_204_NO_CONTENT)
+
+    def get_order_conversation(self, pk):
+        order = self.db.get_by_id(pk)
+        if not order:
+            raise ObjectNotFoundException(
+                message="Order not found", message_key="order_not_found"
+            )
+        user = self.request.user
+        if user.role not in (User.Roles.ADMIN, User.Roles.SUPER_ADMIN):
+            is_buyer = order.buyer == user
+            is_seller = CompanyMember.objects.filter(
+                company=order.company, user=user
+            ).exists()
+            if not is_buyer and not is_seller:
+                raise ObjectNotFoundException(
+                    message="Order not found", message_key="order_not_found"
+                )
+        conversation = Conversation.objects.filter(order=order).first()
+        if not conversation:
+            raise ObjectNotFoundException(
+                message="Conversation not found", message_key="conversation_not_found"
+            )
+        return self.get_response_object(
+            conversation,
+            ConversationListSerializer,
+            context={"request": self.request},
+        )

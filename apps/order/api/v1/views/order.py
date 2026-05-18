@@ -3,6 +3,7 @@ from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
+from apps.chat.api.v1.serializers.conversations import ConversationListSerializer
 from apps.core.permissions import IsAdminOrSuperAdmin, IsBuyer, IsSeller
 from apps.order.api.v1.serializers.order import (
     OrderCreateUpdateSerializer,
@@ -53,6 +54,18 @@ class OrderListView(APIView):
     )
     def post(self, request):
         return OrderService(request=request).create_order()
+
+
+class OrderConversationView(APIView):
+    permission_classes = [IsAuthenticated, IsBuyer | IsSeller | IsAdminOrSuperAdmin]
+
+    @swagger_auto_schema(
+        responses={200: ConversationListSerializer},
+        tags=["Order"],
+        operation_description="API to get the conversation related to a specific order",
+    )
+    def get(self, request, pk):
+        return OrderService(request=request).get_order_conversation(pk)
 
 
 class OrderDetailView(APIView):
