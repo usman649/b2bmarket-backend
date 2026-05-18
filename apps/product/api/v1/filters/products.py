@@ -1,7 +1,7 @@
 import django_filters
 from django.db.models import Count, Q
 
-from apps.product.models import Attribute, AttributeValue, Category, Product
+from apps.product.models import AttributeValue, Category, Product
 
 
 class ProductFilter(django_filters.FilterSet):
@@ -92,27 +92,21 @@ class ProductDynamicFilter(django_filters.FilterSet):
         ).order_by("-orders_count", "-created_at")
 
     def filter_by_attribute_values(self, queryset, name, value):
-        category_id = self.data.get("category")
-        attribute_id = self.data.get("attribute")
-
-        if not attribute_id:
+        if not value:
             return queryset
 
-        attribute = Attribute.objects.filter(
-            id=attribute_id,
-            category_id=category_id,
-            is_filterable=True,
-        ).first()
-
-        if not attribute:
-            return queryset
-
-        valid_value_ids = AttributeValue.objects.filter(
+        attribute_values = AttributeValue.objects.filter(
             id__in=value,
-            attribute=attribute,
-        ).values_list("id", flat=True)
+            attribute__is_filterable=True,
+        ).values("id", "attribute_id")
+
+        if not attribute_values:
+            return queryset
+
+        value_ids = [av["id"] for av in attribute_values]
+        attribute_ids = [av["attribute_id"] for av in attribute_values]
 
         return queryset.filter(
-            product_variants__product_attribute_values__attribute_id=attribute.id,
-            product_variants__product_attribute_values__attribute_value_id__in=valid_value_ids,
-        )
+            product_variants__product_attribute_values__attribute_id__in=attribute_ids,
+            product_variants__product_attribute_values__attribute_value_id__in=value_ids,
+        ).distinct()

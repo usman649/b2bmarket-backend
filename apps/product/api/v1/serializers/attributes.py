@@ -18,6 +18,7 @@ class AttributeListSerializer(serializers.Serializer):
 class AttributeValueFilterSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     value = serializers.CharField()
+    image = serializers.ImageField()
 
 
 class AttributeFilterSerializer(serializers.Serializer):
