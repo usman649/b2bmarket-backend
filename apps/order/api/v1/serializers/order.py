@@ -17,11 +17,14 @@ class SimpleProductSerializer(serializers.Serializer):
     name = serializers.CharField()
     product_type = serializers.CharField()
     price_type = serializers.CharField()
+    price_min = serializers.DecimalField(max_digits=55, decimal_places=2)
+    price_max = serializers.DecimalField(max_digits=55, decimal_places=2)
+    moq = serializers.IntegerField()
+    sku = serializers.CharField()
 
 
 class ProductVariantDetailSerializer(serializers.Serializer):
     id = serializers.IntegerField(read_only=True)
-    product = SimpleProductSerializer(read_only=True)
     sku_variant = serializers.CharField()
     price_override = serializers.DecimalField(max_digits=14, decimal_places=2)
     moq_override = serializers.IntegerField()
@@ -40,14 +43,18 @@ class RFQAttributeSerializer(serializers.Serializer):
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
-    product_variant = ProductVariantDetailSerializer(read_only=True)
+    product = SimpleProductSerializer(source="product_variant.product", read_only=True)
+    variant = ProductVariantDetailSerializer(
+        source="product_variant", read_only=True
+    )
     total_price = serializers.SerializerMethodField()
 
     class Meta:
         model = OrderItem
         fields = (
             "id",
-            "product_variant",
+            "product",
+            "variant",
             "quantity",
             "price_min",
             "price_max",
@@ -57,7 +64,13 @@ class OrderItemSerializer(serializers.ModelSerializer):
         )
 
     def get_total_price(self, obj):
-        price = obj.price_min or obj.price_max or 0
+        price = (
+            obj.price_min
+            or obj.price_max
+            or obj.product_variant.price_override
+            or obj.product_variant.product.price_min
+            or 0
+        )
         return obj.quantity * price
 
 
