@@ -1,6 +1,6 @@
 from rest_framework import status
 
-from apps.company.api.v1.filters.companies import CompanyFilter, CompanyDraftFilter
+from apps.company.api.v1.filters.companies import CompanyDraftFilter, CompanyFilter
 from apps.company.api.v1.repositories.companies import CompanyRepository
 from apps.company.api.v1.serializers.companies import (
     CompanyCreateSerializer,
@@ -12,6 +12,7 @@ from apps.company.api.v1.serializers.companies import (
     RegionListSerializer,
 )
 from apps.core.services import BaseService
+from apps.product.api.v1.filters.products import ProductFilter
 from apps.product.api.v1.serializers.products import ProductListSerializer
 
 
@@ -81,11 +82,15 @@ class CompanyService(BaseService):
 
     def get_company_products(self, *args, **kwargs):
         product = self.db.get_company_products(company_id=kwargs.get("id"))
-        return self.get_response(
+        product = ProductFilter(
+            data=self.request.query_params,
+            queryset=product,
+            request=self.request,
+        ).qs
+        return self.get_paginated_response(
             product,
             ProductListSerializer,
             context={"request": self.request},
-            many=True,
         )
 
     def get_seller_company(self, *args, **kwargs):
