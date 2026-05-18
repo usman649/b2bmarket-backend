@@ -98,6 +98,44 @@ class CompanyProductView(APIView):
         responses={200: ProductListSerializer},
         tags=["Company"],
         operation_description="Company Product",
+        manual_parameters=[
+            openapi.Parameter(
+                name="category",
+                in_=openapi.IN_QUERY,
+                type=openapi.TYPE_INTEGER,
+                description="Filter by category ID",
+            ),
+            openapi.Parameter(
+                name="product_type",
+                in_=openapi.IN_QUERY,
+                type=openapi.TYPE_STRING,
+                description="Filter by product type: ready, made_to_order, both",
+            ),
+            openapi.Parameter(
+                name="price_type",
+                in_=openapi.IN_QUERY,
+                type=openapi.TYPE_STRING,
+                description="Filter by price type: exact, range, on_request",
+            ),
+            openapi.Parameter(
+                name="price_min",
+                in_=openapi.IN_QUERY,
+                type=openapi.TYPE_NUMBER,
+                description="Filter by minimum price",
+            ),
+            openapi.Parameter(
+                name="price_max",
+                in_=openapi.IN_QUERY,
+                type=openapi.TYPE_NUMBER,
+                description="Filter by maximum price",
+            ),
+            openapi.Parameter(
+                name="search",
+                in_=openapi.IN_QUERY,
+                type=openapi.TYPE_STRING,
+                description="Search by product name or SKU",
+            ),
+        ],
     )
     def get(self, request, *args, **kwargs):
         return CompanyService(request=request).get_company_products(*args, **kwargs)

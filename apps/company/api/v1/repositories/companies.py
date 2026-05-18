@@ -58,7 +58,7 @@ class CompanyRepository:
                 message_key="company_not_found",
             )
 
-        product = Product.objects.filter(owner_id=company_id)
+        product = Product.objects.filter(owner_id=company_id, is_active=True)
         return product
 
     def get_seller_company(self, user):
