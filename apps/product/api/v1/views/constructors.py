@@ -11,6 +11,7 @@ from apps.core.permissions import (
 from apps.product.api.v1.serializers.constructors import (
     ConstructorReviewSerializer,
     ProductConstructorCreateUpdateSerializer,
+    ProductConstructorDetailSerializer,
     ProductConstructorListSerializer,
     VariantConstructorCreateUpdateSerializer,
     VariantConstructorListSerializer,
@@ -52,6 +53,19 @@ class VariantConstructorCreateView(APIView):
         return ConstructorService(request=request).create_variant_constructor(
             *args, **kwargs
         )
+
+
+class ConstructorDetailView(APIView):
+    permission_classes = [IsAuthenticated, IsSeller | IsModerator | IsAdminOrSuperAdmin]
+
+    @swagger_auto_schema(
+        responses={200: ProductConstructorDetailSerializer},
+        tags=["Product"],
+        operation_description="API to retrieve a product constructor "
+        "with its variant constructors",
+    )
+    def get(self, request, *args, **kwargs):
+        return ConstructorService(request=request).retrieve_constructor(*args, **kwargs)
 
 
 class DraftProductView(APIView):

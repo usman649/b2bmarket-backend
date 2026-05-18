@@ -11,6 +11,7 @@ from apps.product.api.v1.repositories.variants import ProductVariantRepository
 from apps.product.api.v1.serializers.constructors import (
     ConstructorReviewSerializer,
     ProductConstructorCreateUpdateSerializer,
+    ProductConstructorDetailSerializer,
     ProductConstructorListSerializer,
     VariantConstructorCreateUpdateSerializer,
     VariantConstructorListSerializer,
@@ -60,6 +61,14 @@ class ConstructorService(BaseService):
         return self.get_paginated_response(
             products,
             ProductListSerializer,
+            context={"request": self.request},
+        )
+
+    def retrieve_constructor(self, *args, **kwargs):
+        constructor = self.db.get_product_constructor(constructor_id=kwargs.get("id"))
+        return self.get_response_object(
+            constructor,
+            ProductConstructorDetailSerializer,
             context={"request": self.request},
         )
 

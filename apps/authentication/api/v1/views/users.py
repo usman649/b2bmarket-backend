@@ -1,3 +1,4 @@
+from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
@@ -116,6 +117,14 @@ class UsersListView(APIView):
         responses={200: UsersSerializers},
         tags=["User"],
         operation_description="List all users",
+        manual_parameters=[
+            openapi.Parameter(
+                "role",
+                openapi.IN_QUERY,
+                description="Filter users by role",
+                type=openapi.TYPE_STRING,
+            )
+        ],
     )
     def get(self, request, *args, **kwargs):
         return UserService(request=request).get_users()
