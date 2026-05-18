@@ -69,7 +69,7 @@ class DraftProductView(APIView):
 
 
 class DraftProductDetailView(APIView):
-    permission_classes = [IsAuthenticated, IsModeratorOrAdmin]
+    permission_classes = [IsAuthenticated, IsModeratorOrAdmin | IsSeller]
 
     @swagger_auto_schema(
         request_body=ConstructorReviewSerializer,
