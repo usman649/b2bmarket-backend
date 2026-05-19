@@ -14,7 +14,18 @@ class ConstructorRepository:
         )
 
     def get_product_constructor(self, constructor_id):
-        constructor = ProductConstructor.objects.filter(id=constructor_id).first()
+        constructor = (
+            ProductConstructor.objects.select_related("owner", "category", "moq_unit")
+            .prefetch_related(
+                "owner__industries",
+                "variant_constructors__attribute_value_constructors__attribute",
+                "variant_constructors__attribute_value_constructors__attribute_value",
+                "variant_constructors__variant_media_constructors",
+                "variant_constructors__characteristic_constructors",
+            )
+            .filter(id=constructor_id)
+            .first()
+        )
         if not constructor:
             raise ObjectNotFoundException(
                 message="Product constructor not found",
