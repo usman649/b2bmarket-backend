@@ -1,7 +1,15 @@
 from rest_framework import serializers
 
+from apps.company.api.v1.serializers.companies import CompanySerializer
 from apps.company.models import Company
 from apps.core.exceptions import ObjectNotFoundException
+from apps.product.api.v1.serializers.products import (
+    CategoryBaseSerializer,
+    CharacteristicBaseSerializer,
+    IndustryBaseSerializer,
+    ProductAttributeValueSerializer,
+    UnitBaseSerialzer,
+)
 from apps.product.models import (
     Attribute,
     AttributeValue,
@@ -221,7 +229,52 @@ class VariantConstructorListSerializer(serializers.Serializer):
     )
 
 
-class ProductConstructorDetailSerializer(ProductConstructorListSerializer):
-    variants = VariantConstructorListSerializer(
+class _VariantMediaConstructorDetailSerializer(serializers.Serializer):
+    product_variant = serializers.IntegerField(source="variant_constructor.id")
+    file = serializers.FileField()
+    product_media_type = serializers.CharField(source="media_type")
+
+
+class VariantConstructorDetailSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    description = serializers.CharField()
+    moq_override = serializers.IntegerField()
+    price_override = serializers.DecimalField(max_digits=14, decimal_places=2)
+    sku_variant = serializers.CharField()
+    stock_quantity = serializers.IntegerField()
+    attributes = ProductAttributeValueSerializer(
+        many=True, source="attribute_value_constructors"
+    )
+    medias = _VariantMediaConstructorDetailSerializer(
+        many=True, source="variant_media_constructors"
+    )
+    characteristics = CharacteristicBaseSerializer(
+        many=True, source="characteristic_constructors"
+    )
+    is_active = serializers.BooleanField()
+
+
+class ProductConstructorDetailSerializer(serializers.Serializer):
+    moderator_comment = serializers.CharField()
+    status = serializers.CharField()
+    original_product = serializers.IntegerField(source="original_product_id")
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    sku = serializers.CharField()
+    product_type = serializers.ChoiceField(choices=Product.ProductType.choices)
+    price_type = serializers.ChoiceField(choices=Product.PriceType.choices)
+    price_min = serializers.DecimalField(max_digits=55, decimal_places=2)
+    price_max = serializers.DecimalField(max_digits=55, decimal_places=2)
+    image = serializers.FileField()
+    moq = serializers.IntegerField()
+    moq_unit = UnitBaseSerialzer()
+    lead_time_min = serializers.IntegerField()
+    lead_time_max = serializers.IntegerField()
+    industries = IndustryBaseSerializer(many=True, source="owner.industries")
+    company = CompanySerializer(source="owner")
+    category = CategoryBaseSerializer()
+    variants = VariantConstructorDetailSerializer(
         many=True, source="variant_constructors"
     )
+    updated_at = serializers.DateTimeField()
+    created_at = serializers.DateTimeField()

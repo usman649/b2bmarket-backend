@@ -122,7 +122,7 @@ class ProductDetailSerializer(ProductListSerializer):
     category = CategoryBaseSerializer()
     variants = VariantBaseSerializer(many=True, source="product_variants")
     moderator_comment = serializers.SerializerMethodField()
-    constructor_status = serializers.SerializerMethodField()
+    status = serializers.SerializerMethodField()
 
     def get_moderator_comment(self, obj):
         constructor = getattr(obj, "product_constructor", None)
@@ -130,7 +130,7 @@ class ProductDetailSerializer(ProductListSerializer):
             return ""
         return constructor.moderator_comment
 
-    def get_constructor_status(self, obj):
+    def get_status(self, obj):
         constructor = getattr(obj, "product_constructor", None)
         if constructor is None:
             return None
