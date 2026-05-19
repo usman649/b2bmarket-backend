@@ -6,7 +6,7 @@ from apps.product.models import Attribute
 class AttributeCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Attribute
-        fields = ("id", "name", "name_uz", "name_ru", "name_en", "attribute_type", "category", "is_filterable")
+        fields = ("id", "name_uz", "name_ru", "name_en", "attribute_type", "category", "is_filterable")
 
 
 class AttributeListSerializer(serializers.Serializer):

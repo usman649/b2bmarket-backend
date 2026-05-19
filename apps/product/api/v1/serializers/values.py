@@ -15,4 +15,4 @@ class AttributeValueListSerializer(serializers.Serializer):
 class AttributeValueCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = AttributeValue
-        fields = ("id", "attribute", "value", "value_uz", "value_ru", "value_en", "image")
+        fields = ("id", "attribute", "value_uz", "value_ru", "value_en", "image")
