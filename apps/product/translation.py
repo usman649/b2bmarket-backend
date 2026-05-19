@@ -6,7 +6,7 @@ from apps.product.models import (
     Product,
     ProductConstructor,
     Variant,
-    VariantConstructor,
+    VariantConstructor, AttributeValue,
 )
 
 
@@ -36,6 +36,13 @@ class AttributeTranslationOptions(TranslationOptions):
 
 
 translator.register(Attribute, AttributeTranslationOptions)
+
+
+class AttributeValueTranslationOptions(TranslationOptions):
+    fields = ("value",)
+
+
+translator.register(AttributeValue, AttributeValueTranslationOptions)
 
 
 class ProductConstructorTranslationOptions(TranslationOptions):
