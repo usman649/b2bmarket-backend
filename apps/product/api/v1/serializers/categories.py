@@ -32,7 +32,7 @@ class CategoryListSerializer(serializers.Serializer):
     def get_parent(self, obj):
         if obj.parent is None:
             return None
-        return CategoryListSerializer(obj.parent).data
+        return CategorySimpleSerializer(obj.parent).data
 
 
 class CategoriesListSerializer(serializers.Serializer):
@@ -52,7 +52,7 @@ class CategoriesListSerializer(serializers.Serializer):
     def get_parent(self, obj):
         if obj.parent is None:
             return None
-        return CategoryListSerializer(obj.parent).data
+        return CategorySimpleSerializer(obj.parent).data
 
 
 class CategoryCreateSerializer(serializers.ModelSerializer):
