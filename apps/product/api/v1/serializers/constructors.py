@@ -17,6 +17,7 @@ from apps.product.models import (
     Product,
     ProductAttributeValueConstructor,
     ProductConstructor,
+    VariantAttributeStockConstructor,
     VariantConstructor,
     VariantMediaConstructor,
 )
@@ -113,6 +114,9 @@ class VariantConstructorCreateUpdateSerializer(serializers.ModelSerializer):
     characteristics = _CharacteristicInputSerializer(
         many=True, write_only=True, required=False
     )
+    attribute_stocks = serializers.ListField(
+        child=serializers.DictField(), write_only=True, required=False
+    )
 
     class Meta:
         model = VariantConstructor
@@ -129,6 +133,7 @@ class VariantConstructorCreateUpdateSerializer(serializers.ModelSerializer):
             "attributes",
             "images",
             "characteristics",
+            "attribute_stocks",
             "is_active",
         )
 
@@ -185,20 +190,41 @@ class VariantConstructorCreateUpdateSerializer(serializers.ModelSerializer):
             ]
         )
 
+    def _set_attribute_stocks(self, variant_constructor, stocks_data):
+        variant_constructor.attribute_stock_constructors.all().delete()
+        for item in stocks_data:
+            value_ids = item.get("attribute_values", [])
+            quantity = item.get("quantity", 0)
+            values = AttributeValue.objects.filter(id__in=value_ids)
+            if values.count() != len(value_ids):
+                raise ObjectNotFoundException(
+                    message="One or more attribute values not found",
+                    message_key="attribute_value_not_found",
+                )
+            stock = VariantAttributeStockConstructor.objects.create(
+                variant_constructor=variant_constructor,
+                quantity=quantity,
+            )
+            stock.attribute_values.set(values)
+
     def create(self, validated_data):
         attributes_data = validated_data.pop("attributes", [])
         images_data = validated_data.pop("images", [])
         characteristics_data = validated_data.pop("characteristics", [])
+        stocks_data = validated_data.pop("attribute_stocks", [])
         variant_constructor = super().create(validated_data)
         self._set_attributes(variant_constructor, attributes_data)
         self._set_images(variant_constructor, images_data)
         self._set_characteristics(variant_constructor, characteristics_data)
+        if stocks_data:
+            self._set_attribute_stocks(variant_constructor, stocks_data)
         return variant_constructor
 
     def update(self, instance, validated_data):
         attributes_data = validated_data.pop("attributes", [])
         images_data = validated_data.pop("images", [])
         characteristics_data = validated_data.pop("characteristics", [])
+        stocks_data = validated_data.pop("attribute_stocks", [])
         variant_constructor = super().update(instance, validated_data)
         if attributes_data:
             self._set_attributes(variant_constructor, attributes_data)
@@ -206,7 +232,20 @@ class VariantConstructorCreateUpdateSerializer(serializers.ModelSerializer):
             self._set_images(variant_constructor, images_data)
         if characteristics_data:
             self._set_characteristics(variant_constructor, characteristics_data)
+        if stocks_data:
+            self._set_attribute_stocks(variant_constructor, stocks_data)
         return variant_constructor
+
+
+class _AttributeValueStockConstructorOutputSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    value = serializers.CharField()
+
+
+class _AttributeStockConstructorOutputSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    attribute_values = _AttributeValueStockConstructorOutputSerializer(many=True)
+    quantity = serializers.IntegerField()
 
 
 class VariantConstructorListSerializer(serializers.Serializer):
@@ -226,6 +265,9 @@ class VariantConstructorListSerializer(serializers.Serializer):
     )
     attributes = _AttributeConstructorOutputSerializer(
         many=True, source="attribute_value_constructors"
+    )
+    attribute_stocks = _AttributeStockConstructorOutputSerializer(
+        many=True, source="attribute_stock_constructors"
     )
 
 

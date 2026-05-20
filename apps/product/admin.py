@@ -15,6 +15,8 @@ from apps.product.models import (
     ProductConstructor,
     Unit,
     Variant,
+    VariantAttributeStock,
+    VariantAttributeStockConstructor,
     VariantConstructor,
     VariantMedia,
     VariantMediaConstructor,
@@ -103,9 +105,10 @@ class CartAdmin(admin.ModelAdmin):
 
 @admin.register(CartItem)
 class CartItemAdmin(admin.ModelAdmin):
-    list_display = ("id", "cart", "product", "quantity", "company")
+    list_display = ("id", "cart", "product", "attribute_stock", "quantity", "company")
     list_filter = ("cart", "product", "company")
     search_fields = ("cart", "product")
+    autocomplete_fields = ["product", "attribute_stock", "company", "cart"]
 
 
 @admin.register(ProductConstructor)
@@ -152,3 +155,17 @@ class CharacteristicConstructorAdmin(admin.ModelAdmin):
 @admin.register(ProductAttributeValueConstructor)
 class ProductAttributeValueConstructorAdmin(admin.ModelAdmin):
     list_display = ("id", "variant_constructor", "attribute", "attribute_value")
+
+
+@admin.register(VariantAttributeStock)
+class VariantAttributeStockAdmin(admin.ModelAdmin):
+    list_display = ("id", "variant", "quantity")
+    list_filter = ("variant",)
+    search_fields = ("variant__product__name",)
+
+
+@admin.register(VariantAttributeStockConstructor)
+class VariantAttributeStockConstructorAdmin(admin.ModelAdmin):
+    list_display = ("id", "variant_constructor", "quantity")
+    list_filter = ("variant_constructor",)
+    search_fields = ("variant_constructor__product_constructor__name",)

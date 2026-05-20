@@ -3,7 +3,7 @@ from rest_framework import serializers
 from apps.company.api.v1.serializers.companies import CompanyListSerializer
 from apps.company.models import Company
 from apps.order.models import Order, OrderItem
-from apps.product.models import Attribute, AttributeValue, Category, Variant
+from apps.product.models import Attribute, AttributeValue, Category, Variant, VariantAttributeStock
 
 
 class VariantMediaSerializer(serializers.Serializer):
@@ -42,11 +42,23 @@ class RFQAttributeSerializer(serializers.Serializer):
     value = serializers.CharField(required=False, allow_null=True)
 
 
+class OrderAttributeStockValueSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    value = serializers.CharField()
+
+
+class OrderAttributeStockSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    attribute_values = OrderAttributeStockValueSerializer(many=True)
+    quantity = serializers.IntegerField()
+
+
 class OrderItemSerializer(serializers.ModelSerializer):
     product = SimpleProductSerializer(source="product_variant.product", read_only=True)
     variant = ProductVariantDetailSerializer(
         source="product_variant", read_only=True
     )
+    attribute_stock = OrderAttributeStockSerializer(read_only=True)
     total_price = serializers.SerializerMethodField()
 
     class Meta:
@@ -55,6 +67,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
             "id",
             "product",
             "variant",
+            "attribute_stock",
             "quantity",
             "price_min",
             "price_max",
@@ -76,6 +89,11 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
 class OrderItemCreateSerializer(serializers.Serializer):
     product_variant = serializers.PrimaryKeyRelatedField(queryset=Variant.objects.all())
+    attribute_stock = serializers.PrimaryKeyRelatedField(
+        queryset=VariantAttributeStock.objects.all(),
+        required=False,
+        allow_null=True,
+    )
     category = serializers.PrimaryKeyRelatedField(
         queryset=Category.objects.all(), required=False, allow_null=True
     )
@@ -91,8 +109,18 @@ class OrderItemCreateSerializer(serializers.Serializer):
     def validate(self, data):
         variant = data.get("product_variant")
         quantity = data.get("quantity")
+        attribute_stock = data.get("attribute_stock")
+
+        if attribute_stock and attribute_stock.variant != variant:
+            raise serializers.ValidationError(
+                {"attribute_stock": "Attribute stock does not belong to this variant."}
+            )
 
         if variant and quantity:
+            available = (
+                attribute_stock.quantity if attribute_stock
+                else variant.stock_quantity
+            )
             if quantity < variant.moq_override:
                 raise serializers.ValidationError(
                     {
@@ -100,11 +128,11 @@ class OrderItemCreateSerializer(serializers.Serializer):
                         + f" (Minimal: {variant.moq_override})."
                     }
                 )
-            elif quantity > variant.stock_quantity:
+            elif quantity > available:
                 raise serializers.ValidationError(
                     {
                         "quantity": "The order quantity may not greater than"
-                        + f" available quantity (Max: {variant.stock_quantity})."
+                        + f" available quantity (Max: {available})."
                     }
                 )
 

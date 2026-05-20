@@ -452,6 +452,48 @@ class ProductAttributeValueConstructor(CreatedUpdatedAbstractModel):
         verbose_name_plural = "Product Attribute Value Constructors"
 
 
+class VariantAttributeStock(CreatedUpdatedAbstractModel):
+    variant = models.ForeignKey(
+        "product.Variant",
+        on_delete=models.CASCADE,
+        related_name="attribute_stocks",
+    )
+    attribute_values = models.ManyToManyField(
+        "product.AttributeValue",
+        related_name="variant_attribute_stocks",
+    )
+    quantity = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        verbose_name = "Variant Attribute Stock"
+        verbose_name_plural = "Variant Attribute Stocks"
+
+    def __str__(self):
+        values = ", ".join(str(v) for v in self.attribute_values.all())
+        return f"{self.variant} — [{values}] — {self.quantity}"
+
+
+class VariantAttributeStockConstructor(CreatedUpdatedAbstractModel):
+    variant_constructor = models.ForeignKey(
+        "product.VariantConstructor",
+        on_delete=models.CASCADE,
+        related_name="attribute_stock_constructors",
+    )
+    attribute_values = models.ManyToManyField(
+        "product.AttributeValue",
+        related_name="variant_attribute_stock_constructors",
+    )
+    quantity = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        verbose_name = "Variant Attribute Stock Constructor"
+        verbose_name_plural = "Variant Attribute Stock Constructors"
+
+    def __str__(self):
+        values = ", ".join(str(v) for v in self.attribute_values.all())
+        return f"{self.variant_constructor} — [{values}] — {self.quantity}"
+
+
 class Cart(CreatedUpdatedAbstractModel):
     user = models.ForeignKey(
         "authentication.User",
@@ -476,6 +518,13 @@ class CartItem(CreatedUpdatedAbstractModel):
         related_name="cart_product",
         blank=True,
         null=True,
+    )
+    attribute_stock = models.ForeignKey(
+        "product.VariantAttributeStock",
+        on_delete=models.SET_NULL,
+        related_name="cart_items",
+        null=True,
+        blank=True,
     )
     quantity = models.PositiveIntegerField(default=0)
     company = models.ForeignKey(

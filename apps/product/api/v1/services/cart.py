@@ -26,6 +26,11 @@ class CartService(BaseService):
         self.order_db = OrderRepository()
         self.product_id = product_id
 
+    def _get_available_quantity(self, product_variant, attribute_stock=None):
+        if attribute_stock:
+            return attribute_stock.quantity
+        return product_variant.stock_quantity
+
     def post(self, *args, **kwargs):
         serializer = CartCreateSerializer(
             data=self.request.data,
@@ -35,6 +40,14 @@ class CartService(BaseService):
 
         product_variant = serializer.validated_data.get("product")  # already a Variant
         quantity = serializer.validated_data.get("quantity")
+        attribute_stock = serializer.validated_data.get("attribute_stock")
+
+        if attribute_stock and attribute_stock.variant != product_variant:
+            raise ObjectIsNotAvailableException(
+                "Attribute stock does not belong to this variant"
+            )
+
+        available = self._get_available_quantity(product_variant, attribute_stock)
 
         if self.request.user.is_authenticated:
             cart = self.db.get_cart(user=self.request.user.id)
@@ -49,16 +62,18 @@ class CartService(BaseService):
             if not cart:
                 cart = self.db.create_cart(session_key=session_key)
 
-        existing_item = CartItem.objects.filter(
-            cart=cart, product=product_variant
-        ).first()
+        cart_filter = {"cart": cart, "product": product_variant}
+        if attribute_stock:
+            cart_filter["attribute_stock"] = attribute_stock
+
+        existing_item = CartItem.objects.filter(**cart_filter).first()
 
         if existing_item:
             if quantity <= 0:
                 existing_item.delete()
                 cart_item = None
             else:
-                if not product_variant or quantity > product_variant.stock_quantity:
+                if not product_variant or quantity > available:
                     raise ObjectIsNotAvailableException("Object is not available")
                 existing_item.quantity = quantity
                 existing_item.save(update_fields=["quantity"])
@@ -66,13 +81,14 @@ class CartService(BaseService):
         else:
             if quantity <= 0:
                 raise ObjectNotFoundException("Object not found in cart")
-            if not product_variant or quantity > product_variant.stock_quantity:
+            if not product_variant or quantity > available:
                 raise ObjectIsNotAvailableException("Object is not available")
             cart_item = self.db.create_cart_item(
                 cart=cart,
                 product=product_variant,
                 quantity=quantity,
                 company=product_variant.product.owner,
+                attribute_stock=attribute_stock,
             )
 
         response = self.get_response_object(
@@ -157,7 +173,11 @@ class CartService(BaseService):
         if not product_variant:
             raise ObjectIsNotAvailableException("Object is not available")
 
-        if int(quantity) > product_variant.stock_quantity:
+        available = self._get_available_quantity(
+            product_variant, cart_item.attribute_stock
+        )
+
+        if int(quantity) > available:
             raise ObjectIsNotAvailableException("Object is not available")
 
         cart_item = self.db.update_cart_quantity(cart_item, quantity)
@@ -180,12 +200,13 @@ class CartService(BaseService):
             items_data = []
             for item in items:
                 if item.product:
-                    items_data.append(
-                        {
-                            "product_variant": item.product,
-                            "quantity": item.quantity,
-                        }
-                    )
+                    item_data = {
+                        "product_variant": item.product,
+                        "quantity": item.quantity,
+                    }
+                    if item.attribute_stock:
+                        item_data["attribute_stock"] = item.attribute_stock
+                    items_data.append(item_data)
 
             if items_data:
                 order_type = self._detect_order_type(items_data)
@@ -213,3 +234,4 @@ class CartService(BaseService):
             many=True,
             status_code=status.HTTP_201_CREATED,
         )
+

@@ -47,6 +47,13 @@ class OrderItem(CreatedUpdatedAbstractModel):
     product_variant = models.ForeignKey(
         "product.Variant", on_delete=models.CASCADE, related_name="order_items"
     )
+    attribute_stock = models.ForeignKey(
+        "product.VariantAttributeStock",
+        on_delete=models.SET_NULL,
+        related_name="order_items",
+        null=True,
+        blank=True,
+    )
     category = models.ForeignKey(
         "product.Category", on_delete=models.SET_NULL, null=True, blank=True
     )

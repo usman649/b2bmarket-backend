@@ -3,16 +3,33 @@ from rest_framework import serializers
 from apps.company.api.v1.serializers.companies import CompanyListSerializer
 from apps.product.api.v1.serializers.products import ProductListSerializer
 from apps.product.api.v1.utils.cart import get_cart_item_total_price
-from apps.product.models import Cart, CartItem
+from apps.product.models import Cart, CartItem, VariantAttributeStock
 
 
 class CartCreateSerializer(serializers.ModelSerializer):
+    attribute_stock = serializers.PrimaryKeyRelatedField(
+        queryset=VariantAttributeStock.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+
     class Meta:
         model = CartItem
-        fields = ("id", "product", "quantity")
+        fields = ("id", "product", "quantity", "attribute_stock")
 
 
 class CartUpdateSerializer(serializers.Serializer):
+    quantity = serializers.IntegerField()
+
+
+class CartAttributeStockValueSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    value = serializers.CharField()
+
+
+class CartAttributeStockSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    attribute_values = CartAttributeStockValueSerializer(many=True)
     quantity = serializers.IntegerField()
 
 
@@ -31,11 +48,20 @@ class CartVariantSerializer(serializers.Serializer):
 class CartItemSerializer(serializers.ModelSerializer):
     product = ProductListSerializer(read_only=True, source="product.product")
     variant = CartVariantSerializer(read_only=True, source="product")
+    attribute_stock = CartAttributeStockSerializer(read_only=True)
     total_price = serializers.SerializerMethodField()
 
     class Meta:
         model = CartItem
-        fields = ("id", "product", "variant", "quantity", "company", "total_price")
+        fields = (
+            "id",
+            "product",
+            "variant",
+            "attribute_stock",
+            "quantity",
+            "company",
+            "total_price",
+        )
 
     def get_total_price(self, obj):
         return get_cart_item_total_price(obj)
