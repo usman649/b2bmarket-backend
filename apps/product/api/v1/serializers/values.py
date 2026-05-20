@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.product.api.v1.serializers.attributes import AttributeSimpleSerializer
 from apps.product.models import AttributeValue
 
 
@@ -10,6 +11,7 @@ class AttributeValueListSerializer(serializers.Serializer):
     value_ru = serializers.CharField()
     value_en = serializers.CharField()
     image = serializers.FileField()
+    attribute = AttributeSimpleSerializer()
 
 
 class AttributeValueCreateSerializer(serializers.ModelSerializer):

@@ -1,12 +1,30 @@
 from rest_framework import serializers
 
+from apps.product.api.v1.serializers.categories import CategorySimpleSerializer
 from apps.product.models import Attribute
 
 
 class AttributeCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Attribute
-        fields = ("id", "name_uz", "name_ru", "name_en", "attribute_type", "category", "is_filterable")
+        fields = (
+            "id",
+            "name_uz",
+            "name_ru",
+            "name_en",
+            "attribute_type",
+            "category",
+            "is_filterable",
+        )
+
+
+class AttributeSimpleSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    name_uz = serializers.CharField()
+    name_ru = serializers.CharField()
+    name_en = serializers.CharField()
+    attribute_type = serializers.CharField()
 
 
 class AttributeListSerializer(serializers.Serializer):
@@ -16,6 +34,7 @@ class AttributeListSerializer(serializers.Serializer):
     name_ru = serializers.CharField()
     name_en = serializers.CharField()
     attribute_type = serializers.CharField()
+    category = CategorySimpleSerializer()
 
 
 class AttributeValueFilterSerializer(serializers.Serializer):

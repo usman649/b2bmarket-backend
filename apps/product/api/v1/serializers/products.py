@@ -77,9 +77,7 @@ class VariantBaseSerializer(serializers.Serializer):
     characteristics = CharacteristicBaseSerializer(
         many=True, source="characteristic_set"
     )
-    attribute_stocks = AttributeStockBaseSerializer(
-        many=True, read_only=True
-    )
+    attribute_stocks = AttributeStockBaseSerializer(many=True, read_only=True)
     is_active = serializers.BooleanField()
 
 
@@ -97,6 +95,7 @@ class ProductListSerializer(serializers.Serializer):
     lead_time_min = serializers.IntegerField()
     lead_time_max = serializers.IntegerField()
     industries = IndustryBaseSerializer(many=True, source="owner.industries")
+    category = serializers.IntegerField(source="category_id")
     variants = serializers.IntegerField(source="product_variants.count")
     company = CompanySerializer(source="owner")
     image = serializers.FileField()
