@@ -35,6 +35,7 @@ class AttributeListSerializer(serializers.Serializer):
     name_en = serializers.CharField()
     attribute_type = serializers.CharField()
     category = CategorySimpleSerializer()
+    is_filterable = serializers.BooleanField()
 
 
 class AttributeValueFilterSerializer(serializers.Serializer):
