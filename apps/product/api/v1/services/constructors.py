@@ -81,7 +81,7 @@ class ConstructorService(BaseService):
         serializer.is_valid(raise_exception=True)
         serializer.validated_data.pop("owner", None)
         constructor = serializer.save(
-            owner=membership.company, status=ProductConstructor.Status.DRAFT
+            owner=membership.company, status=ProductConstructor.Status.MODERATION
         )
         return self.get_response_object(
             constructor,
@@ -138,7 +138,7 @@ class ConstructorService(BaseService):
         )
         serializer.is_valid(raise_exception=True)
         serializer.validated_data.pop("owner", None)
-        updated = serializer.save(status=ProductConstructor.Status.DRAFT)
+        updated = serializer.save(status=ProductConstructor.Status.MODERATION)
 
         return self.get_response_object(
             updated,
@@ -196,7 +196,7 @@ class ConstructorService(BaseService):
         serializer.is_valid(raise_exception=True)
         updated = serializer.save()
 
-        product_constructor.status = ProductConstructor.Status.DRAFT
+        product_constructor.status = ProductConstructor.Status.MODERATION
         product_constructor.save(update_fields=["status"])
 
         return self.get_response_object(
