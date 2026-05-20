@@ -23,6 +23,7 @@ from apps.product.models import (
     ProductAttributeValue,
     ProductConstructor,
     Variant,
+    VariantAttributeStock,
     VariantConstructor,
     VariantMedia,
 )
@@ -281,6 +282,7 @@ class ConstructorService(BaseService):
             "variant_media_constructors",
             "attribute_value_constructors",
             "characteristic_constructors",
+            "attribute_stock_constructors",
         ).all():
             if vc.original_variant_id:
                 variant = vc.original_variant
@@ -342,3 +344,12 @@ class ConstructorService(BaseService):
                     for c in vc.characteristic_constructors.all()
                 ]
             )
+            variant.attribute_stocks.all().delete()
+            for sc in vc.attribute_stock_constructors.prefetch_related(
+                "attribute_values"
+            ).all():
+                stock = VariantAttributeStock.objects.create(
+                    variant=variant,
+                    quantity=sc.quantity,
+                )
+                stock.attribute_values.set(sc.attribute_values.all())

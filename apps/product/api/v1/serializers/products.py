@@ -52,6 +52,17 @@ class CharacteristicBaseSerializer(serializers.Serializer):
     value = serializers.CharField()
 
 
+class AttributeValueStockBaseSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    value = serializers.CharField()
+
+
+class AttributeStockBaseSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    attribute_values = AttributeValueStockBaseSerializer(many=True)
+    quantity = serializers.IntegerField()
+
+
 class VariantBaseSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     description = serializers.CharField()
@@ -65,6 +76,9 @@ class VariantBaseSerializer(serializers.Serializer):
     medias = VariantMediaBaseSerializer(many=True, source="product_variant_medias")
     characteristics = CharacteristicBaseSerializer(
         many=True, source="characteristic_set"
+    )
+    attribute_stocks = AttributeStockBaseSerializer(
+        many=True, read_only=True
     )
     is_active = serializers.BooleanField()
 

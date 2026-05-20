@@ -7,6 +7,7 @@ from apps.product.models import (
     Characteristic,
     ProductAttributeValue,
     Variant,
+    VariantAttributeStock,
     VariantMedia,
 )
 
@@ -24,12 +25,22 @@ class CharacteristicSerializer(serializers.Serializer):
     value = serializers.CharField()
 
 
+class AttributeStockInputSerializer(serializers.Serializer):
+    attribute_values = serializers.ListField(
+        child=serializers.IntegerField(),
+    )
+    quantity = serializers.IntegerField(min_value=0)
+
+
 class VariantCreateUpdateSerializer(serializers.ModelSerializer):
     attributes = ProductAttributeValueSerializer(
         many=True, write_only=True, required=False
     )
     images = serializers.ListField(child=serializers.FileField(), required=False)
     characteristics = CharacteristicSerializer(
+        many=True, write_only=True, required=False
+    )
+    attribute_stocks = AttributeStockInputSerializer(
         many=True, write_only=True, required=False
     )
 
@@ -48,6 +59,7 @@ class VariantCreateUpdateSerializer(serializers.ModelSerializer):
             "attributes",
             "images",
             "characteristics",
+            "attribute_stocks",
             "is_active",
         )
 
@@ -110,20 +122,40 @@ class VariantCreateUpdateSerializer(serializers.ModelSerializer):
             ]
         )
 
+    def _set_attribute_stocks(self, variant, stocks_data):
+        variant.attribute_stocks.all().delete()
+        for item in stocks_data:
+            value_ids = item["attribute_values"]
+            values = AttributeValue.objects.filter(id__in=value_ids)
+            if values.count() != len(value_ids):
+                raise ObjectNotFoundException(
+                    message="One or more attribute values not found",
+                    message_key="attribute_value_not_found",
+                )
+            stock = VariantAttributeStock.objects.create(
+                variant=variant,
+                quantity=item["quantity"],
+            )
+            stock.attribute_values.set(values)
+
     def create(self, validated_data):
         attributes_data = validated_data.pop("attributes", [])
         images_data = validated_data.pop("images", [])
         characteristics_data = validated_data.pop("characteristics", [])
+        stocks_data = validated_data.pop("attribute_stocks", [])
         variant = super().create(validated_data)
         self._set_attributes(variant, attributes_data)
         self._set_images(variant, images_data)
         self._set_characteristics(variant, characteristics_data)
+        if stocks_data:
+            self._set_attribute_stocks(variant, stocks_data)
         return variant
 
     def update(self, instance, validated_data):
         attributes_data = validated_data.pop("attributes", [])
         images_data = validated_data.pop("images", [])
         characteristics_data = validated_data.pop("characteristics", [])
+        stocks_data = validated_data.pop("attribute_stocks", [])
         variant = super().update(instance, validated_data)
         if attributes_data:
             self._set_attributes(variant, attributes_data)
@@ -131,7 +163,20 @@ class VariantCreateUpdateSerializer(serializers.ModelSerializer):
             self._set_images(variant, images_data)
         if characteristics_data:
             self._set_characteristics(variant, characteristics_data)
+        if stocks_data:
+            self._set_attribute_stocks(variant, stocks_data)
         return variant
+
+
+class AttributeValueStockOutputSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    value = serializers.CharField()
+
+
+class AttributeStockOutputSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    attribute_values = AttributeValueStockOutputSerializer(many=True)
+    quantity = serializers.IntegerField()
 
 
 class VariantListSerializer(serializers.Serializer):
@@ -143,6 +188,9 @@ class VariantListSerializer(serializers.Serializer):
     price_override = serializers.DecimalField(max_digits=14, decimal_places=2)
     moq_override = serializers.IntegerField()
     stock_quantity = serializers.IntegerField()
+    attribute_stocks = AttributeStockOutputSerializer(
+        many=True, read_only=True
+    )
     is_active = serializers.BooleanField()
 
 

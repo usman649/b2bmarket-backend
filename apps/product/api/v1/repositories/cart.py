@@ -47,7 +47,8 @@ class CartRepository:
         return Cart.objects.create(**data)
 
     def create_cart_item(
-        self, cart, product, quantity, company=None, user=None, session_key=None
+        self, cart, product, quantity, company=None, user=None, session_key=None,
+        attribute_stock=None,
     ):
         data = {
             "cart": cart,
@@ -56,6 +57,8 @@ class CartRepository:
             "company": company,
         }
 
+        if attribute_stock:
+            data["attribute_stock"] = attribute_stock
         if user:
             data["user"] = user
         elif session_key:

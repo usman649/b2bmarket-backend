@@ -6,8 +6,8 @@ from apps.order.models import Order, OrderItem, RFQOrderAttribute
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
-    fields = ("product_variant", "quantity", "price_min", "price_max")
-    autocomplete_fields = ["product_variant"]
+    fields = ("product_variant", "attribute_stock", "quantity", "price_min", "price_max")
+    autocomplete_fields = ["product_variant", "attribute_stock"]
 
 
 class RFQOrderAttributeInline(admin.TabularInline):
@@ -61,7 +61,8 @@ class OrderAdmin(admin.ModelAdmin):
 @admin.register(OrderItem)
 class OrderItemAdmin(admin.ModelAdmin):
     list_display = (
-        "id", "order", "product_variant", "quantity", "price_min", "price_max"
+        "id", "order", "product_variant", "attribute_stock", "quantity",
+        "price_min", "price_max",
     )
     list_filter = ("order",)
     search_fields = ("order__id", "product_variant__sku_variant")

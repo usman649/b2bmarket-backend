@@ -84,12 +84,13 @@ class OrderService(BaseService):
             if not cart_items:
                 raise ObjectNotFoundException(message="No cart items for this company")
             for cart_item in cart_items:
-                items_data.append(
-                    {
-                        "product_variant": cart_item.product,
-                        "quantity": cart_item.quantity,
-                    }
-                )
+                item_data = {
+                    "product_variant": cart_item.product,
+                    "quantity": cart_item.quantity,
+                }
+                if cart_item.attribute_stock:
+                    item_data["attribute_stock"] = cart_item.attribute_stock
+                items_data.append(item_data)
             cart_items.delete()
 
         if "order_type" not in validated_data:
