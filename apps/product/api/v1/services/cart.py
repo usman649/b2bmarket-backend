@@ -38,9 +38,20 @@ class CartService(BaseService):
         )
         serializer.is_valid(raise_exception=True)
 
-        product_variant = serializer.validated_data.get("product")  # already a Variant
+        product_variant = serializer.validated_data.get("product")
         quantity = serializer.validated_data.get("quantity")
         attribute_stock = serializer.validated_data.get("attribute_stock")
+        deadline = serializer.validated_data.get("deadline")
+
+        raw_attributes = serializer.validated_data.get("attributes", [])
+        attributes = [
+            {
+                "attribute": a["attribute"].id,
+                "value_option": a["value_option"].id if a.get("value_option") else None,
+                "value": a.get("value", ""),
+            }
+            for a in raw_attributes
+        ]
 
         if attribute_stock and attribute_stock.variant != product_variant:
             raise ObjectIsNotAvailableException(
@@ -76,7 +87,9 @@ class CartService(BaseService):
                 if not product_variant or quantity > available:
                     raise ObjectIsNotAvailableException("Object is not available")
                 existing_item.quantity = quantity
-                existing_item.save(update_fields=["quantity"])
+                existing_item.attributes = attributes
+                existing_item.deadline = deadline
+                existing_item.save(update_fields=["quantity", "attributes", "deadline"])
                 cart_item = existing_item
         else:
             if quantity <= 0:
@@ -89,6 +102,8 @@ class CartService(BaseService):
                 quantity=quantity,
                 company=product_variant.product.owner,
                 attribute_stock=attribute_stock,
+                attributes=attributes,
+                deadline=deadline,
             )
 
         response = self.get_response_object(
@@ -206,6 +221,8 @@ class CartService(BaseService):
                     }
                     if item.attribute_stock:
                         item_data["attribute_stock"] = item.attribute_stock
+                    if item.attributes:
+                        item_data["attributes"] = item.attributes
                     items_data.append(item_data)
 
             if items_data:

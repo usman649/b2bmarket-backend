@@ -48,7 +48,7 @@ class CartRepository:
 
     def create_cart_item(
         self, cart, product, quantity, company=None, user=None, session_key=None,
-        attribute_stock=None,
+        attribute_stock=None, attributes=None, deadline=None,
     ):
         data = {
             "cart": cart,
@@ -59,6 +59,10 @@ class CartRepository:
 
         if attribute_stock:
             data["attribute_stock"] = attribute_stock
+        if attributes:
+            data["attributes"] = attributes
+        if deadline:
+            data["deadline"] = deadline
         if user:
             data["user"] = user
         elif session_key:

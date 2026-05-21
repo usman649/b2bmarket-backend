@@ -1,21 +1,24 @@
 from rest_framework import serializers
 
 from apps.company.api.v1.serializers.companies import CompanyListSerializer
+from apps.order.api.v1.serializers.order import RFQAttributeCreateSerializer
 from apps.product.api.v1.serializers.products import ProductListSerializer
 from apps.product.api.v1.utils.cart import get_cart_item_total_price
-from apps.product.models import Cart, CartItem, VariantAttributeStock
+from apps.product.models import Cart, CartItem, Variant, VariantAttributeStock
 
 
-class CartCreateSerializer(serializers.ModelSerializer):
+class CartCreateSerializer(serializers.Serializer):
+    product = serializers.PrimaryKeyRelatedField(
+        queryset=Variant.objects.all(),
+    )
     attribute_stock = serializers.PrimaryKeyRelatedField(
         queryset=VariantAttributeStock.objects.all(),
         required=False,
         allow_null=True,
     )
-
-    class Meta:
-        model = CartItem
-        fields = ("id", "product", "quantity", "attribute_stock")
+    quantity = serializers.IntegerField()
+    attributes = RFQAttributeCreateSerializer(many=True, required=False)
+    deadline = serializers.DateTimeField(required=False, allow_null=True)
 
 
 class CartUpdateSerializer(serializers.Serializer):
@@ -45,10 +48,18 @@ class CartVariantSerializer(serializers.Serializer):
     is_active = serializers.BooleanField()
 
 
+class CartItemAttributeSerializer(serializers.Serializer):
+    attribute = serializers.IntegerField()
+    value_option = serializers.IntegerField(required=False, allow_null=True)
+    value = serializers.CharField(required=False, allow_blank=True)
+
+
 class CartItemSerializer(serializers.ModelSerializer):
     product = ProductListSerializer(read_only=True, source="product.product")
     variant = CartVariantSerializer(read_only=True, source="product")
     attribute_stock = CartAttributeStockSerializer(read_only=True)
+    attributes = CartItemAttributeSerializer(many=True, read_only=True)
+    deadline = serializers.DateTimeField(read_only=True)
     total_price = serializers.SerializerMethodField()
 
     class Meta:
@@ -58,6 +69,8 @@ class CartItemSerializer(serializers.ModelSerializer):
             "product",
             "variant",
             "attribute_stock",
+            "attributes",
+            "deadline",
             "quantity",
             "company",
             "total_price",
