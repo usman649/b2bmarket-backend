@@ -63,27 +63,15 @@ class RFQAttributeCreateSerializer(serializers.Serializer):
         value_option = data.get("value_option")
         value = data.get("value", "")
 
-        select_types = (Attribute.Type.SELECT, Attribute.Type.MULTISELECT, Attribute.Type.BOOLEAN)
-
-        if attribute.attribute_type in select_types:
-            if not value_option:
-                raise serializers.ValidationError(
-                    {"value_option": f"Attribute '{attribute.name}' requires selecting from predefined values."}
-                )
+        if value_option:
             if value_option.attribute != attribute:
                 raise serializers.ValidationError(
                     {"value_option": "Value does not belong to the specified attribute."}
                 )
-        else:
-            if value_option:
-                if value_option.attribute != attribute:
-                    raise serializers.ValidationError(
-                        {"value_option": "Value does not belong to the specified attribute."}
-                    )
-            elif not value:
-                raise serializers.ValidationError(
-                    {"value": f"Attribute '{attribute.name}' requires a value."}
-                )
+        elif not value:
+            raise serializers.ValidationError(
+                {"value": f"Attribute '{attribute.name}' requires a value."}
+            )
 
         return data
 
