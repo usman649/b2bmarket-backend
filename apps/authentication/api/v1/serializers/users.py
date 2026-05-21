@@ -37,9 +37,14 @@ class UserLoginSerializer(serializers.Serializer):
 
 
 class UserRegisterSerializer(serializers.ModelSerializer):
+    role = serializers.ChoiceField(
+        choices=[User.Roles.BUYER, User.Roles.SELLER],
+        default=User.Roles.BUYER,
+    )
+
     class Meta:
         model = User
-        fields = ("id", "full_name", "email", "password")
+        fields = ("id", "full_name", "email", "password", "role")
         extra_kwargs = {
             "password": {"write_only": True},
             "email": {"validators": []},

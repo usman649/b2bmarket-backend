@@ -286,7 +286,7 @@ class Favourite(CreatedUpdatedAbstractModel):
 
 class ProductConstructor(CreatedUpdatedAbstractModel):
     class Status(models.TextChoices):
-        DRAFT = "draft", _("Draft")
+        MODERATION = "moderation", _("Moderation")
         REVIEWING = "reviewing", _("Reviewing")
         RETURNED_FOR_CORRECTION = (
             "returned_for_correction",
@@ -339,7 +339,7 @@ class ProductConstructor(CreatedUpdatedAbstractModel):
     status = models.CharField(
         max_length=30,
         choices=Status.choices,
-        default=Status.DRAFT,
+        default=Status.MODERATION,
     )
     moderator_comment = models.TextField(blank=True, default="")
     original_product = models.OneToOneField(
