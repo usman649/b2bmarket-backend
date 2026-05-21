@@ -11,6 +11,7 @@ from apps.product.api.v1.serializers.variants import (
     VariantDetailSerializer,
     VariantListSerializer,
 )
+from apps.product.api.v1.services.constructors import ConstructorService
 from apps.product.api.v1.services.variants import (
     VariantService,
 )
@@ -40,7 +41,9 @@ class ProductVariantUpdateDeleteDetailView(APIView):
         operation_description="API to update certain variant of product",
     )
     def patch(self, request, *args, **kwargs):
-        return VariantService(request=request).update_variant(*args, **kwargs)
+        return ConstructorService(request=request).update_variant_via_constructor(
+            *args, **kwargs
+        )
 
     @swagger_auto_schema(
         tags=["Variant"],

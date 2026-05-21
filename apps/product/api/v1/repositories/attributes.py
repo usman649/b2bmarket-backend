@@ -6,9 +6,11 @@ from apps.product.models import Attribute, Product
 
 class AttributeRepository:
     def get_attributes(self):
-        attribute = Attribute.objects.select_related(
-            "category", "category__parent"
-        ).all()
+        attribute = (
+            Attribute.objects.select_related("category", "category__parent")
+            .prefetch_related("attribute_values")
+            .all()
+        )
         return attribute
 
     def get_attribute(self, attribute_id):

@@ -132,22 +132,27 @@ class ProductCreateUpdateSerializer(serializers.ModelSerializer):
 
 
 class ProductDetailSerializer(ProductListSerializer):
+    product_id = serializers.IntegerField(source="pk")
+    constructor_id = serializers.SerializerMethodField()
     category = CategoryBaseSerializer()
     variants = VariantBaseSerializer(many=True, source="product_variants")
     moderator_comment = serializers.SerializerMethodField()
     status = serializers.SerializerMethodField()
 
+    def _get_constructor(self, obj):
+        return getattr(obj, "product_constructor", None)
+
+    def get_constructor_id(self, obj):
+        constructor = self._get_constructor(obj)
+        return constructor.id if constructor else None
+
     def get_moderator_comment(self, obj):
-        constructor = getattr(obj, "product_constructor", None)
-        if constructor is None:
-            return ""
-        return constructor.moderator_comment
+        constructor = self._get_constructor(obj)
+        return constructor.moderator_comment if constructor else ""
 
     def get_status(self, obj):
-        constructor = getattr(obj, "product_constructor", None)
-        if constructor is None:
-            return None
-        return constructor.status
+        constructor = self._get_constructor(obj)
+        return constructor.status if constructor else None
 
 
 class ProductSerializer(serializers.Serializer):
