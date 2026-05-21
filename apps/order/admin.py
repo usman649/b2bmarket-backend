@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from apps.order.models import Order, OrderItem, RFQOrderAttribute
+from apps.order.models import Order, OrderItem, RFQOrderItemAttribute
 
 
 class OrderItemInline(admin.TabularInline):
@@ -10,16 +10,9 @@ class OrderItemInline(admin.TabularInline):
     autocomplete_fields = ["product_variant", "attribute_stock"]
 
 
-class RFQOrderAttributeInline(admin.TabularInline):
-    model = RFQOrderAttribute
-    extra = 0
-    fields = ("attribute", "value_option")
-    autocomplete_fields = ["attribute", "value_option"]
-
-
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    inlines = [OrderItemInline, RFQOrderAttributeInline]
+    inlines = [OrderItemInline]
 
     list_display = ("id", "buyer", "company", "order_type", "status", "created_at")
     list_filter = ("order_type", "status", "created_at")
@@ -58,8 +51,16 @@ class OrderAdmin(admin.ModelAdmin):
         )
 
 
+class RFQOrderItemAttributeInline(admin.TabularInline):
+    model = RFQOrderItemAttribute
+    extra = 0
+    fields = ("attribute", "value_option", "value")
+    autocomplete_fields = ["attribute", "value_option"]
+
+
 @admin.register(OrderItem)
 class OrderItemAdmin(admin.ModelAdmin):
+    inlines = [RFQOrderItemAttributeInline]
     list_display = (
         "id", "order", "product_variant", "attribute_stock", "quantity",
         "price_min", "price_max",

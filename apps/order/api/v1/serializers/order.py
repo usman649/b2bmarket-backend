@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from apps.company.api.v1.serializers.companies import CompanyListSerializer
 from apps.company.models import Company
-from apps.order.models import Order, OrderItem
+from apps.order.models import Order, OrderItem, RFQOrderItemAttribute
 from apps.product.models import Attribute, AttributeValue, Category, Variant, VariantAttributeStock
 
 
@@ -34,12 +34,58 @@ class ProductVariantDetailSerializer(serializers.Serializer):
     )
 
 
-class RFQAttributeSerializer(serializers.Serializer):
+class RFQAttributeValueSerializer(serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
+    value = serializers.CharField(read_only=True)
+    image = serializers.ImageField(read_only=True)
+
+
+class RFQAttributeFieldSerializer(serializers.Serializer):
+    """Output serializer for displaying RFQ item attributes in order list."""
+    id = serializers.IntegerField(read_only=True)
+    attribute_id = serializers.IntegerField(source="attribute.id", read_only=True)
+    attribute_name = serializers.CharField(source="attribute.name", read_only=True)
+    attribute_type = serializers.CharField(source="attribute.attribute_type", read_only=True)
+    value_option = RFQAttributeValueSerializer(read_only=True)
+    value = serializers.CharField(read_only=True)
+
+
+class RFQAttributeCreateSerializer(serializers.Serializer):
+    """Input serializer for creating RFQ attributes on an order item."""
     attribute = serializers.PrimaryKeyRelatedField(queryset=Attribute.objects.all())
     value_option = serializers.PrimaryKeyRelatedField(
-        queryset=AttributeValue.objects.all(), required=False
+        queryset=AttributeValue.objects.all(), required=False, allow_null=True
     )
-    value = serializers.CharField(required=False, allow_null=True)
+    value = serializers.CharField(required=False, allow_blank=True, default="")
+
+    def validate(self, data):
+        attribute = data.get("attribute")
+        value_option = data.get("value_option")
+        value = data.get("value", "")
+
+        select_types = (Attribute.Type.SELECT, Attribute.Type.MULTISELECT, Attribute.Type.BOOLEAN)
+
+        if attribute.attribute_type in select_types:
+            if not value_option:
+                raise serializers.ValidationError(
+                    {"value_option": f"Attribute '{attribute.name}' requires selecting from predefined values."}
+                )
+            if value_option.attribute != attribute:
+                raise serializers.ValidationError(
+                    {"value_option": "Value does not belong to the specified attribute."}
+                )
+        else:
+            if value_option:
+                if value_option.attribute != attribute:
+                    raise serializers.ValidationError(
+                        {"value_option": "Value does not belong to the specified attribute."}
+                    )
+            elif not value:
+                raise serializers.ValidationError(
+                    {"value": f"Attribute '{attribute.name}' requires a value."}
+                )
+
+        return data
 
 
 class OrderAttributeStockValueSerializer(serializers.Serializer):
@@ -60,6 +106,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
     )
     attribute_stock = OrderAttributeStockSerializer(read_only=True)
     total_price = serializers.SerializerMethodField()
+    attributes = RFQAttributeFieldSerializer(many=True, read_only=True)
 
     class Meta:
         model = OrderItem
@@ -74,6 +121,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
             "total_price",
             "category",
             "description",
+            "attributes",
         )
 
     def get_total_price(self, obj):
@@ -105,6 +153,7 @@ class OrderItemCreateSerializer(serializers.Serializer):
     price_max = serializers.DecimalField(
         max_digits=14, decimal_places=2, required=False, allow_null=True
     )
+    attributes = RFQAttributeCreateSerializer(many=True, required=False)
 
     def validate(self, data):
         variant = data.get("product_variant")
@@ -152,7 +201,6 @@ class OrderCreateUpdateSerializer(serializers.Serializer):
         max_digits=14, decimal_places=2, required=False, allow_null=True
     )
     items = OrderItemCreateSerializer(many=True, required=False)
-    attributes = RFQAttributeSerializer(many=True, required=False)
 
     def validate_order_type(self, value):
         if value == Order.OrderType.BOTH:
@@ -173,12 +221,3 @@ class OrderListSerializer(serializers.Serializer):
     budget = serializers.DecimalField(max_digits=14, decimal_places=2, read_only=True)
     created_at = serializers.DateTimeField(read_only=True)
     items = OrderItemSerializer(many=True, read_only=True)
-    attributes = serializers.SerializerMethodField()
-
-    def get_attributes(self, obj):
-        if obj.order_type not in ("rfq", "both"):
-            return {}
-        return {
-            attr.attribute.name: attr.value_option.value if attr.value_option else None
-            for attr in obj.attributes.all()
-        }
