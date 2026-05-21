@@ -74,18 +74,19 @@ class OrderItem(CreatedUpdatedAbstractModel):
         return f"{self.product_variant} x{self.quantity}"
 
 
-class RFQOrderAttribute(models.Model):
-    order = models.ForeignKey(
-        Order, on_delete=models.CASCADE, related_name="attributes"
+class RFQOrderItemAttribute(models.Model):
+    order_item = models.ForeignKey(
+        OrderItem, on_delete=models.CASCADE, related_name="attributes"
     )
     attribute = models.ForeignKey("product.Attribute", on_delete=models.CASCADE)
     value_option = models.ForeignKey(
         "product.AttributeValue", on_delete=models.SET_NULL, null=True, blank=True
     )
+    value = models.CharField(max_length=255, blank=True, default="")
 
     class Meta:
-        verbose_name = "RFQ Order Attribute"
-        verbose_name_plural = "RFQ Order Attributes"
+        verbose_name = "RFQ Order Item Attribute"
+        verbose_name_plural = "RFQ Order Item Attributes"
 
     def __str__(self):
-        return f"{self.order} - {self.attribute}: {self.value_option}"
+        return f"{self.order_item} - {self.attribute}: {self.value_option or self.value}"

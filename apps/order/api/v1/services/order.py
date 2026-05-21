@@ -156,9 +156,6 @@ class OrderService(BaseService):
         serializer.is_valid(raise_exception=True)
         validated_data = serializer.validated_data
 
-        if "attributes" in validated_data and is_negotiation:
-            self.db.update_attributes(order, validated_data.pop("attributes"))
-
         self.db.update(order, validated_data)
 
         return self.get_response(

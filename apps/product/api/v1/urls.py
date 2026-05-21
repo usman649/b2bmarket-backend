@@ -40,7 +40,10 @@ from apps.product.api.v1.views.values import (
     AttributeValueListCreateView,
     AttributeValueUpdateDeleteView,
 )
-from apps.product.api.v1.views.variants import ProductVariantUpdateDeleteDetailView
+from apps.product.api.v1.views.variants import (
+    ProductVariantUpdateDeleteDetailView,
+    VariantRFQAttributesView,
+)
 
 urlpatterns = [
     # categories
@@ -93,6 +96,11 @@ urlpatterns = [
         "variants/<int:id>/",
         ProductVariantUpdateDeleteDetailView.as_view(),
         name="product-variant-update-delete-detail",
+    ),
+    path(
+        "variants/<int:id>/rfq-attributes/",
+        VariantRFQAttributesView.as_view(),
+        name="variant-rfq-attributes",
     ),
     # constructor detail
     path(
