@@ -1,3 +1,5 @@
+import json
+
 from rest_framework import serializers
 
 from apps.company.api.v1.serializers.companies import CompanySerializer
@@ -207,6 +209,23 @@ class VariantConstructorCreateUpdateSerializer(serializers.ModelSerializer):
             )
             stock.attribute_values.set(values)
 
+    def to_internal_value(self, data):
+        if hasattr(data, "getlist"):
+            plain = {}
+            for key in data:
+                values = data.getlist(key)
+                plain[key] = values if key == "images" or len(values) > 1 else values[0]
+            data = plain
+        for field in ("attributes", "characteristics", "attribute_stocks"):
+            if isinstance(data.get(field), str):
+                try:
+                    data[field] = json.loads(data[field])
+                except json.JSONDecodeError as err:
+                    raise serializers.ValidationError(
+                        {field: "Must be a valid JSON string."}
+                    ) from err
+        return super().to_internal_value(data)
+
     def create(self, validated_data):
         attributes_data = validated_data.pop("attributes", [])
         images_data = validated_data.pop("images", [])
@@ -280,6 +299,9 @@ class _VariantMediaConstructorDetailSerializer(serializers.Serializer):
 class VariantConstructorDetailSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     description = serializers.CharField()
+    description_uz = serializers.CharField()
+    description_en = serializers.CharField()
+    description_ru = serializers.CharField()
     moq_override = serializers.IntegerField()
     price_override = serializers.DecimalField(max_digits=14, decimal_places=2)
     sku_variant = serializers.CharField()
@@ -293,15 +315,23 @@ class VariantConstructorDetailSerializer(serializers.Serializer):
     characteristics = CharacteristicBaseSerializer(
         many=True, source="characteristic_constructors"
     )
+    attribute_stocks = _AttributeStockConstructorOutputSerializer(
+        many=True, source="attribute_stock_constructors"
+    )
     is_active = serializers.BooleanField()
 
 
 class ProductConstructorDetailSerializer(serializers.Serializer):
+    constructor_id = serializers.IntegerField(source="id")
+    product_id = serializers.IntegerField(source="original_product_id")
     moderator_comment = serializers.CharField()
     status = serializers.CharField()
     original_product = serializers.IntegerField(source="original_product_id")
     id = serializers.IntegerField()
     name = serializers.CharField()
+    name_uz = serializers.CharField()
+    name_en = serializers.CharField()
+    name_ru = serializers.CharField()
     sku = serializers.CharField()
     product_type = serializers.ChoiceField(choices=Product.ProductType.choices)
     price_type = serializers.ChoiceField(choices=Product.PriceType.choices)

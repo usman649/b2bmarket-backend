@@ -27,13 +27,6 @@ class VariantService(BaseService):
             status_code=status.HTTP_201_CREATED,
         )
 
-    def update_variant(self, *args, **kwargs):
-        from apps.product.api.v1.services.constructors import ConstructorService
-
-        return ConstructorService(request=self.request).update_variant_via_constructor(
-            *args, **kwargs
-        )
-
     def delete_variant(self, *args, **kwargs):
         variant = self.db.get_variant(kwargs.get("id"))
         variant.delete()
