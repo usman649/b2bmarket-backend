@@ -27,6 +27,15 @@ class AttributeSimpleSerializer(serializers.Serializer):
     attribute_type = serializers.CharField()
 
 
+class AttributeValueFilterSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    value = serializers.CharField()
+    value_uz = serializers.CharField()
+    value_ru = serializers.CharField()
+    value_en = serializers.CharField()
+    image = serializers.ImageField()
+
+
 class AttributeListSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     name = serializers.CharField()
@@ -36,15 +45,11 @@ class AttributeListSerializer(serializers.Serializer):
     attribute_type = serializers.CharField()
     category = CategorySimpleSerializer()
     is_filterable = serializers.BooleanField()
-
-
-class AttributeValueFilterSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    value = serializers.CharField()
-    value_uz = serializers.CharField()
-    value_ru = serializers.CharField()
-    value_en = serializers.CharField()
-    image = serializers.ImageField()
+    values = AttributeValueFilterSerializer(
+        source="attribute_values",
+        many=True,
+        read_only=True,
+    )
 
 
 class AttributeFilterSerializer(serializers.Serializer):

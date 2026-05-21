@@ -296,10 +296,15 @@ class VariantConstructorDetailSerializer(serializers.Serializer):
     characteristics = CharacteristicBaseSerializer(
         many=True, source="characteristic_constructors"
     )
+    attribute_stocks = _AttributeStockConstructorOutputSerializer(
+        many=True, source="attribute_stock_constructors"
+    )
     is_active = serializers.BooleanField()
 
 
 class ProductConstructorDetailSerializer(serializers.Serializer):
+    constructor_id = serializers.IntegerField(source="id")
+    product_id = serializers.IntegerField(source="original_product_id")
     moderator_comment = serializers.CharField()
     status = serializers.CharField()
     original_product = serializers.IntegerField(source="original_product_id")
