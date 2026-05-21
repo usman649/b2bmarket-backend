@@ -1,3 +1,5 @@
+import json
+
 from rest_framework import serializers
 
 from apps.company.api.v1.serializers.companies import CompanySerializer
@@ -206,6 +208,23 @@ class VariantConstructorCreateUpdateSerializer(serializers.ModelSerializer):
                 quantity=quantity,
             )
             stock.attribute_values.set(values)
+
+    def to_internal_value(self, data):
+        if hasattr(data, "getlist"):
+            plain = {}
+            for key in data:
+                values = data.getlist(key)
+                plain[key] = values if key == "images" or len(values) > 1 else values[0]
+            data = plain
+        for field in ("attributes", "characteristics", "attribute_stocks"):
+            if isinstance(data.get(field), str):
+                try:
+                    data[field] = json.loads(data[field])
+                except json.JSONDecodeError as err:
+                    raise serializers.ValidationError(
+                        {field: "Must be a valid JSON string."}
+                    ) from err
+        return super().to_internal_value(data)
 
     def create(self, validated_data):
         attributes_data = validated_data.pop("attributes", [])
