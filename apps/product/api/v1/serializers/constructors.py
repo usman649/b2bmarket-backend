@@ -279,6 +279,7 @@ class _VariantMediaConstructorDetailSerializer(serializers.Serializer):
 
 class VariantConstructorDetailSerializer(serializers.Serializer):
     id = serializers.IntegerField()
+    description = serializers.CharField()
     description_uz = serializers.CharField()
     description_en = serializers.CharField()
     description_ru = serializers.CharField()
@@ -303,6 +304,7 @@ class ProductConstructorDetailSerializer(serializers.Serializer):
     status = serializers.CharField()
     original_product = serializers.IntegerField(source="original_product_id")
     id = serializers.IntegerField()
+    name = serializers.CharField()
     name_uz = serializers.CharField()
     name_en = serializers.CharField()
     name_ru = serializers.CharField()
