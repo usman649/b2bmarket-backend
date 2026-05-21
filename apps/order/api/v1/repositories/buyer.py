@@ -11,8 +11,8 @@ class BuyerOrderRepository:
                 "items__product_variant__product",
                 "items__product_variant__product_variant_medias",
                 "items__category",
-                "attributes__attribute",
-                "attributes__value_option",
+                "items__attributes__attribute",
+                "items__attributes__value_option",
             )
         )
         return OrderFilter(query_params, queryset=qs).qs
