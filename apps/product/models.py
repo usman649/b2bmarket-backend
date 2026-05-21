@@ -526,6 +526,8 @@ class CartItem(CreatedUpdatedAbstractModel):
         null=True,
         blank=True,
     )
+    attributes = models.JSONField(default=list, blank=True)
+    deadline = models.DateTimeField(null=True, blank=True)
     quantity = models.PositiveIntegerField(default=0)
     company = models.ForeignKey(
         "company.Company",

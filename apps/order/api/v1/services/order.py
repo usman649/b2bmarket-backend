@@ -83,6 +83,7 @@ class OrderService(BaseService):
             ).select_related("product__product")
             if not cart_items:
                 raise ObjectNotFoundException(message="No cart items for this company")
+            deadlines = []
             for cart_item in cart_items:
                 item_data = {
                     "product_variant": cart_item.product,
@@ -90,7 +91,13 @@ class OrderService(BaseService):
                 }
                 if cart_item.attribute_stock:
                     item_data["attribute_stock"] = cart_item.attribute_stock
+                if cart_item.attributes:
+                    item_data["attributes"] = cart_item.attributes
+                if cart_item.deadline:
+                    deadlines.append(cart_item.deadline)
                 items_data.append(item_data)
+            if deadlines and "deadline" not in validated_data:
+                validated_data["deadline"] = min(deadlines)
             cart_items.delete()
 
         if "order_type" not in validated_data:

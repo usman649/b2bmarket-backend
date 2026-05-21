@@ -9,15 +9,23 @@ class OrderRepository:
     def _create_item_attributes(self, order_item, attributes_data):
         if not attributes_data:
             return
-        objs = [
-            RFQOrderItemAttribute(
-                order_item=order_item,
-                attribute=attr_data["attribute"],
-                value_option=attr_data.get("value_option"),
-                value=attr_data.get("value", ""),
-            )
-            for attr_data in attributes_data
-        ]
+        objs = []
+        for attr_data in attributes_data:
+            attr = attr_data["attribute"]
+            value_opt = attr_data.get("value_option")
+            kwargs = {
+                "order_item": order_item,
+                "value": attr_data.get("value", ""),
+            }
+            if isinstance(attr, int):
+                kwargs["attribute_id"] = attr
+            else:
+                kwargs["attribute"] = attr
+            if isinstance(value_opt, int):
+                kwargs["value_option_id"] = value_opt
+            elif value_opt is not None:
+                kwargs["value_option"] = value_opt
+            objs.append(RFQOrderItemAttribute(**kwargs))
         RFQOrderItemAttribute.objects.bulk_create(objs)
 
     def _update_item_attributes(self, order_item, attributes_data):
@@ -98,7 +106,9 @@ class OrderRepository:
                 order_type=order_type,
             )
             for item_data in items_data:
-                OrderItem.objects.create(order=order, **item_data)
+                item_attrs = item_data.pop("attributes", [])
+                order_item = OrderItem.objects.create(order=order, **item_data)
+                self._create_item_attributes(order_item, item_attrs)
             return order
 
     def delete(self, pk):
