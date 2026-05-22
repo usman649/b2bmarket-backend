@@ -4,7 +4,7 @@ from apps.company.api.v1.serializers.companies import CompanyListSerializer
 from apps.order.api.v1.serializers.order import RFQAttributeCreateSerializer
 from apps.product.api.v1.serializers.products import ProductListSerializer
 from apps.product.api.v1.utils.cart import get_cart_item_total_price
-from apps.product.models import Cart, CartItem, Variant, VariantAttributeStock
+from apps.product.models import AttributeValue, Cart, CartItem, Variant, VariantAttributeStock
 
 
 class CartCreateSerializer(serializers.Serializer):
@@ -51,8 +51,25 @@ class CartVariantSerializer(serializers.Serializer):
 
 class CartItemAttributeSerializer(serializers.Serializer):
     attribute = serializers.IntegerField()
-    value_option = serializers.IntegerField(required=False, allow_null=True)
+    value_option = serializers.SerializerMethodField()
     value = serializers.CharField(required=False, allow_blank=True)
+
+    def get_value_option(self, obj):
+        vo_id = obj.get("value_option")
+        if vo_id is None:
+            return None
+        cache = self.context.get("_value_option_cache", {})
+        if vo_id in cache:
+            return cache[vo_id]
+        try:
+            vo = AttributeValue.objects.only("id", "value", "image").get(id=vo_id)
+            return {
+                "id": vo.id,
+                "value": vo.value,
+                "image": vo.image.url if vo.image else None,
+            }
+        except AttributeValue.DoesNotExist:
+            return None
 
 
 class CartItemSerializer(serializers.ModelSerializer):
@@ -76,6 +93,27 @@ class CartItemSerializer(serializers.ModelSerializer):
             "company",
             "total_price",
         )
+
+    def to_representation(self, instance):
+        if not self.context.get("_value_option_cache") and instance.attributes:
+            vo_ids = {
+                item["value_option"]
+                for item in instance.attributes
+                if isinstance(item.get("value_option"), int)
+            }
+            if vo_ids:
+                vos = AttributeValue.objects.filter(id__in=vo_ids).only(
+                    "id", "value", "image"
+                )
+                self.context["_value_option_cache"] = {
+                    vo.id: {
+                        "id": vo.id,
+                        "value": vo.value,
+                        "image": vo.image.url if vo.image else None,
+                    }
+                    for vo in vos
+                }
+        return super().to_representation(instance)
 
     def get_total_price(self, obj):
         return get_cart_item_total_price(obj)
