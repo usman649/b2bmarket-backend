@@ -38,7 +38,8 @@ class ProductVariantUpdateDeleteDetailView(APIView):
         responses={200: VariantListSerializer},
         request_body=VariantCreateUpdateSerializer,
         tags=["Variant"],
-        operation_description="API to update certain variant of product",
+        operation_description="API to update certain variant "
+        "constructor by constructor id",
     )
     def patch(self, request, *args, **kwargs):
         return ConstructorService(request=request).update_variant_via_constructor(
@@ -72,19 +73,25 @@ class VariantRFQAttributesView(APIView):
         "(attributes configured for this variant with their possible values).",
     )
     def get(self, request, id):
-        variant = Variant.objects.filter(id=id).select_related(
-            "product__category"
-        ).prefetch_related(
-            "product_attribute_values__attribute__attribute_values",
-        ).first()
+        variant = (
+            Variant.objects.filter(id=id)
+            .select_related("product__category")
+            .prefetch_related(
+                "product_attribute_values__attribute__attribute_values",
+            )
+            .first()
+        )
         if not variant:
-            return Response({"detail": "Variant not found."}, status=status.HTTP_404_NOT_FOUND)
+            return Response(
+                {"detail": "Variant not found."}, status=status.HTTP_404_NOT_FOUND
+            )
 
         attributes = variant.product_attribute_values.values_list(
             "attribute", flat=True
         ).distinct()
 
         from apps.product.models import Attribute
+
         attrs = Attribute.objects.filter(id__in=attributes).prefetch_related(
             "attribute_values"
         )

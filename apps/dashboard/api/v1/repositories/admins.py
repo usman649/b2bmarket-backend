@@ -58,11 +58,13 @@ class AdminRepository:
         stats = User.objects.aggregate(
             sellers=Count("id", filter=Q(role=User.Roles.SELLER)),
             buyers=Count("id", filter=Q(role=User.Roles.BUYER)),
+            moderators=Count("id", filter=Q(role=User.Roles.MODERATOR)),
         )
         return {
             "sellers": stats["sellers"],
             "buyers": stats["buyers"],
-            "total_users": stats["sellers"] + stats["buyers"],
+            "moderators": stats["moderators"],
+            "total_users": stats["sellers"] + stats["buyers"] + stats["moderators"],
         }
 
     def get_current_week_joined_users(self):

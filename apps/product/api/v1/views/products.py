@@ -100,7 +100,8 @@ class ProductDetailUpdateDeleteView(APIView):
         responses={200: ProductListSerializer},
         request_body=ProductCreateUpdateSerializer,
         tags=["Product"],
-        operation_description="API to update certain product",
+        operation_description="API to update certain product "
+        "constructor by constructor id",
     )
     def patch(self, request, *args, **kwargs):
         return ProductService(request=request).update_product(*args, **kwargs)

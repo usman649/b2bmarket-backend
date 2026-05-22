@@ -298,6 +298,7 @@ class _VariantMediaConstructorDetailSerializer(serializers.Serializer):
 
 class VariantConstructorDetailSerializer(serializers.Serializer):
     id = serializers.IntegerField()
+    variant_constructor_id = serializers.IntegerField(source="id")
     description = serializers.CharField()
     description_uz = serializers.CharField()
     description_en = serializers.CharField()
