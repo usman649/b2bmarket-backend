@@ -28,6 +28,7 @@ class CartUpdateSerializer(serializers.Serializer):
 class CartAttributeStockValueSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     value = serializers.CharField()
+    attribute_name = serializers.CharField(source="attribute.name")
 
 
 class CartAttributeStockSerializer(serializers.Serializer):

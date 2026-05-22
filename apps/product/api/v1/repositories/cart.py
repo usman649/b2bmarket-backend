@@ -35,7 +35,9 @@ class CartRepository:
             return Cart.objects.none()
 
         return Cart.objects.filter(**filters).prefetch_related(
-            "cartitem_set__product", "cartitem_set__company"
+            "cartitem_set__product",
+            "cartitem_set__company",
+            "cartitem_set__attribute_stock__attribute_values__attribute",
         )
 
     def create_cart(self, user=None, session_key=None):
@@ -105,6 +107,7 @@ class CartRepository:
         items = (
             CartItem.objects.filter(**filters)
             .select_related("product", "company", "product__product__owner")
+            .prefetch_related("attribute_stock__attribute_values__attribute")
             .all()
         )
 
