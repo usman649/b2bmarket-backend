@@ -98,7 +98,10 @@ class OrderService(BaseService):
                 items_data.append(item_data)
             if deadlines and "deadline" not in validated_data:
                 validated_data["deadline"] = min(deadlines)
-            cart_items.delete()
+            CartItem.objects.filter(
+                cart__user=self.request.user,
+                company=validated_data["company"],
+            ).delete()
 
         if "order_type" not in validated_data:
             validated_data["order_type"] = self._detect_order_type(items_data)
