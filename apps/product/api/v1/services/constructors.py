@@ -24,7 +24,6 @@ from apps.product.models import (
     ProductConstructor,
     Variant,
     VariantAttributeStock,
-    VariantConstructor,
     VariantMedia,
 )
 
@@ -106,29 +105,7 @@ class ConstructorService(BaseService):
     # ── Seller: update via constructor ───────────────────────────────────────
 
     def update_product_via_constructor(self, *args, **kwargs):
-        product = self.product_db.get_product(product_id=kwargs.get("id"))
-
-        constructor, _ = ProductConstructor.objects.get_or_create(
-            original_product=product,
-            defaults={
-                "name_uz": product.name_uz,
-                "name_ru": product.name_ru,
-                "name_en": product.name_en,
-                "owner": product.owner,
-                "category": product.category,
-                "sku": product.sku,
-                "image": product.image,
-                "product_type": product.product_type,
-                "price_type": product.price_type,
-                "price_min": product.price_min,
-                "price_max": product.price_max,
-                "moq": product.moq,
-                "moq_unit": product.moq_unit,
-                "lead_time_min": product.lead_time_min,
-                "lead_time_max": product.lead_time_max,
-                "is_active": product.is_active,
-            },
-        )
+        constructor = self.db.get_product_constructor(constructor_id=kwargs.get("id"))
 
         serializer = ProductConstructorCreateUpdateSerializer(
             data=self.request.data,
@@ -147,25 +124,8 @@ class ConstructorService(BaseService):
         )
 
     def update_variant_via_constructor(self, *args, **kwargs):
-        variant = self.variant_db.get_variant(variant_id=kwargs.get("id"))
-        constructor_id = self.request.data.get("product_constructor")
-        product_constructor = self.db.get_product_constructor(
-            constructor_id=constructor_id
-        )
-
-        variant_constructor, _ = VariantConstructor.objects.get_or_create(
-            original_variant=variant,
-            product_constructor=product_constructor,
-            defaults={
-                "description_uz": variant.description_uz,
-                "description_ru": variant.description_ru,
-                "description_en": variant.description_en,
-                "sku_variant": variant.sku_variant,
-                "price_override": variant.price_override,
-                "moq_override": variant.moq_override,
-                "stock_quantity": variant.stock_quantity,
-                "is_active": variant.is_active,
-            },
+        variant_constructor = self.variant_db.get_constructor(
+            constructor_id=kwargs.get("id")
         )
 
         serializer = VariantConstructorCreateUpdateSerializer(
@@ -177,6 +137,7 @@ class ConstructorService(BaseService):
         serializer.is_valid(raise_exception=True)
         updated = serializer.save()
 
+        product_constructor = variant_constructor.product_constructor
         product_constructor.status = ProductConstructor.Status.MODERATION
         product_constructor.save(update_fields=["status"])
 

@@ -65,6 +65,7 @@ class AttributeStockBaseSerializer(serializers.Serializer):
 
 class VariantBaseSerializer(serializers.Serializer):
     id = serializers.IntegerField()
+    variant_constructor_id = serializers.SerializerMethodField()
     description = serializers.CharField()
     moq_override = serializers.IntegerField()
     price_override = serializers.DecimalField(max_digits=14, decimal_places=2)
@@ -79,6 +80,10 @@ class VariantBaseSerializer(serializers.Serializer):
     )
     attribute_stocks = AttributeStockBaseSerializer(many=True, read_only=True)
     is_active = serializers.BooleanField()
+
+    def get_variant_constructor_id(self, obj):
+        vc = obj.variant_constructors.first()
+        return vc.id if vc else None
 
 
 class ProductListSerializer(serializers.Serializer):
