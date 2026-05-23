@@ -47,6 +47,13 @@ class CartVariantSerializer(serializers.Serializer):
     moq_override = serializers.IntegerField()
     stock_quantity = serializers.IntegerField()
     is_active = serializers.BooleanField()
+    image = serializers.SerializerMethodField()
+
+    def get_image(self, obj):
+        last_media = obj.product_variant_medias.order_by("-id").first()
+        if last_media and last_media.file:
+            return last_media.file.url
+        return None
 
 
 class CartItemAttributeSerializer(serializers.Serializer):
