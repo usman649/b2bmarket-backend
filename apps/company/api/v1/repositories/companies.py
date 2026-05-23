@@ -22,7 +22,6 @@ class CompanyRepository:
             "companies": Company.objects.count(),
             "products": Product.objects.count(),
             "users": User.objects.count(),
-            "orders": Order.objects.count(),
         }
 
     def get_company(self, company_id):

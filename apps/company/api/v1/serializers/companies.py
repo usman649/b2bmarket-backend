@@ -49,7 +49,6 @@ class CompanyStatisticsSerializer(serializers.Serializer):
     companies = serializers.IntegerField()
     products = serializers.IntegerField()
     users = serializers.IntegerField()
-    orders = serializers.IntegerField()
 
 
 class FeatureCreateSerializer(serializers.ModelSerializer):
