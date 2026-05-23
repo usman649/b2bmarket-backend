@@ -37,7 +37,7 @@ class AttributeRepository:
     def get_filterable_attributes(self, category_id=None):
         qs = Attribute.objects.filter(is_filterable=True)
         if category_id:
-            qs = qs.filter(category_id__in=self._get_category_ids(category_id))
+            qs = qs.filter(category_id=category_id)
         return qs
 
     def get_price_range(self, category_id=None):
