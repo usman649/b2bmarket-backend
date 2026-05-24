@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from apps.company.api.v1.serializers.companies import CompanyListSerializer
 from apps.order.api.v1.serializers.order import RFQAttributeCreateSerializer
-from apps.product.api.v1.serializers.products import ProductListSerializer
+from apps.product.api.v1.serializers.products import ProductListSerializer, VariantBaseSerializer
 from apps.product.api.v1.utils.cart import get_cart_item_total_price
 from apps.product.models import AttributeValue, Cart, CartItem, Variant, VariantAttributeStock
 
@@ -81,7 +81,7 @@ class CartItemAttributeSerializer(serializers.Serializer):
 
 class CartItemSerializer(serializers.ModelSerializer):
     product = ProductListSerializer(read_only=True, source="product.product")
-    variant = CartVariantSerializer(read_only=True, source="product")
+    variant = VariantBaseSerializer(read_only=True, source="product")
     attribute_stock = CartAttributeStockSerializer(read_only=True)
     attributes = CartItemAttributeSerializer(many=True, read_only=True)
     deadline = serializers.DateTimeField(read_only=True)
