@@ -3,7 +3,7 @@ from rest_framework import status
 
 from apps.authentication.models import User
 from apps.company.models import CompanyMember
-from apps.core.exceptions import ObjectNotFoundException
+from apps.core.exceptions import ObjectNotFoundException, PermissionDeniedException
 from apps.core.services import BaseService
 from apps.product.api.v1.repositories.constructors import ConstructorRepository
 from apps.product.api.v1.repositories.products import ProductRepository
@@ -63,6 +63,18 @@ class ConstructorService(BaseService):
             ProductListSerializer,
             context={"request": self.request},
         )
+
+    def delete_constructor(self, *args, **kwargs):
+        user = self.request.user
+        constructor = self.db.get_product_constructor(constructor_id=kwargs.get("id"))
+
+        if user.role not in (User.Roles.ADMIN, User.Roles.SUPER_ADMIN):
+            membership = self._get_membership()
+            if constructor.owner_id != membership.company_id:
+                raise PermissionDeniedException()
+
+        self.db.delete_product_constructor(constructor_id=constructor.id)
+        return self.get_response_object(status_code=status.HTTP_204_NO_CONTENT)
 
     def retrieve_constructor(self, *args, **kwargs):
         constructor = self.db.get_product_constructor(constructor_id=kwargs.get("id"))

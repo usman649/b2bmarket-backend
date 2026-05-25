@@ -36,3 +36,13 @@ class ConstructorRepository:
                 message_key="product_constructor_not_found",
             )
         return constructor
+
+    def delete_product_constructor(self, constructor_id):
+        constructor = ProductConstructor.objects.filter(id=constructor_id).first()
+        if not constructor:
+            raise ObjectNotFoundException(
+                message="Product constructor not found",
+                message_key="product_constructor_not_found",
+            )
+        constructor.delete()
+        return constructor
