@@ -12,10 +12,14 @@ class CartRepository:
 
         return CartItem.objects.filter(**filters).exists()
 
-    def get_cart_by_product(self, product_id, user=None, session_key=None):
+    def get_cart_by_product(self, product_id, user=None, session_key=None, attribute_stock=None):
         filters = {
             "product_id": product_id,
         }
+        if attribute_stock:
+            filters["attribute_stock"] = attribute_stock
+        else:
+            filters["attribute_stock__isnull"] = True
         if user:
             filters["cart__user"] = user
         elif session_key:

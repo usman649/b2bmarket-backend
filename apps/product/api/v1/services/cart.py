@@ -16,7 +16,7 @@ from apps.product.api.v1.serializers.cart import (
     CartListSerializer,
     CartUpdateSerializer,
 )
-from apps.product.models import CartItem
+from apps.product.models import CartItem, VariantAttributeStock
 
 
 class CartService(BaseService):
@@ -76,6 +76,8 @@ class CartService(BaseService):
         cart_filter = {"cart": cart, "product": product_variant}
         if attribute_stock:
             cart_filter["attribute_stock"] = attribute_stock
+        else:
+            cart_filter["attribute_stock__isnull"] = True
 
         existing_item = CartItem.objects.filter(**cart_filter).first()
 
@@ -144,15 +146,22 @@ class CartService(BaseService):
         )
 
     def delete(self, *args, **kwargs):
+        attribute_stock_id = self.request.query_params.get("attribute_stock")
+        attribute_stock = None
+        if attribute_stock_id:
+            attribute_stock = VariantAttributeStock.objects.filter(id=attribute_stock_id).first()
+
         if self.request.user.is_authenticated:
             cart_item = self.db.get_cart_by_product(
                 product_id=self.product_id,
                 user=self.request.user,
+                attribute_stock=attribute_stock,
             )
         else:
             cart_item = self.db.get_cart_by_product(
                 product_id=self.product_id,
                 session_key=self.request.COOKIES.get("sessionid"),
+                attribute_stock=attribute_stock,
             )
 
         if not cart_item:
@@ -167,19 +176,26 @@ class CartService(BaseService):
 
     def patch(self, *args, **kwargs):
         quantity = self.request.data.get("quantity")
+        attribute_stock_id = self.request.data.get("attribute_stock")
         product_variant = self.db.get_product_variant_by_product_id(
             self.product_id,
         )
+
+        attribute_stock = None
+        if attribute_stock_id:
+            attribute_stock = VariantAttributeStock.objects.filter(id=attribute_stock_id).first()
 
         if self.request.user.is_authenticated:
             cart_item = self.db.get_cart_by_product(
                 product_id=self.product_id,
                 user=self.request.user,
+                attribute_stock=attribute_stock,
             )
         else:
             cart_item = self.db.get_cart_by_product(
                 product_id=self.product_id,
                 session_key=self.request.COOKIES.get("sessionid"),
+                attribute_stock=attribute_stock,
             )
 
         if not cart_item:
