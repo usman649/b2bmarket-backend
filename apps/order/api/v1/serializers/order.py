@@ -208,4 +208,18 @@ class OrderListSerializer(serializers.Serializer):
     deadline = serializers.DateTimeField(read_only=True)
     budget = serializers.DecimalField(max_digits=14, decimal_places=2, read_only=True)
     created_at = serializers.DateTimeField(read_only=True)
+    total_price = serializers.SerializerMethodField()
     items = OrderItemSerializer(many=True, read_only=True)
+
+    def get_total_price(self, obj):
+        total = 0
+        for item in obj.items.all():
+            price = (
+                item.price_min
+                or item.price_max
+                or item.product_variant.price_override
+                or item.product_variant.product.price_min
+                or 0
+            )
+            total += item.quantity * price
+        return total
