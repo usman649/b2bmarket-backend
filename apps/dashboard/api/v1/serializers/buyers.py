@@ -36,6 +36,6 @@ class BuyerRecentActivitySerializer(serializers.Serializer):
 
 
 class BuyerSummarySerializer(serializers.Serializer):
-    acceptance_rate = serializers.IntegerField()
+    acceptance_rate = serializers.FloatField()
     orders_in_progress = serializers.IntegerField()
     custom_requests = serializers.IntegerField()

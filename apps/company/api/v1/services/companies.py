@@ -11,7 +11,10 @@ from apps.company.api.v1.serializers.companies import (
     DraftCompanySerializer,
     RegionListSerializer,
 )
+from apps.company.models import Company as CompanyModel
 from apps.core.services import BaseService
+from apps.notification.api.v1.repositories.notifications import NotificationRepository
+from apps.notification.models import Notification
 from apps.product.api.v1.filters.products import ProductFilter
 from apps.product.api.v1.serializers.products import ProductListSerializer
 
@@ -121,6 +124,7 @@ class CompanyService(BaseService):
 
     def update_draft_company(self, *args, **kwargs):
         company = self.db.get_draft_company(company_id=kwargs.get("id"))
+        old_status = company.status
         serializer = DraftCompanySerializer(
             data=self.request.data,
             instance=company,
@@ -129,6 +133,32 @@ class CompanyService(BaseService):
         )
         serializer.is_valid(raise_exception=True)
         new_company = serializer.save()
+
+        new_status = new_company.status
+        if new_status != old_status:
+            for member in new_company.members.select_related("user"):
+                if new_status == CompanyModel.CompanyStatus.ACTIVE:
+                    title = "Company Approved"
+                    message = f"Your company '{new_company.name}' has been approved and is now active."
+                elif new_status == CompanyModel.CompanyStatus.INACTIVE:
+                    title = "Company Deactivated"
+                    message = f"Your company '{new_company.name}' has been set to inactive."
+                elif new_status == CompanyModel.CompanyStatus.BLOCKED:
+                    title = "Company Blocked"
+                    message = f"Your company '{new_company.name}' has been blocked."
+                else:
+                    continue
+
+                if new_company.description_moderator:
+                    message += f" Reason: {new_company.description_moderator}"
+
+                NotificationRepository().create_notification(
+                    user=member.user,
+                    title=title,
+                    message=message,
+                    notification_type=Notification.NotificationType.COMPANY,
+                )
+
         return self.get_response_object(
             new_company, DraftCompanySerializer, context={"request": self.request}
         )

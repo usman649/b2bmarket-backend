@@ -19,7 +19,7 @@ class BuyerService(BaseService):
         if not total_orders:
             return 0
 
-        return round((accepted_orders / total_orders) * 100)
+        return round((accepted_orders / total_orders) * 100, 2)
 
     def get_kpis(self, *args, **kwargs):
         data = self.db.get_kpis(self.request.user)

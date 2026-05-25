@@ -36,6 +36,7 @@ class ConversationService(BaseService):
         serializer = ConversationCreateSerializer(data=self.request.data)
         serializer.is_valid(raise_exception=True)
         conversation = serializer.save(buyer=self.request.user)
+
         return self.get_response_object(
             conversation,
             ConversationListSerializer,
