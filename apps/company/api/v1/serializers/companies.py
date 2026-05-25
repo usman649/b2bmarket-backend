@@ -164,7 +164,7 @@ class CompanyCreateSerializer(serializers.ModelSerializer):
             raise BaseUnauthorizedException(
                 detail="User must be logged in to create company"
             )
-        CompanyMember.objects.create(company=company, user=request.user)
+        CompanyMember.objects.create(company=company, user=request.user, is_owner=True)
 
         if industries_data:
             company.industries.set(industries_data)
