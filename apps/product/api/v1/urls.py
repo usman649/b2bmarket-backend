@@ -24,6 +24,7 @@ from apps.product.api.v1.views.constructors import (
     DraftProductDetailView,
     DraftProductView,
     VariantConstructorCreateView,
+    VariantConstructorDetailView,
 )
 from apps.product.api.v1.views.favourite import FavouriteAPIView
 from apps.product.api.v1.views.products import (
@@ -107,6 +108,11 @@ urlpatterns = [
         "constructor/<int:id>/",
         ConstructorDetailView.as_view(),
         name="constructor-detail-delete",
+    ),
+    path(
+        "constructor/variant/<int:id>/",
+        VariantConstructorDetailView.as_view(),
+        name="constructor-variant-delete",
     ),
     # draft / review
     path("draft/products/", DraftProductView.as_view(), name="draft-products"),

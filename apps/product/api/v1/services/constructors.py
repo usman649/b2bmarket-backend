@@ -76,6 +76,25 @@ class ConstructorService(BaseService):
         self.db.delete_product_constructor(constructor_id=constructor.id)
         return self.get_response_object(status_code=status.HTTP_204_NO_CONTENT)
 
+    def delete_variant_constructor(self, *args, **kwargs):
+        user = self.request.user
+        variant_constructor = self.variant_db.get_constructor(
+            constructor_id=kwargs.get("id")
+        )
+
+        if user.role not in (User.Roles.ADMIN, User.Roles.SUPER_ADMIN):
+            membership = self._get_membership()
+            if (
+                variant_constructor.product_constructor.owner_id
+                != membership.company_id
+            ):
+                raise PermissionDeniedException()
+
+        self.variant_db.delete_variant_constructor(
+            constructor_id=variant_constructor.id
+        )
+        return self.get_response_object(status_code=status.HTTP_204_NO_CONTENT)
+
     def retrieve_constructor(self, *args, **kwargs):
         constructor = self.db.get_product_constructor(constructor_id=kwargs.get("id"))
         return self.get_response_object(
