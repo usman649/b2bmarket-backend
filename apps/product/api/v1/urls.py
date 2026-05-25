@@ -106,7 +106,7 @@ urlpatterns = [
     path(
         "constructor/<int:id>/",
         ConstructorDetailView.as_view(),
-        name="constructor-detail",
+        name="constructor-detail-delete",
     ),
     # draft / review
     path("draft/products/", DraftProductView.as_view(), name="draft-products"),

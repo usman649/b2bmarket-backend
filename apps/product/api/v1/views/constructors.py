@@ -67,6 +67,15 @@ class ConstructorDetailView(APIView):
     def get(self, request, *args, **kwargs):
         return ConstructorService(request=request).retrieve_constructor(*args, **kwargs)
 
+    @swagger_auto_schema(
+        responses={204: "No Content"},
+        tags=["Product"],
+        operation_description="Delete a product constructor. "
+        "Only admin, super admin, or the owner company can delete.",
+    )
+    def delete(self, request, *args, **kwargs):
+        return ConstructorService(request=request).delete_constructor(*args, **kwargs)
+
 
 class DraftProductView(APIView):
     permission_classes = [IsAuthenticated, IsModeratorOrAdmin | IsSeller]
