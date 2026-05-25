@@ -16,6 +16,8 @@ class Last30DaysStatsSerializer(serializers.Serializer):
 class UserCountsSerializer(serializers.Serializer):
     sellers = serializers.IntegerField()
     buyers = serializers.IntegerField()
+    moderators = serializers.IntegerField(required=False)
+    admins = serializers.IntegerField(required=False)
     total_users = serializers.IntegerField()
 
 

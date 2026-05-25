@@ -5,12 +5,10 @@ from apps.product.models import Category, Product, Variant
 
 class ProductRepository:
     def get_products(self, company=None):
-        if not company:
-            return Product.objects.all()
-        return Product.objects.filter(owner=company)
+        return Product.objects.filter(is_active=True)
 
     def get_product(self, product_id):
-        product = Product.objects.filter(id=product_id).first()
+        product = Product.objects.filter(id=product_id, is_active=True).first()
         if not product:
             raise ObjectNotFoundException(
                 message="Product not found", message_key="product_not_found"
