@@ -17,6 +17,7 @@ class UserMeSerializer(serializers.Serializer):
     email = serializers.CharField()
     phone_number = serializers.CharField()
     role = serializers.ChoiceField(choices=User.Roles.choices)
+    image = serializers.FileField()
 
 
 class UserLoginSerializer(serializers.Serializer):
@@ -72,7 +73,7 @@ class UserRefreshTokenSerializer(serializers.Serializer):
 class UserUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ("full_name", "email", "phone_number")
+        fields = ("full_name", "email", "phone_number", "image")
 
 
 class UserUpdatePasswordSerializer(serializers.Serializer):
@@ -127,6 +128,7 @@ class UserUpdateSerializers(serializers.ModelSerializer):
         fields = (
             "id",
             "full_name",
+            "image",
             "email",
             "phone_number",
             "role",

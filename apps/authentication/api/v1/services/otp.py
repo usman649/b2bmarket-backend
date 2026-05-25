@@ -75,7 +75,6 @@ class OTPService(BaseService):
             context={"request": self.request},
         )
 
-
     def verify_email(self, *args, **kwargs):
         user = self.request.user
         serializer = OTPSerializer(
