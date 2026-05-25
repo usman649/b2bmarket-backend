@@ -17,6 +17,7 @@ class UserMeSerializer(serializers.Serializer):
     email = serializers.CharField()
     phone_number = serializers.CharField()
     role = serializers.ChoiceField(choices=User.Roles.choices)
+    image = serializers.FileField()
 
 
 class UserLoginSerializer(serializers.Serializer):
