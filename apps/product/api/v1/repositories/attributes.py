@@ -43,6 +43,6 @@ class AttributeRepository:
     def get_price_range(self, category_id=None):
         qs = Product.objects.filter(is_active=True)
         if category_id:
-            qs = qs.filter(category_id=category_id)
+            qs = qs.filter(category_id=category_id, is_active=True)
         result = qs.aggregate(price_min=Min("price_min"), price_max=Max("price_max"))
         return result.get("price_min") or 0, result.get("price_max") or 0
