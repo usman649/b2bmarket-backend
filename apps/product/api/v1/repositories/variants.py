@@ -22,3 +22,13 @@ class ProductVariantRepository:
             )
 
         return variant
+
+    def delete_variant_constructor(self, constructor_id):
+        variant = VariantConstructor.objects.filter(id=constructor_id).first()
+        if not variant:
+            raise ObjectNotFoundException(
+                message="Variant constructor not found",
+                message_key="variant_constructor_not_found",
+            )
+        variant.delete()
+        return variant

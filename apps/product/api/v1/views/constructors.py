@@ -77,6 +77,21 @@ class ConstructorDetailView(APIView):
         return ConstructorService(request=request).delete_constructor(*args, **kwargs)
 
 
+class VariantConstructorDetailView(APIView):
+    permission_classes = [IsAuthenticated, IsSeller | IsModerator | IsAdminOrSuperAdmin]
+
+    @swagger_auto_schema(
+        responses={204: "No Content"},
+        tags=["Product"],
+        operation_description="Delete a variant constructor. "
+        "Only admin, super admin, or the owner company can delete.",
+    )
+    def delete(self, request, *args, **kwargs):
+        return ConstructorService(request=request).delete_variant_constructor(
+            *args, **kwargs
+        )
+
+
 class DraftProductView(APIView):
     permission_classes = [IsAuthenticated, IsModeratorOrAdmin | IsSeller]
 
