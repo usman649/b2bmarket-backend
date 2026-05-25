@@ -16,15 +16,15 @@ from apps.product.api.v1.serializers.cart import (
     CartListSerializer,
     CartUpdateSerializer,
 )
-from apps.product.models import CartItem, VariantAttributeStock
+from apps.product.models import CartItem
 
 
 class CartService(BaseService):
-    def __init__(self, request, product_id=None):
+    def __init__(self, request, cart_item_id=None):
         super().__init__(request)
         self.db = CartRepository()
         self.order_db = OrderRepository()
-        self.product_id = product_id
+        self.cart_item_id = cart_item_id
 
     def _get_available_quantity(self, product_variant, attribute_stock=None):
         if attribute_stock:
@@ -140,25 +140,19 @@ class CartService(BaseService):
             status_code=status.HTTP_200_OK,
         )
 
-    def delete(self, *args, **kwargs):
-        attribute_stock_id = self.request.query_params.get("attribute_stock")
-        attribute_stock = None
-        if attribute_stock_id:
-            attribute_stock = VariantAttributeStock.objects.filter(id=attribute_stock_id).first()
-
+    def _get_cart_item(self, cart_item_id):
+        filters = {"id": cart_item_id}
         if self.request.user.is_authenticated:
-            cart_item = self.db.get_cart_by_product(
-                product_id=self.product_id,
-                user=self.request.user,
-                attribute_stock=attribute_stock,
-            )
+            filters["cart__user"] = self.request.user
         else:
-            cart_item = self.db.get_cart_by_product(
-                product_id=self.product_id,
-                session_key=self.request.COOKIES.get("sessionid"),
-                attribute_stock=attribute_stock,
-            )
+            session_key = self.request.COOKIES.get("sessionid")
+            if not session_key:
+                return None
+            filters["cart__session_key"] = session_key
+        return CartItem.objects.filter(**filters).first()
 
+    def delete(self, *args, **kwargs):
+        cart_item = self._get_cart_item(self.cart_item_id)
         if not cart_item:
             raise ObjectNotFoundException("Object not found")
 
@@ -170,31 +164,12 @@ class CartService(BaseService):
         )
 
     def patch(self, *args, **kwargs):
-        quantity = self.request.data.get("quantity")
-        attribute_stock_id = self.request.data.get("attribute_stock")
-        product_variant = self.db.get_product_variant_by_product_id(
-            self.product_id,
-        )
-
-        attribute_stock = None
-        if attribute_stock_id:
-            attribute_stock = VariantAttributeStock.objects.filter(id=attribute_stock_id).first()
-
-        if self.request.user.is_authenticated:
-            cart_item = self.db.get_cart_by_product(
-                product_id=self.product_id,
-                user=self.request.user,
-                attribute_stock=attribute_stock,
-            )
-        else:
-            cart_item = self.db.get_cart_by_product(
-                product_id=self.product_id,
-                session_key=self.request.COOKIES.get("sessionid"),
-                attribute_stock=attribute_stock,
-            )
-
+        cart_item = self._get_cart_item(self.cart_item_id)
         if not cart_item:
             raise ObjectNotFoundException("Object not found")
+
+        quantity = self.request.data.get("quantity")
+        product_variant = cart_item.product
 
         if not product_variant:
             raise ObjectIsNotAvailableException("Object is not available")
