@@ -13,7 +13,7 @@ class ConversationCreateSerializer(serializers.ModelSerializer):
         }
 
 
-class ConversationBuyerSerializer(serializers.Serializer):
+class ConversationUserSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     full_name = serializers.CharField()
     email = serializers.EmailField()
@@ -22,7 +22,8 @@ class ConversationBuyerSerializer(serializers.Serializer):
 class ConversationListSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     type = serializers.CharField()
-    buyer = ConversationBuyerSerializer()
+    buyer = ConversationUserSerializer()
+    seller = ConversationUserSerializer()
     product_variant = serializers.IntegerField(
         source="product_variant_id", allow_null=True
     )

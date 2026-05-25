@@ -150,7 +150,20 @@ class ConstructorService(BaseService):
     # ── Moderator/Admin: review ──────────────────────────────────────────────
 
     def list_draft_constructors(self, *args, **kwargs):
-        constructors = self.db.get_pending_constructors()
+        user = self.request.user
+        if user.role in (User.Roles.ADMIN, User.Roles.SUPER_ADMIN):
+            constructors = self.db.get_pending_constructors()
+        else:
+            membership = (
+                CompanyMember.objects.select_related("company")
+                .filter(user=user)
+                .first()
+            )
+            if not membership:
+                return self.get_paginated_response(
+                    [], context={"request": self.request}
+                )
+            constructors = self.db.get_pending_constructors(membership.company)
         return self.get_paginated_response(
             constructors,
             ProductConstructorListSerializer,

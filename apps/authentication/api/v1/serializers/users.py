@@ -72,7 +72,7 @@ class UserRefreshTokenSerializer(serializers.Serializer):
 class UserUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ("full_name", "email", "phone_number")
+        fields = ("full_name", "email", "phone_number", "image")
 
 
 class UserUpdatePasswordSerializer(serializers.Serializer):
@@ -127,6 +127,7 @@ class UserUpdateSerializers(serializers.ModelSerializer):
         fields = (
             "id",
             "full_name",
+            "image",
             "email",
             "phone_number",
             "role",
