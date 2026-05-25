@@ -8,10 +8,14 @@ class ConstructorRepository:
             return ProductConstructor.objects.filter(owner=company)
         return ProductConstructor.objects.all()
 
-    def get_pending_constructors(self):
+    def get_pending_constructors(self, company=None):
+        if not company:
+            return ProductConstructor.objects.exclude(
+                status=ProductConstructor.Status.ACCEPTED
+            )
         return ProductConstructor.objects.exclude(
             status=ProductConstructor.Status.ACCEPTED
-        )
+        ).filter(owner=company)
 
     def get_product_constructor(self, constructor_id):
         constructor = (
@@ -31,4 +35,14 @@ class ConstructorRepository:
                 message="Product constructor not found",
                 message_key="product_constructor_not_found",
             )
+        return constructor
+
+    def delete_product_constructor(self, constructor_id):
+        constructor = ProductConstructor.objects.filter(id=constructor_id).first()
+        if not constructor:
+            raise ObjectNotFoundException(
+                message="Product constructor not found",
+                message_key="product_constructor_not_found",
+            )
+        constructor.delete()
         return constructor

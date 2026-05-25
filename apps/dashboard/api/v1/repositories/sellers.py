@@ -92,7 +92,7 @@ class SellerRepository:
         if not previous_revenue:
             return 0
 
-        return ((current_revenue - previous_revenue) / previous_revenue) * 100
+        return round(((current_revenue - previous_revenue) / previous_revenue) * 100, 2)
 
     def get_unread_buyer_chats_count(self, user):
         return (
@@ -136,7 +136,7 @@ class SellerRepository:
 
         rfq_win_rate = 0
         if total_rfqs:
-            rfq_win_rate = (won_rfqs / total_rfqs) * 100
+            rfq_win_rate = round((won_rfqs / total_rfqs) * 100, 2)
 
         return {
             "total_rfqs": total_rfqs,

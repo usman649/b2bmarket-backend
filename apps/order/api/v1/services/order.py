@@ -6,6 +6,8 @@ from apps.chat.models import Conversation, Message
 from apps.company.models import CompanyMember
 from apps.core.exceptions import ObjectNotFoundException, PermissionDeniedException
 from apps.core.services import BaseService
+from apps.notification.api.v1.repositories.notifications import NotificationRepository
+from apps.notification.models import Notification
 from apps.order.api.v1.repositories.order import OrderRepository
 from apps.order.api.v1.serializers.order import (
     OrderCreateUpdateSerializer,
@@ -108,6 +110,7 @@ class OrderService(BaseService):
         validated_data["items"] = items_data
         order = self.db.create(self.request.user, validated_data)
         self._create_order_conversation(order)
+
         return self.get_response(
             order,
             OrderListSerializer,
@@ -166,7 +169,25 @@ class OrderService(BaseService):
         serializer.is_valid(raise_exception=True)
         validated_data = serializer.validated_data
 
+        old_status = order.status
         self.db.update(order, validated_data)
+
+        new_status = validated_data.get("status")
+        if new_status and new_status != old_status:
+            if new_status == Order.OrderStatus.ACCEPTED:
+                NotificationRepository().create_notification(
+                    user=order.buyer,
+                    title="Order Accepted",
+                    message=f"Your order #{order.id} has been accepted by the seller.",
+                    notification_type=Notification.NotificationType.ORDER,
+                )
+            elif new_status == Order.OrderStatus.REJECTED:
+                NotificationRepository().create_notification(
+                    user=order.buyer,
+                    title="Order Rejected",
+                    message=f"Your order #{order.id} has been rejected by the seller.",
+                    notification_type=Notification.NotificationType.ORDER,
+                )
 
         return self.get_response(
             order, OrderListSerializer, context={"request": self.request}

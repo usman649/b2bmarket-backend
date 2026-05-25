@@ -8,6 +8,8 @@ from apps.authentication.api.v1.utils.otp import send_verification_email, verify
 from apps.authentication.models import User
 from apps.core.exceptions import ObjectNotFoundException, ValidationError
 from apps.core.services import BaseService
+from apps.notification.api.v1.repositories.notifications import NotificationRepository
+from apps.notification.models import Notification
 
 
 class OTPService(BaseService):
@@ -35,6 +37,13 @@ class OTPService(BaseService):
 
         user.is_verified = True
         user.save(update_fields=["is_verified"])
+
+        NotificationRepository().create_notification(
+            user=user,
+            title="Email Verified",
+            message="Your email has been successfully verified. Welcome to B2B Market!",
+            notification_type=Notification.NotificationType.OTHER,
+        )
 
         token = UserManager.get_tokens_for_user(user)
 
@@ -65,7 +74,6 @@ class OTPService(BaseService):
             obj={"result": "OTP code was resent to the user"},
             context={"request": self.request},
         )
-
 
     def verify_email(self, *args, **kwargs):
         user = self.request.user
