@@ -55,17 +55,12 @@ class AdminRepository:
         return {**order_stats, **user_stats}
 
     def get_user_counts(self):
-        stats = User.objects.aggregate(
+        return User.objects.aggregate(
             sellers=Count("id", filter=Q(role=User.Roles.SELLER)),
             buyers=Count("id", filter=Q(role=User.Roles.BUYER)),
             moderators=Count("id", filter=Q(role=User.Roles.MODERATOR)),
+            admins=Count("id", filter=Q(role=User.Roles.ADMIN)),
         )
-        return {
-            "sellers": stats["sellers"],
-            "buyers": stats["buyers"],
-            "moderators": stats["moderators"],
-            "total_users": stats["sellers"] + stats["buyers"] + stats["moderators"],
-        }
 
     def get_current_week_joined_users(self):
         today = timezone.now().date()
