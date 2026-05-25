@@ -24,7 +24,7 @@ class ConversationService(BaseService):
             conversations = self.db.get_by_buyer(user=user)
         elif user.role == User.Roles.SELLER:
             conversations = self.db.get_by_seller(user=user)
-        elif user.role == User.Roles.ADMIN:
+        elif user.role in (User.Roles.ADMIN, User.Roles.SUPER_ADMIN):
             conversations = self.db.get_by_admin()
         else:
             conversations = []
