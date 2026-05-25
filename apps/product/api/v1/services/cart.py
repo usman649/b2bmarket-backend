@@ -73,6 +73,11 @@ class CartService(BaseService):
             if not cart:
                 cart = self.db.create_cart(session_key=session_key)
 
+        if quantity <= 0:
+            raise ObjectNotFoundException("Object not found in cart")
+        if not product_variant or quantity > available:
+            raise ObjectIsNotAvailableException("Object is not available")
+
         cart_filter = {"cart": cart, "product": product_variant}
         if attribute_stock:
             cart_filter["attribute_stock"] = attribute_stock
@@ -82,22 +87,12 @@ class CartService(BaseService):
         existing_item = CartItem.objects.filter(**cart_filter).first()
 
         if existing_item:
-            if quantity <= 0:
-                existing_item.delete()
-                cart_item = None
-            else:
-                if not product_variant or quantity > available:
-                    raise ObjectIsNotAvailableException("Object is not available")
-                existing_item.quantity = quantity
-                existing_item.attributes = attributes
-                existing_item.deadline = deadline
-                existing_item.save(update_fields=["quantity", "attributes", "deadline"])
-                cart_item = existing_item
+            existing_item.quantity += quantity
+            existing_item.attributes = attributes
+            existing_item.deadline = deadline
+            existing_item.save(update_fields=["quantity", "attributes", "deadline"])
+            cart_item = existing_item
         else:
-            if quantity <= 0:
-                raise ObjectNotFoundException("Object not found in cart")
-            if not product_variant or quantity > available:
-                raise ObjectIsNotAvailableException("Object is not available")
             cart_item = self.db.create_cart_item(
                 cart=cart,
                 product=product_variant,
@@ -109,8 +104,8 @@ class CartService(BaseService):
             )
 
         response = self.get_response_object(
-            cart_item or cart,
-            CartItemSerializer if cart_item else CartListSerializer,
+            cart,
+            CartListSerializer,
             context={"request": self.request},
             status_code=status.HTTP_200_OK,
         )
