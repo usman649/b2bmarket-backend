@@ -4,6 +4,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
 from apps.authentication.api.v1.serializers.users import (
+    ForgetPasswordRequestSerializer,
+    ForgetPasswordVerifySerializer,
     UserLoginSerializer,
     UserMeSerializer,
     UserRefreshTokenSerializer,
@@ -157,3 +159,29 @@ class UsersDetailUpdateDeleteView(APIView):
     )
     def delete(self, request, *args, **kwargs):
         return UserService(request=request).user_delete(*args, **kwargs)
+
+
+class ForgetPasswordRequestView(APIView):
+    permission_classes = [AllowAny]
+
+    @swagger_auto_schema(
+        request_body=ForgetPasswordRequestSerializer,
+        responses={200: ServiceDefaultResponseSerializer},
+        tags=["User"],
+        operation_description="Send a password reset OTP to the user's email address.",
+    )
+    def post(self, request, *args, **kwargs):
+        return UserService(request=request).forget_password_request()
+
+
+class ForgetPasswordVerifyView(APIView):
+    permission_classes = [AllowAny]
+
+    @swagger_auto_schema(
+        request_body=ForgetPasswordVerifySerializer,
+        responses={200: ServiceDefaultResponseSerializer},
+        tags=["User"],
+        operation_description="Verify the OTP and set a new password.",
+    )
+    def post(self, request, *args, **kwargs):
+        return UserService(request=request).forget_password_verify()

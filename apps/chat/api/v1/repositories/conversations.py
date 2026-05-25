@@ -40,4 +40,6 @@ class ConversationRepository:
         return conversation
 
     def get_messages_by_conversation(self, conversation):
-        return Message.objects.filter(conversation=conversation).order_by("created_at")
+        return Message.objects.filter(
+            conversation=conversation, system_message__isnull=True
+        ).order_by("created_at")

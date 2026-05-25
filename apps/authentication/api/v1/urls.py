@@ -31,4 +31,14 @@ urlpatterns = [
         views.UsersDetailUpdateDeleteView.as_view(),
         name="users-detail",
     ),
+    path(
+        "users/forget-password/",
+        views.ForgetPasswordRequestView.as_view(),
+        name="users-forget-password",
+    ),
+    path(
+        "users/forget-password/verify/",
+        views.ForgetPasswordVerifyView.as_view(),
+        name="users-forget-password-verify",
+    ),
 ]

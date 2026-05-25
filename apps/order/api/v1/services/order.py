@@ -4,7 +4,11 @@ from apps.authentication.models import User
 from apps.chat.api.v1.serializers.conversations import ConversationListSerializer
 from apps.chat.models import Conversation, Message
 from apps.company.models import CompanyMember
-from apps.core.exceptions import ObjectNotFoundException, PermissionDeniedException
+from apps.core.exceptions import (
+    ObjectNotFoundException,
+    PermissionDeniedException,
+    ValidationError,
+)
 from apps.core.services import BaseService
 from apps.notification.api.v1.repositories.notifications import NotificationRepository
 from apps.notification.models import Notification
@@ -104,6 +108,17 @@ class OrderService(BaseService):
                 cart__user=self.request.user,
                 company=validated_data["company"],
             ).delete()
+
+        for item in items_data:
+            variant = item.get("product_variant")
+            quantity = item.get("quantity")
+            if variant and quantity:
+                moq = variant.moq_override or variant.product.moq
+                if quantity < moq:
+                    raise ValidationError(
+                        message=f"Minimum order quantity is {moq}",
+                        message_key="quantity_below_moq",
+                    )
 
         if "order_type" not in validated_data:
             validated_data["order_type"] = self._detect_order_type(items_data)
