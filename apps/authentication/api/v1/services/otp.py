@@ -6,7 +6,6 @@ from apps.authentication.api.v1.serializers.otp import (
 from apps.authentication.api.v1.services.user_manager import UserManager
 from apps.authentication.api.v1.utils.otp import send_verification_email, verify_code
 from apps.authentication.models import User
-from apps.company.models import Company, CompanyMember
 from apps.core.exceptions import ObjectNotFoundException, ValidationError
 from apps.core.services import BaseService
 
@@ -36,13 +35,6 @@ class OTPService(BaseService):
 
         user.is_verified = True
         user.save(update_fields=["is_verified"])
-
-        if (
-            user.role == User.Roles.SELLER
-            and not CompanyMember.objects.filter(user=user).exists()
-        ):
-            company = Company.objects.create(name=user.email)
-            CompanyMember.objects.create(company=company, user=user)
 
         token = UserManager.get_tokens_for_user(user)
 
