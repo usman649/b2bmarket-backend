@@ -240,7 +240,6 @@ class ConstructorService(BaseService):
             product.moq_unit = constructor.moq_unit
             product.lead_time_min = constructor.lead_time_min
             product.lead_time_max = constructor.lead_time_max
-            product.is_active = constructor.is_active
             product.save()
         else:
             product = Product.objects.create(
@@ -259,7 +258,6 @@ class ConstructorService(BaseService):
                 moq_unit=constructor.moq_unit,
                 lead_time_min=constructor.lead_time_min,
                 lead_time_max=constructor.lead_time_max,
-                is_active=constructor.is_active,
             )
             constructor.original_product = product
             constructor.save(update_fields=["original_product"])
@@ -279,7 +277,6 @@ class ConstructorService(BaseService):
                 variant.price_override = vc.price_override
                 variant.moq_override = vc.moq_override
                 variant.stock_quantity = vc.stock_quantity
-                variant.is_active = vc.is_active
                 variant.save()
                 variant.product_variant_medias.all().delete()
                 variant.product_attribute_values.all().delete()
@@ -294,7 +291,6 @@ class ConstructorService(BaseService):
                     price_override=vc.price_override,
                     moq_override=vc.moq_override,
                     stock_quantity=vc.stock_quantity,
-                    is_active=vc.is_active,
                 )
                 vc.original_variant = variant
                 vc.save(update_fields=["original_variant"])
