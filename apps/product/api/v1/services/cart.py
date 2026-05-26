@@ -81,8 +81,6 @@ class CartService(BaseService):
         cart_filter = {"cart": cart, "product": product_variant}
         if attribute_stock:
             cart_filter["attribute_stock"] = attribute_stock
-        else:
-            cart_filter["attribute_stock__isnull"] = True
 
         existing_item = CartItem.objects.filter(**cart_filter).first()
 
@@ -140,19 +138,18 @@ class CartService(BaseService):
             status_code=status.HTTP_200_OK,
         )
 
-    def _get_cart_item(self, cart_item_id):
-        filters = {"id": cart_item_id}
-        if self.request.user.is_authenticated:
-            filters["cart__user"] = self.request.user
-        else:
-            session_key = self.request.COOKIES.get("sessionid")
-            if not session_key:
-                return None
-            filters["cart__session_key"] = session_key
-        return CartItem.objects.filter(**filters).first()
-
     def delete(self, *args, **kwargs):
-        cart_item = self._get_cart_item(self.cart_item_id)
+        if self.request.user.is_authenticated:
+            cart_item = self.db.get_cart_by_product(
+                product_id=self.product_id,
+                user=self.request.user,
+            )
+        else:
+            cart_item = self.db.get_cart_by_product(
+                product_id=self.product_id,
+                session_key=self.request.COOKIES.get("sessionid"),
+            )
+
         if not cart_item:
             raise ObjectNotFoundException("Object not found")
 
@@ -164,7 +161,22 @@ class CartService(BaseService):
         )
 
     def patch(self, *args, **kwargs):
-        cart_item = self._get_cart_item(self.cart_item_id)
+        quantity = self.request.data.get("quantity")
+        product_variant = self.db.get_product_variant_by_product_id(
+            self.product_id,
+        )
+
+        if self.request.user.is_authenticated:
+            cart_item = self.db.get_cart_by_product(
+                product_id=self.product_id,
+                user=self.request.user,
+            )
+        else:
+            cart_item = self.db.get_cart_by_product(
+                product_id=self.product_id,
+                session_key=self.request.COOKIES.get("sessionid"),
+            )
+
         if not cart_item:
             raise ObjectNotFoundException("Object not found")
 
