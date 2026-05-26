@@ -243,6 +243,24 @@ class UserService(BaseService):
             obj={"result": "Password reset code was sent to your email"},
         )
 
+    def forget_password_resend(self, *args, **kwargs):
+        serializer = ForgetPasswordRequestSerializer(data=self.request.data)
+        serializer.is_valid(raise_exception=True)
+
+        email = serializer.validated_data["email"]
+        user = User.objects.filter(email=email, is_verified=True).first()
+        if not user:
+            raise ObjectNotFoundException(
+                message="No verified account found with this email",
+                message_key="user_not_found",
+            )
+
+        send_forget_password_email(email)
+
+        return self.get_response_object(
+            obj={"result": "Password reset code was resent to your email"},
+        )
+
     def forget_password_verify(self, *args, **kwargs):
         serializer = ForgetPasswordVerifySerializer(data=self.request.data)
         serializer.is_valid(raise_exception=True)
