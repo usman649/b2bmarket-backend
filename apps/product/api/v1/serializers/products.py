@@ -108,6 +108,10 @@ class ProductListSerializer(serializers.Serializer):
     created_at = serializers.DateTimeField()
 
 
+class CompanyProductListSerializer(ProductListSerializer):
+    category = CategoryBaseSerializer()
+
+
 class ProductCreateUpdateSerializer(serializers.ModelSerializer):
     owner = serializers.PrimaryKeyRelatedField(
         queryset=Company.objects.all(), required=False, allow_null=True
