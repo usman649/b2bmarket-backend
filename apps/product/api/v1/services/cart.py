@@ -20,11 +20,11 @@ from apps.product.models import CartItem
 
 
 class CartService(BaseService):
-    def __init__(self, request, cart_item_id=None):
+    def __init__(self, request, product_id=None):
         super().__init__(request)
         self.db = CartRepository()
         self.order_db = OrderRepository()
-        self.cart_item_id = cart_item_id
+        self.product_id = product_id
 
     def _get_available_quantity(self, product_variant, attribute_stock=None):
         if attribute_stock:
@@ -73,11 +73,6 @@ class CartService(BaseService):
             if not cart:
                 cart = self.db.create_cart(session_key=session_key)
 
-        if quantity <= 0:
-            raise ObjectNotFoundException("Object not found in cart")
-        if not product_variant or quantity > available:
-            raise ObjectIsNotAvailableException("Object is not available")
-
         cart_filter = {"cart": cart, "product": product_variant}
         if attribute_stock:
             cart_filter["attribute_stock"] = attribute_stock
@@ -85,12 +80,22 @@ class CartService(BaseService):
         existing_item = CartItem.objects.filter(**cart_filter).first()
 
         if existing_item:
-            existing_item.quantity += quantity
-            existing_item.attributes = attributes
-            existing_item.deadline = deadline
-            existing_item.save(update_fields=["quantity", "attributes", "deadline"])
-            cart_item = existing_item
+            if quantity <= 0:
+                existing_item.delete()
+                cart_item = None
+            else:
+                if not product_variant or quantity > available:
+                    raise ObjectIsNotAvailableException("Object is not available")
+                existing_item.quantity = quantity
+                existing_item.attributes = attributes
+                existing_item.deadline = deadline
+                existing_item.save(update_fields=["quantity", "attributes", "deadline"])
+                cart_item = existing_item
         else:
+            if quantity <= 0:
+                raise ObjectNotFoundException("Object not found in cart")
+            if not product_variant or quantity > available:
+                raise ObjectIsNotAvailableException("Object is not available")
             cart_item = self.db.create_cart_item(
                 cart=cart,
                 product=product_variant,
@@ -102,8 +107,8 @@ class CartService(BaseService):
             )
 
         response = self.get_response_object(
-            cart,
-            CartListSerializer,
+            cart_item or cart,
+            CartItemSerializer if cart_item else CartListSerializer,
             context={"request": self.request},
             status_code=status.HTTP_200_OK,
         )
@@ -179,9 +184,6 @@ class CartService(BaseService):
 
         if not cart_item:
             raise ObjectNotFoundException("Object not found")
-
-        quantity = self.request.data.get("quantity")
-        product_variant = cart_item.product
 
         if not product_variant:
             raise ObjectIsNotAvailableException("Object is not available")
