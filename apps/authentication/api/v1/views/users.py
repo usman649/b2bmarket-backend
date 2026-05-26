@@ -174,6 +174,19 @@ class ForgetPasswordRequestView(APIView):
         return UserService(request=request).forget_password_request()
 
 
+class ForgetPasswordResendView(APIView):
+    permission_classes = [AllowAny]
+
+    @swagger_auto_schema(
+        request_body=ForgetPasswordRequestSerializer,
+        responses={200: ServiceDefaultResponseSerializer},
+        tags=["User"],
+        operation_description="Resend password reset OTP to the user's email address.",
+    )
+    def post(self, request, *args, **kwargs):
+        return UserService(request=request).forget_password_resend()
+
+
 class ForgetPasswordVerifyView(APIView):
     permission_classes = [AllowAny]
 

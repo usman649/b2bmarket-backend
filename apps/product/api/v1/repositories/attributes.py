@@ -45,5 +45,5 @@ class AttributeRepository:
         if category_id:
             descendant_ids = self._get_category_ids(category_id)
             qs = qs.filter(category_id__in=descendant_ids)
-        result = qs.aggregate(price_min=Min("price_min"), price_max=Max("price_min"))
-        return result.get("price_min") or 0, result.get("price_max") or 0
+        result = qs.aggregate(min_price=Min("price_min"), max_price=Max("price_min"))
+        return result.get("min_price") or 0, result.get("max_price") or 0
