@@ -5,6 +5,7 @@ from rest_framework import serializers
 from apps.authentication.models import User
 from apps.authentication.utils import validate_number
 from apps.company.models import CompanyMember
+from apps.core.exceptions import UserAlreadyExistsException, ValidationError
 
 
 class UserMinimalSerializer(serializers.Serializer):
@@ -30,19 +31,15 @@ class CompanyMemberCreateSerializer(serializers.Serializer):
 
     def validate_email(self, value):
         if User.objects.filter(email=value).exists():
-            raise serializers.ValidationError("A user with this email already exists.")
+            raise UserAlreadyExistsException()
         return value
 
     def validate_phone_number(self, value):
         try:
             validate_number(value)
         except Exception as e:
-            raise serializers.ValidationError(
-                getattr(
-                    e,
-                    "message",
-                    "Please enter a valid phone number (e.g. +998901234567)",
-                )
+            raise ValidationError(
+                "Please enter a valid phone number (e.g. +998901234567)"
             ) from e
         return value
 
