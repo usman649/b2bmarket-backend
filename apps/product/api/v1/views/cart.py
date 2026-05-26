@@ -41,14 +41,14 @@ class CartUpdateDeleteAPIView(APIView):
         tags=["Cart"],
     )
     def patch(self, request, *args, **kwargs):
-        return CartService(request=request, cart_item_id=kwargs.get("pk")).patch()
+        return CartService(request=request, product_id=kwargs.get("pk")).patch()
 
     @swagger_auto_schema(
         responses={200: CartListSerializer},
         tags=["Cart"],
     )
     def delete(self, request, *args, **kwargs):
-        return CartService(request=request, cart_item_id=kwargs.get("pk")).delete()
+        return CartService(request=request, product_id=kwargs.get("pk")).delete()
 
 
 class CartCheckoutAPIView(APIView):
