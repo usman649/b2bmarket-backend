@@ -15,6 +15,8 @@ from apps.notification.models import Notification
 from apps.order.api.v1.repositories.order import OrderRepository
 from apps.order.api.v1.serializers.order import (
     OrderCreateUpdateSerializer,
+    OrderItemCreateSerializer,
+    OrderItemUpdateQuantitySerializer,
     OrderListSerializer,
 )
 from apps.order.models import Order
@@ -204,6 +206,120 @@ class OrderService(BaseService):
                     notification_type=Notification.NotificationType.ORDER,
                 )
 
+        return self.get_response(
+            order, OrderListSerializer, context={"request": self.request}
+        )
+
+    def _verify_order_access(self, order, user):
+        if user.role in (User.Roles.ADMIN, User.Roles.SUPER_ADMIN):
+            return
+        is_buyer = order.buyer == user
+        is_seller = CompanyMember.objects.filter(
+            company=order.company, user=user
+        ).exists()
+        if not is_buyer and not is_seller:
+            raise ObjectNotFoundException(
+                message="Order not found", message_key="order_not_found"
+            )
+
+    def update_item_quantity(self, order_pk, item_pk):
+        order = self.db.get_by_id(order_pk)
+        if not order:
+            raise ObjectNotFoundException(
+                message="Order not found", message_key="order_not_found"
+            )
+        self._verify_order_access(order, self.request.user)
+        if order.status != Order.OrderStatus.NEGOTIATION:
+            raise PermissionDeniedException(
+                message="Items can only be modified during negotiation.",
+                message_key="order_not_in_negotiation",
+            )
+        item = self.db.get_order_item(order_pk, item_pk)
+        if not item:
+            raise ObjectNotFoundException(
+                message="Order item not found", message_key="order_item_not_found"
+            )
+        serializer = OrderItemUpdateQuantitySerializer(data=self.request.data)
+        serializer.is_valid(raise_exception=True)
+        quantity = serializer.validated_data["quantity"]
+        variant = item.product_variant
+        available = (
+            item.attribute_stock.quantity
+            if item.attribute_stock
+            else variant.stock_quantity
+        )
+        moq = variant.moq_override or variant.product.moq
+        if quantity < moq:
+            raise ValidationError(
+                message=f"Minimum order quantity is {moq}",
+                message_key="quantity_below_moq",
+            )
+        if quantity > available:
+            raise ValidationError(
+                message=f"Available quantity is {available}",
+                message_key="quantity_exceeds_available",
+            )
+        self.db.update_item_quantity(item, quantity)
+        return self.get_response(
+            order, OrderListSerializer, context={"request": self.request}
+        )
+
+    def add_item(self, order_pk):
+        order = self.db.get_by_id(order_pk)
+        if not order:
+            raise ObjectNotFoundException(
+                message="Order not found", message_key="order_not_found"
+            )
+        self._verify_order_access(order, self.request.user)
+        if order.status != Order.OrderStatus.NEGOTIATION:
+            raise PermissionDeniedException(
+                message="Items can only be added during negotiation.",
+                message_key="order_not_in_negotiation",
+            )
+        serializer = OrderItemCreateSerializer(data=self.request.data)
+        serializer.is_valid(raise_exception=True)
+        item_data = serializer.validated_data
+        variant = item_data["product_variant"]
+        quantity = item_data["quantity"]
+        available = (
+            item_data["attribute_stock"].quantity
+            if item_data.get("attribute_stock")
+            else variant.stock_quantity
+        )
+        moq = variant.moq_override or variant.product.moq
+        if quantity < moq:
+            raise ValidationError(
+                message=f"Minimum order quantity is {moq}",
+                message_key="quantity_below_moq",
+            )
+        if quantity > available:
+            raise ValidationError(
+                message=f"Available quantity is {available}",
+                message_key="quantity_exceeds_available",
+            )
+        self.db.add_item(order, item_data)
+        return self.get_response(
+            order, OrderListSerializer, context={"request": self.request}
+        )
+
+    def remove_item(self, order_pk, item_pk):
+        order = self.db.get_by_id(order_pk)
+        if not order:
+            raise ObjectNotFoundException(
+                message="Order not found", message_key="order_not_found"
+            )
+        self._verify_order_access(order, self.request.user)
+        if order.status != Order.OrderStatus.NEGOTIATION:
+            raise PermissionDeniedException(
+                message="Items can only be removed during negotiation.",
+                message_key="order_not_in_negotiation",
+            )
+        item = self.db.get_order_item(order_pk, item_pk)
+        if not item:
+            raise ObjectNotFoundException(
+                message="Order item not found", message_key="order_item_not_found"
+            )
+        self.db.delete_item(item)
         return self.get_response(
             order, OrderListSerializer, context={"request": self.request}
         )

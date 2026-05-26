@@ -35,9 +35,7 @@ class OrderRepository:
 
     def get_all(self, user, query_params):
         qs = (
-            Order.objects.select_related(
-                "buyer", "company"
-            )
+            Order.objects.select_related("buyer", "company")
             .prefetch_related(
                 "items__product_variant__product",
                 "items__product_variant__product_variant_medias",
@@ -118,13 +116,36 @@ class OrderRepository:
             return True
         return False
 
+    def get_order_item(self, order_id, item_id):
+        return (
+            OrderItem.objects.filter(id=item_id, order_id=order_id)
+            .select_related("product_variant__product")
+            .first()
+        )
+
+    def update_item_quantity(self, item, quantity):
+        item.quantity = quantity
+        item.save()
+        return item
+
+    def add_item(self, order, item_data):
+        item_attrs = item_data.pop("attributes", [])
+        order_item = OrderItem.objects.create(order=order, **item_data)
+        self._create_item_attributes(order_item, item_attrs)
+        return order_item
+
+    def delete_item(self, item):
+        item.delete()
+
     def get_all_by_ids(self, ids):
-        return Order.objects.filter(id__in=ids).select_related(
-            "buyer", "company"
-        ).prefetch_related(
-            "items__product_variant__product",
-            "items__product_variant__product_variant_medias",
-            "items__category",
-            "items__attributes__attribute",
-            "items__attributes__value_option",
+        return (
+            Order.objects.filter(id__in=ids)
+            .select_related("buyer", "company")
+            .prefetch_related(
+                "items__product_variant__product",
+                "items__product_variant__product_variant_medias",
+                "items__category",
+                "items__attributes__attribute",
+                "items__attributes__value_option",
+            )
         )
