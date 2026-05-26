@@ -37,6 +37,11 @@ urlpatterns = [
         name="users-forget-password",
     ),
     path(
+        "users/forget-password/resend/",
+        views.ForgetPasswordResendView.as_view(),
+        name="users-forget-password-resend",
+    ),
+    path(
         "users/forget-password/verify/",
         views.ForgetPasswordVerifyView.as_view(),
         name="users-forget-password-verify",
