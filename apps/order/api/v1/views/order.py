@@ -7,6 +7,8 @@ from apps.chat.api.v1.serializers.conversations import ConversationListSerialize
 from apps.core.permissions import IsAdminOrSuperAdmin, IsBuyer, IsSeller
 from apps.order.api.v1.serializers.order import (
     OrderCreateUpdateSerializer,
+    OrderItemCreateSerializer,
+    OrderItemUpdateQuantitySerializer,
     OrderListSerializer,
 )
 from apps.order.api.v1.services.order import OrderService
@@ -109,3 +111,33 @@ class OrderDetailView(APIView):
     )
     def delete(self, request, pk):
         return OrderService(request=request).delete_order(pk)
+
+
+class OrderItemView(APIView):
+    permission_classes = [IsAuthenticated, IsBuyer | IsSeller | IsAdminOrSuperAdmin]
+
+    @swagger_auto_schema(
+        responses={200: OrderListSerializer},
+        request_body=OrderItemUpdateQuantitySerializer,
+        tags=["Order"],
+        operation_description="Update quantity of an order item (negotiation only)",
+    )
+    def patch(self, request, pk, item_pk):
+        return OrderService(request=request).update_item_quantity(pk, item_pk)
+
+    @swagger_auto_schema(
+        responses={200: OrderListSerializer},
+        request_body=OrderItemCreateSerializer,
+        tags=["Order"],
+        operation_description="Add a new item to an order (negotiation only)",
+    )
+    def post(self, request, pk):
+        return OrderService(request=request).add_item(pk)
+
+    @swagger_auto_schema(
+        responses={200: OrderListSerializer},
+        tags=["Order"],
+        operation_description="Remove an item from an order (negotiation only)",
+    )
+    def delete(self, request, pk, item_pk):
+        return OrderService(request=request).remove_item(pk, item_pk)
