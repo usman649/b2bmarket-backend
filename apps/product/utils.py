@@ -37,16 +37,10 @@ def merge_session_to_db_cart(user, request):
     session_items = CartItem.objects.filter(cart=session_cart)
 
     for session_item in session_items:
-        merge_filter = {
-            "cart": user_cart,
-            "product_id": session_item.product_id,
-        }
-        if session_item.attribute_stock_id:
-            merge_filter["attribute_stock"] = session_item.attribute_stock
-        else:
-            merge_filter["attribute_stock__isnull"] = True
-
-        user_item = CartItem.objects.filter(**merge_filter).first()
+        user_item = CartItem.objects.filter(
+            cart=user_cart,
+            product_id=session_item.product_id,
+        ).first()
 
         if user_item:
             user_item.quantity += session_item.quantity
