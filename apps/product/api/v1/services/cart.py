@@ -77,7 +77,21 @@ class CartService(BaseService):
         if attribute_stock:
             cart_filter["attribute_stock"] = attribute_stock
 
-        existing_item = CartItem.objects.filter(**cart_filter).first()
+        # Find existing item with matching attributes to avoid overwriting
+        # different variant selections (e.g. size L vs size M) on the same product
+        existing_item = None
+        normalized_new = sorted(
+            attributes,
+            key=lambda a: (a.get("attribute", 0), a.get("value_option") or 0, a.get("value", "")),
+        )
+        for item in CartItem.objects.filter(**cart_filter):
+            normalized_existing = sorted(
+                item.attributes or [],
+                key=lambda a: (a.get("attribute", 0), a.get("value_option") or 0, a.get("value", "")),
+            )
+            if normalized_new == normalized_existing:
+                existing_item = item
+                break
 
         if existing_item:
             if quantity <= 0:
