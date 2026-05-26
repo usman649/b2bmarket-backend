@@ -14,7 +14,7 @@ class ProductFilter(django_filters.FilterSet):
         lookup_expr="gte",
     )
     price_max = django_filters.NumberFilter(
-        field_name="price_max",
+        field_name="price_min",
         lookup_expr="lte",
     )
     is_active = django_filters.BooleanFilter(field_name="is_active")
@@ -55,7 +55,7 @@ class ProductDynamicFilter(django_filters.FilterSet):
     search = django_filters.CharFilter(method="search_filter")
     category = django_filters.NumberFilter(method="filter_category")
     price_min = django_filters.NumberFilter(field_name="price_min", lookup_expr="gte")
-    price_max = django_filters.NumberFilter(field_name="price_max", lookup_expr="lte")
+    price_max = django_filters.NumberFilter(field_name="price_min", lookup_expr="lte")
     product_type = django_filters.CharFilter(field_name="product_type")
     is_popular = django_filters.BooleanFilter(method="filter_popular")
     values = django_filters.BaseInFilter(
@@ -63,6 +63,19 @@ class ProductDynamicFilter(django_filters.FilterSet):
         method="filter_by_attribute_values",
     )
     company = django_filters.CharFilter(field_name="owner")
+
+    class Meta:
+        model = Product
+        fields = (
+            "search",
+            "category",
+            "price_min",
+            "price_max",
+            "product_type",
+            "is_popular",
+            "values",
+            "company",
+        )
 
     def search_filter(self, queryset, name, value):
         return queryset.filter(
