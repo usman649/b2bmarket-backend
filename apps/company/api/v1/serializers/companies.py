@@ -1,6 +1,7 @@
 from django.db import transaction
 from rest_framework import serializers
 
+from apps.authentication.models import User
 from apps.company.api.v1.serializers.certificates import (
     CompanyCertificateListSerializer,
 )
@@ -155,16 +156,20 @@ class CompanyCreateSerializer(serializers.ModelSerializer):
         features_data = validated_data.pop("features", [])
         industries_data = validated_data.pop("industries", [])
 
-        company = Company.objects.create(**validated_data)
         request = self.context.get("request")
-        member = CompanyMember.objects.filter(user=request.user).first()
-        if member:
-            raise ActionNotAllowedException(detail="Company already exists")
-        if not request.user:
+        if not request or not request.user:
             raise BaseUnauthorizedException(
                 detail="User must be logged in to create company"
             )
-        CompanyMember.objects.create(company=company, user=request.user)
+
+        company = Company.objects.create(**validated_data)
+
+        if request.user.role == User.Roles.SELLER:
+            if CompanyMember.objects.filter(user=request.user).exists():
+                raise ActionNotAllowedException(detail="Company already exists")
+            CompanyMember.objects.create(
+                company=company, user=request.user, is_owner=True
+            )
 
         if industries_data:
             company.industries.set(industries_data)

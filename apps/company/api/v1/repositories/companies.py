@@ -3,7 +3,6 @@ from django.db.models import Count
 from apps.authentication.models import User
 from apps.company.models import Company, CompanyMember, Region
 from apps.core.exceptions import ObjectNotFoundException
-from apps.order.models import Order
 from apps.product.models import Product
 
 

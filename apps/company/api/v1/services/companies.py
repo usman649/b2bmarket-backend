@@ -15,7 +15,7 @@ from apps.company.models import Company as CompanyModel
 from apps.core.services import BaseService
 from apps.notification.api.v1.repositories.notifications import NotificationRepository
 from apps.notification.models import Notification
-from apps.product.api.v1.filters.products import ProductFilter
+from apps.product.api.v1.filters.products import ProductDynamicFilter
 from apps.product.api.v1.serializers.products import (
     CompanyProductListSerializer,
 )
@@ -87,7 +87,7 @@ class CompanyService(BaseService):
 
     def get_company_products(self, *args, **kwargs):
         product = self.db.get_company_products(company_id=kwargs.get("id"))
-        product = ProductFilter(
+        product = ProductDynamicFilter(
             data=self.request.query_params,
             queryset=product,
             request=self.request,

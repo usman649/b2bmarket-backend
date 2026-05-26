@@ -10,13 +10,21 @@ from apps.company.api.v1.views.companies import (
     CompanyDetailUpdateDeleteView,
     CompanyProductView,
     CompanyStatisticsView,
+    DraftCompaniesView,
+    DraftCompanyDetailView,
+    PublicCompanyDetailView,
+    PublicCompanyListView,
     RegionListView,
-    SellerCompanyView, DraftCompaniesView, DraftCompanyDetailView, PublicCompanyDetailView, PublicCompanyListView,
+    SellerCompanyView,
 )
 from apps.company.api.v1.views.galleries import (
     CompanyGalleryCreateView,
     CompanyGalleryDetailUpdateDeleteView,
     CompanyGalleryListView,
+)
+from apps.company.api.v1.views.members import (
+    CompanyMemberCreateListView,
+    CompanyMemberDetailDeleteView,
 )
 
 urlpatterns = [
@@ -99,5 +107,15 @@ urlpatterns = [
         "public/",
         PublicCompanyListView.as_view(),
         name="public-company-list",
-    )
+    ),
+    path(
+        "members/",
+        CompanyMemberCreateListView.as_view(),
+        name="company-members",
+    ),
+    path(
+        "members/<int:id>/",
+        CompanyMemberDetailDeleteView.as_view(),
+        name="company-members-detail",
+    ),
 ]
