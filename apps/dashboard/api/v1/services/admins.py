@@ -27,13 +27,55 @@ class AdminService(BaseService):
         )
 
     def get_last_30_days_stats(self, *args, **kwargs):
+        from apps.authentication.models import User
+
         data = self.db.get_last_30_days_stats()
+        user_counts = self.db.get_user_counts()
+        role = self.request.user.role
+
+        if role == User.Roles.SUPER_ADMIN:
+            data["total_users_count"] = (
+                user_counts["sellers"]
+                + user_counts["buyers"]
+                + user_counts["moderators"]
+                + user_counts["admins"]
+            )
+        else:
+            data["total_users_count"] = (
+                user_counts["sellers"]
+                + user_counts["buyers"]
+                + user_counts["moderators"]
+            )
+
         return self.get_response_object(
             data, Last30DaysStatsSerializer, context={"request": self.request}
         )
 
     def get_user_counts(self, *args, **kwargs):
-        data = self.db.get_user_counts()
+        from apps.authentication.models import User
+
+        stats = self.db.get_user_counts()
+        role = self.request.user.role
+
+        if role == User.Roles.SUPER_ADMIN:
+            data = {
+                "sellers": stats["sellers"],
+                "buyers": stats["buyers"],
+                "moderators": stats["moderators"],
+                "admins": stats["admins"],
+                "total_users": stats["sellers"]
+                + stats["buyers"]
+                + stats["moderators"]
+                + stats["admins"],
+            }
+        else:
+            data = {
+                "sellers": stats["sellers"],
+                "buyers": stats["buyers"],
+                "moderators": stats["moderators"],
+                "total_users": stats["sellers"] + stats["buyers"] + stats["moderators"],
+            }
+
         return self.get_response_object(
             data, UserCountsSerializer, context={"request": self.request}
         )

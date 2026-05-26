@@ -139,3 +139,19 @@ class UserUpdateSerializers(serializers.ModelSerializer):
             "is_blocked",
             "block_reason",
         )
+
+
+class ForgetPasswordRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class ForgetPasswordVerifySerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    otp_code = serializers.IntegerField()
+    new_password = serializers.CharField(write_only=True)
+    confirm_password = serializers.CharField(write_only=True)
+
+    def validate(self, attrs):
+        if attrs["new_password"] != attrs["confirm_password"]:
+            raise PasswordsDontMatchException("Passwords do not match")
+        return attrs

@@ -16,7 +16,9 @@ from apps.core.services import BaseService
 from apps.notification.api.v1.repositories.notifications import NotificationRepository
 from apps.notification.models import Notification
 from apps.product.api.v1.filters.products import ProductFilter
-from apps.product.api.v1.serializers.products import ProductListSerializer
+from apps.product.api.v1.serializers.products import (
+    CompanyProductListSerializer,
+)
 
 
 class CompanyService(BaseService):
@@ -92,7 +94,7 @@ class CompanyService(BaseService):
         ).qs
         return self.get_paginated_response(
             product,
-            ProductListSerializer,
+            CompanyProductListSerializer,
             context={"request": self.request},
         )
 
@@ -139,10 +141,15 @@ class CompanyService(BaseService):
             for member in new_company.members.select_related("user"):
                 if new_status == CompanyModel.CompanyStatus.ACTIVE:
                     title = "Company Approved"
-                    message = f"Your company '{new_company.name}' has been approved and is now active."
+                    message = (
+                        f"Your company '{new_company.name}' "
+                        f"has been approved and is now active."
+                    )
                 elif new_status == CompanyModel.CompanyStatus.INACTIVE:
                     title = "Company Deactivated"
-                    message = f"Your company '{new_company.name}' has been set to inactive."
+                    message = (
+                        f"Your company '{new_company.name}' has been set to inactive."
+                    )
                 elif new_status == CompanyModel.CompanyStatus.BLOCKED:
                     title = "Company Blocked"
                     message = f"Your company '{new_company.name}' has been blocked."

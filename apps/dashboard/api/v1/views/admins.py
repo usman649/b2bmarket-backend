@@ -47,7 +47,8 @@ class UserCountsAPIView(APIView):
     @swagger_auto_schema(
         responses={200: UserCountsSerializer()},
         tags=["Dashboard"],
-        operation_description="Returns count of sellers, buyers and total users",
+        operation_description="Returns count of sellers, buyers, and total users. "
+        "Admins also see moderators count. Super admins additionally see admins count.",
     )
     def get(self, request, *args, **kwargs):
         return AdminService(request=request).get_user_counts()

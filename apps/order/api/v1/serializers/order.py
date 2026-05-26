@@ -2,8 +2,15 @@ from rest_framework import serializers
 
 from apps.company.api.v1.serializers.companies import CompanyListSerializer
 from apps.company.models import Company
-from apps.order.models import Order, OrderItem, RFQOrderItemAttribute
-from apps.product.models import Attribute, AttributeValue, Category, Variant, VariantAttributeStock
+from apps.core.exceptions import ValidationError
+from apps.order.models import Order, OrderItem
+from apps.product.models import (
+    Attribute,
+    AttributeValue,
+    Category,
+    Variant,
+    VariantAttributeStock,
+)
 
 
 class VariantMediaSerializer(serializers.Serializer):
@@ -42,16 +49,20 @@ class RFQAttributeValueSerializer(serializers.Serializer):
 
 class RFQAttributeFieldSerializer(serializers.Serializer):
     """Output serializer for displaying RFQ item attributes in order list."""
+
     id = serializers.IntegerField(read_only=True)
     attribute_id = serializers.IntegerField(source="attribute.id", read_only=True)
     attribute_name = serializers.CharField(source="attribute.name", read_only=True)
-    attribute_type = serializers.CharField(source="attribute.attribute_type", read_only=True)
+    attribute_type = serializers.CharField(
+        source="attribute.attribute_type", read_only=True
+    )
     value_option = RFQAttributeValueSerializer(read_only=True)
     value = serializers.CharField(read_only=True)
 
 
 class RFQAttributeCreateSerializer(serializers.Serializer):
     """Input serializer for creating RFQ attributes on an order item."""
+
     attribute = serializers.PrimaryKeyRelatedField(queryset=Attribute.objects.all())
     value_option = serializers.PrimaryKeyRelatedField(
         queryset=AttributeValue.objects.all(), required=False, allow_null=True
@@ -66,7 +77,10 @@ class RFQAttributeCreateSerializer(serializers.Serializer):
         if value_option:
             if value_option.attribute != attribute:
                 raise serializers.ValidationError(
-                    {"value_option": "Value does not belong to the specified attribute."}
+                    {
+                        "value_option": "Value does not belong "
+                        "to the specified attribute."
+                    }
                 )
         elif not value:
             raise serializers.ValidationError(
@@ -89,9 +103,7 @@ class OrderAttributeStockSerializer(serializers.Serializer):
 
 class OrderItemSerializer(serializers.ModelSerializer):
     product = SimpleProductSerializer(source="product_variant.product", read_only=True)
-    variant = ProductVariantDetailSerializer(
-        source="product_variant", read_only=True
-    )
+    variant = ProductVariantDetailSerializer(source="product_variant", read_only=True)
     attribute_stock = OrderAttributeStockSerializer(read_only=True)
     total_price = serializers.SerializerMethodField()
     attributes = RFQAttributeFieldSerializer(many=True, read_only=True)
@@ -149,28 +161,25 @@ class OrderItemCreateSerializer(serializers.Serializer):
         attribute_stock = data.get("attribute_stock")
 
         if attribute_stock and attribute_stock.variant != variant:
-            raise serializers.ValidationError(
-                {"attribute_stock": "Attribute stock does not belong to this variant."}
+            raise ValidationError(
+                message="Attribute stock does not belong to this variant",
+                message_key="invalid_attribute_stock",
             )
 
         if variant and quantity:
             available = (
-                attribute_stock.quantity if attribute_stock
-                else variant.stock_quantity
+                attribute_stock.quantity if attribute_stock else variant.stock_quantity
             )
-            if quantity < variant.moq_override:
-                raise serializers.ValidationError(
-                    {
-                        "quantity": "The order quantity may not less than MOQ"
-                        + f" (Minimal: {variant.moq_override})."
-                    }
+            moq = variant.moq_override or variant.product.moq
+            if quantity < moq:
+                raise ValidationError(
+                    message=f"Minimum order quantity is {moq}",
+                    message_key="quantity_below_moq",
                 )
             elif quantity > available:
-                raise serializers.ValidationError(
-                    {
-                        "quantity": "The order quantity may not greater than"
-                        + f" available quantity (Max: {available})."
-                    }
+                raise ValidationError(
+                    message=f"Available quantity is {available}",
+                    message_key="quantity_exceeds_available",
                 )
 
         return data
@@ -181,9 +190,7 @@ class OrderCreateUpdateSerializer(serializers.Serializer):
         choices=Order.OrderType.choices, required=False
     )
     status = serializers.ChoiceField(choices=Order.OrderStatus.choices, required=False)
-    company = serializers.PrimaryKeyRelatedField(
-        queryset=Company.objects.all()
-    )
+    company = serializers.PrimaryKeyRelatedField(queryset=Company.objects.all())
     deadline = serializers.DateTimeField(required=False, allow_null=True)
     budget = serializers.DecimalField(
         max_digits=14, decimal_places=2, required=False, allow_null=True
