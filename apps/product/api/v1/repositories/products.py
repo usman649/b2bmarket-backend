@@ -5,7 +5,10 @@ from apps.product.models import Category, Product, Variant
 
 class ProductRepository:
     def get_products(self, company=None):
-        return Product.objects.filter(is_active=True)
+        qs = Product.objects.filter(is_active=True)
+        if company:
+            qs = qs.filter(owner=company)
+        return qs
 
     def get_product(self, product_id):
         product = Product.objects.filter(id=product_id, is_active=True).first()
