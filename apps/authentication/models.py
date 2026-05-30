@@ -16,8 +16,10 @@ class User(CreatedUpdatedAbstractModel, AbstractBaseUser, PermissionsMixin):
         SELLER = "seller", _("Seller")
         MODERATOR = "moderator", _("Moderator")
         ADMIN = "admin", _("Admin")
+        SUPER_ADMIN = "super_admin", _("Super Admin")
 
     full_name = models.CharField(max_length=255)
+    image = models.FileField(upload_to="users/images/", null=True, blank=True)
     username = models.CharField(
         max_length=100, unique=True, default=uuid.uuid4, editable=False
     )

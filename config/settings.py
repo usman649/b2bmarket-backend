@@ -39,6 +39,7 @@ ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "127.0.0.1").split(",")
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -50,12 +51,19 @@ INSTALLED_APPS = [
     'apps.core',
     'apps.product',
     'apps.company',
+    'apps.order',
+    'apps.chat',
+    'apps.notification',
+    "apps.dashboard",
 
-
+    'modeltranslation',
     "rest_framework",
     "drf_yasg",
     "rest_framework_simplejwt",
-    "corsheaders"
+    'rest_framework_simplejwt.token_blacklist',
+    "corsheaders",
+    "ckeditor",
+    "channels",
 ]
 
 MIDDLEWARE = [
@@ -67,9 +75,19 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "django.middleware.locale.LocaleMiddleware",
 ]
 
 ROOT_URLCONF = 'config.urls'
+
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels_redis.core.RedisChannelLayer',
+        'CONFIG': {
+            "hosts": [(os.getenv("REDIS_HOST", "127.0.0.1"), os.getenv("REDIS_PORT", 6379))],
+        },
+    },
+}
 
 TEMPLATES = [
     {
@@ -87,12 +105,14 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'config.wsgi.application'
+ASGI_APPLICATION = "config.asgi.application"
 
 
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_HEADERS = ["x-api-key", "content-type", "Authorization"]
 
+CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
@@ -188,7 +208,10 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
 SWAGGER_SETTINGS = {
+    "DEFAULT_API_URL": os.getenv("SWAGGER_API_URL", "http://127.0.0.1:8000"),
     "SECURITY_DEFINITIONS": {
         "Bearer": {
             "type": "apiKey",
@@ -217,3 +240,11 @@ REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
 REDIS_PORT = int(os.getenv('REDIS_PORT', 6379))
 REDIS_DB = int(os.getenv('REDIS_DB', 1))
 OTP_EXPIRY = int(os.getenv('OTP_EXPIRY', 300))
+
+LANGUAGES = (
+    ('en', 'English'),
+    ('ru', 'Russian'),
+    ('uz', 'Uzbek'),
+)
+
+MODELTRANSLATION_DEFAULT_LANGUAGE = 'en'

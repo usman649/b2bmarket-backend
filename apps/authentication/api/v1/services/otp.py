@@ -8,6 +8,8 @@ from apps.authentication.api.v1.utils.otp import send_verification_email, verify
 from apps.authentication.models import User
 from apps.core.exceptions import ObjectNotFoundException, ValidationError
 from apps.core.services import BaseService
+from apps.notification.api.v1.repositories.notifications import NotificationRepository
+from apps.notification.models import Notification
 
 
 class OTPService(BaseService):
@@ -36,6 +38,13 @@ class OTPService(BaseService):
         user.is_verified = True
         user.save(update_fields=["is_verified"])
 
+        NotificationRepository().create_notification(
+            user=user,
+            title="Email Verified",
+            message="Your email has been successfully verified. Welcome to B2B Market!",
+            notification_type=Notification.NotificationType.OTHER,
+        )
+
         token = UserManager.get_tokens_for_user(user)
 
         return self.get_response_object(
@@ -63,5 +72,28 @@ class OTPService(BaseService):
 
         return self.get_response_object(
             obj={"result": "OTP code was resent to the user"},
+            context={"request": self.request},
+        )
+
+    def verify_email(self, *args, **kwargs):
+        user = self.request.user
+        serializer = OTPSerializer(
+            data=self.request.data, context={"request": self.request}
+        )
+        serializer.is_valid(raise_exception=True)
+
+        email = serializer.validated_data.get("email")
+        otp_code = serializer.validated_data.get("otp_code")
+
+        is_valid = verify_code(email, otp_code)
+
+        if not is_valid:
+            raise ValidationError(message="Invalid or expired OTP code.")
+
+        user.email = email
+        user.save(update_fields=["email"])
+
+        return self.get_response_object(
+            obj={"result": "New email verified"},
             context={"request": self.request},
         )
