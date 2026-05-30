@@ -1,14 +1,37 @@
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
 from apps.product.api.v1.serializers.categories import (
-    CategoryBreadcrumbSerializer,
     CategoryCreateSerializer,
     CategoryListSerializer,
-    CategoryUpdateSerializer,
+    CategoryUpdateSerializer, CategoryBreadcrumbHelperSerializer,
 )
 from apps.product.api.v1.services.categories import CategoryService
+
+
+class CategoryPublicDetailView(APIView):
+    permission_classes = [AllowAny]
+
+    @swagger_auto_schema(
+        responses={200: CategoryListSerializer},
+        tags=["Category"],
+        operation_description="Public category detail",
+    )
+    def get(self, request, *args, **kwargs):
+        return CategoryService(request=request).get_public_child_categories(*args, **kwargs)
+
+
+class CategoriesPublicListView(APIView):
+    permission_classes = [AllowAny]
+
+    @swagger_auto_schema(
+        responses={200: CategoryListSerializer},
+        tags=["Category"],
+        operation_description="All public categories list",
+    )
+    def get(self, request, *args, **kwargs):
+        return CategoryService(request=request).get_public_categories(*args, **kwargs)
 
 
 class CategoryListCreateView(APIView):
@@ -16,7 +39,7 @@ class CategoryListCreateView(APIView):
 
     @swagger_auto_schema(
         responses={200: CategoryListSerializer},
-        tags=["Product"],
+        tags=["Category"],
         operation_description="All not children categories list",
     )
     def get(self, request, *args, **kwargs):
@@ -25,7 +48,7 @@ class CategoryListCreateView(APIView):
     @swagger_auto_schema(
         responses={200: CategoryListSerializer},
         request_body=CategoryCreateSerializer,
-        tags=["Product"],
+        tags=["Category"],
         operation_description="API to create category",
     )
     def post(self, request, *args, **kwargs):
@@ -37,7 +60,7 @@ class CategoryChildListUpdateDeleteView(APIView):
 
     @swagger_auto_schema(
         responses={200: CategoryListSerializer},
-        tags=["Product"],
+        tags=["Category"],
         operation_description="All children categories list (according to category ID)",
     )
     def get(self, request, *args, **kwargs):
@@ -46,14 +69,14 @@ class CategoryChildListUpdateDeleteView(APIView):
     @swagger_auto_schema(
         responses={200: CategoryListSerializer},
         request_body=CategoryUpdateSerializer,
-        tags=["Product"],
+        tags=["Category"],
         operation_description="Category update by ID",
     )
     def patch(self, request, *args, **kwargs):
         return CategoryService(request=request).update_category(*args, **kwargs)
 
     @swagger_auto_schema(
-        tags=["Product"], operation_description="Category delete by ID"
+        tags=["Category"], operation_description="Category delete by ID"
     )
     def delete(self, request, *args, **kwargs):
         return CategoryService(request=request).delete_category(*args, **kwargs)
@@ -63,12 +86,25 @@ class CategoryBreadcrumbView(APIView):
     permission_classes = [IsAuthenticated]
 
     @swagger_auto_schema(
-        responses={200: CategoryBreadcrumbSerializer},
-        tags=["Product"],
+        responses={200: CategoryBreadcrumbHelperSerializer},
+        tags=["Category"],
         operation_description="API to get breadcrumb of "
         "certain category according to its ID",
     )
     def get(self, request, *args, **kwargs):
         return CategoryService(request=request).get_category_breadcrumbs(
+            *args, **kwargs
+        )
+
+class CategoryPublicBreadcrumbView(APIView):
+    permission_classes = [AllowAny]
+    @swagger_auto_schema(
+        responses={200: CategoryBreadcrumbHelperSerializer},
+        tags=["Category"],
+        operation_description="API to get active category breadcrumb",
+    )
+
+    def get(self, request, *args, **kwargs):
+        return CategoryService(request=request).get_public_category_breadcrumbs(
             *args, **kwargs
         )

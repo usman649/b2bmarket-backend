@@ -3,10 +3,9 @@ from rest_framework import status
 from apps.core.services import BaseService
 from apps.product.api.v1.repositories.categories import CategoryRepository
 from apps.product.api.v1.serializers.categories import (
-    CategoryBreadcrumbSerializer,
     CategoryCreateSerializer,
     CategoryListSerializer,
-    CategoryUpdateSerializer,
+    CategoryUpdateSerializer, CategoriesListSerializer, CategoryBreadcrumbHelperSerializer
 )
 
 
@@ -14,6 +13,20 @@ class CategoryService(BaseService):
     def __init__(self, request):
         super().__init__(request)
         self.db = CategoryRepository()
+
+    def get_public_child_categories(self, *args, **kwargs):
+        category_id = kwargs.get("id")
+        categories = self.db.get_public_category(category_id)
+
+        return self.get_response_object(
+            categories, CategoriesListSerializer, context={"request": self.request}
+        )
+
+    def get_public_categories(self, *args, **kwargs):
+        categories = self.db.get_public_categories()
+        return self.get_response(
+            categories, CategoryListSerializer, many=True, context={"request": self.request}
+        )
 
     def get_categories(self, *args, **kwargs):
         categories = self.db.get_categories()
@@ -23,9 +36,9 @@ class CategoryService(BaseService):
 
     def get_child_categories(self, *args, **kwargs):
         category_id = kwargs.get("id")
-        child_categories = self.db.get_child_categories(category_id)
-        return self.get_paginated_response(
-            child_categories, CategoryListSerializer, context={"request": self.request}
+        child_categories = self.db.get_category(category_id)
+        return self.get_response_object(
+            child_categories, CategoriesListSerializer, context={"request": self.request}
         )
 
     def create_category(self, *args, **kwargs):
@@ -44,8 +57,17 @@ class CategoryService(BaseService):
     def get_category_breadcrumbs(self, *args, **kwargs):
         category_id = kwargs.get("id")
         category = self.db.get_category(category_id)
-        return self.get_response_object(
-            category, CategoryBreadcrumbSerializer, context={"request": self.request}
+        breadcrumbs = category.get_breadcrumbs()
+        return self.get_response(
+            breadcrumbs, CategoryBreadcrumbHelperSerializer, many=True, context={"request": self.request}
+        )
+
+    def get_public_category_breadcrumbs(self, *args, **kwargs):
+        category_id = kwargs.get("id")
+        category = self.db.get_public_category(category_id)
+        breadcrumbs = category.get_breadcrumbs()
+        return self.get_response(
+            breadcrumbs, CategoryBreadcrumbHelperSerializer, many=True, context={"request": self.request}
         )
 
     def update_category(self, *args, **kwargs):

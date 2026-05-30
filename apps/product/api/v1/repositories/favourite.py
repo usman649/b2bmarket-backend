@@ -8,9 +8,9 @@ class FavouriteRepository:
     def favourite_exists(self, product_id, user=None, session_key=None):
         filters = {"product_id": product_id}
 
-        if user is not None:
+        if user:
             filters["user"] = user
-        elif session_key is not None:
+        elif session_key:
             filters["session_key"] = session_key
         else:
             return False
@@ -20,9 +20,9 @@ class FavouriteRepository:
     def create_favourite(self, product, user=None, session_key=None):
         data = {"product": product}
 
-        if user is not None:
+        if user:
             data["user"] = user
-        elif session_key is not None:
+        elif session_key:
             data["session_key"] = session_key
 
         return Favourite.objects.create(**data)
@@ -30,9 +30,9 @@ class FavouriteRepository:
     def get_favourite_list(self, user=None, session_key=None):
         filters = {}
 
-        if user is not None:
+        if user:
             filters["user"] = user
-        elif session_key is not None:
+        elif session_key:
             filters["session_key"] = session_key
         else:
             return Favourite.objects.none()
@@ -42,11 +42,25 @@ class FavouriteRepository:
     def get_favourite_by_product(self, product_id, user=None, session_key=None):
         filters = {"product_id": product_id}
 
-        if user is not None:
+        if user:
             filters["user"] = user
-        elif session_key is not None:
+        elif session_key:
             filters["session_key"] = session_key
         else:
             return None
 
         return Favourite.objects.filter(**filters).first()
+
+    def delete_favourite(self, product_id: int, user=None, session_key=None):
+        filters = {"product_id": product_id}
+
+        if user and user.is_authenticated:
+            filters["user"] = user
+        elif session_key:
+            filters["session_key"] = session_key
+        else:
+            return False
+
+        Favourite.objects.filter(**filters).delete()
+
+        return True

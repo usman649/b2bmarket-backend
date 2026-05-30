@@ -171,6 +171,7 @@ class MissingFieldException(BaseAPIException):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
+
 class ObjectIsNotAvailableException(BaseAPIException):
     status_code = status.HTTP_400_BAD_REQUEST
     default_message = _("The object is not available")

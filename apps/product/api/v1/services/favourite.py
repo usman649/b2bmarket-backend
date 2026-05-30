@@ -7,64 +7,63 @@ from apps.core.exceptions import (
 from apps.core.services import BaseService
 from apps.product.api.v1.repositories.favourite import FavouriteRepository
 from apps.product.api.v1.serializers.favourite import (
+    FavouriteCreateSerializer,
     FavouriteListSerializer,
 )
 
 
 class FavouriteService(BaseService):
-
     def __init__(self, request):
         super().__init__(request)
         self.db = FavouriteRepository()
 
     def post(self, *args, **kwargs):
-        product_id = self.request.data.get("product_id")
+        serializer = FavouriteCreateSerializer(
+            data=self.request.data,
+            context={"request": self.request},
+        )
+        serializer.is_valid(raise_exception=True)
+
+        product_id = serializer.validated_data.get("product_id")
+        session_key = self.request.COOKIES.get("sessionid")
+        is_favourite = serializer.validated_data.get("is_favourite")
+
+        user = self.request.user if self.request.user.is_authenticated else None
         product_model = self.db.get_product(product_id)
 
         if not product_model:
             raise ObjectNotFoundException("Object not found")
 
-        if self.request.user.is_authenticated:
+        if is_favourite:
             if self.db.favourite_exists(
-                product_id=product_id,
-                user=self.request.user,
+                product_id=product_id, user=user, session_key=session_key
             ):
                 raise ObjectAlreadyExistsException("Object already exists")
-
             favourite = self.db.create_favourite(
-                user=self.request.user,
                 product=product_model,
+                user=user,
+                session_key=self.request.COOKIES.get("sessionid"),
             )
-            response = self.get_response_object(
-            favourite,
-            FavouriteListSerializer,
-            context={"request": self.request},
-            status_code=status.HTTP_201_CREATED,
-        )
-        else:
-            session_key = self.request.COOKIES.get("sessionid")
 
-            if self.db.favourite_exists(
-                product_id=product_id,
-                session_key=session_key,
-            ):
-                raise ObjectAlreadyExistsException("Object already exists")
-
-            favourite = self.db.create_favourite(
-                session_key=session_key,
-                product=product_model,
-            )
-            response = self.get_response_object(
+            response = self.get_response(
                 favourite,
                 FavouriteListSerializer,
                 context={"request": self.request},
                 status_code=status.HTTP_201_CREATED,
             )
-
+        else:
+            self.db.delete_favourite(
+                product_id=product_id, user=user, session_key=session_key
+            )
+            response = self.get_response_object(
+                context={"request": self.request.data},
+                status_code=status.HTTP_200_OK,
+            )
+        if not user and session_key:
             response.set_cookie(
                 "sessionid",
                 session_key,
-                max_age=60*60*24*10,
+                max_age=60 * 60 * 24 * 10,
                 httponly=True,
                 samesite="Lax",
             )
@@ -83,34 +82,5 @@ class FavouriteService(BaseService):
             FavouriteListSerializer,
             context={"request": self.request},
             many=True,
-            status_code=status.HTTP_200_OK,
-        )
-
-
-class FavouriteDeleteService(BaseService):
-    def __init__(self, request, product_id):
-        super().__init__(request)
-        self.product_id = product_id
-        self.db = FavouriteRepository()
-
-    def delete(self, *args, **kwargs):
-        if self.request.user.is_authenticated:
-            favourite = self.db.get_favourite_by_product(
-                product_id=self.product_id,
-                user=self.request.user,
-            )
-        else:
-            favourite = self.db.get_favourite_by_product(
-                product_id=self.product_id,
-                session_key=self.request.COOKIES.get("sessionid"),
-            )
-
-        if not favourite:
-            raise ObjectNotFoundException("Object not found")
-
-        favourite.delete()
-
-        return self.get_response_object(
-            context={"request": self.request},
             status_code=status.HTTP_200_OK,
         )
