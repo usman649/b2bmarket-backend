@@ -1,21 +1,19 @@
-from drf_yasg.utils import swagger_auto_schema
-from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
-
-from apps.order.api.v1.serializers.order import OrderListSerializer
+from rest_framework.permissions import AllowAny
+from drf_yasg.utils import swagger_auto_schema
+from apps.product.api.v1.services.cart import (
+    CartService,
+    CartUpdateDeleteService
+)
 from apps.product.api.v1.serializers.cart import (
     CartCreateSerializer,
     CartListSerializer,
-    CartUpdateSerializer,
-)
-from apps.product.api.v1.services.cart import (
-    CartService,
+    CartUpdateSerializer
 )
 
 
 class CartAPIView(APIView):
     permission_classes = [AllowAny]
-
     @swagger_auto_schema(
         request_body=CartCreateSerializer,
         responses={200: CartListSerializer},
@@ -28,38 +26,24 @@ class CartAPIView(APIView):
         responses={200: CartListSerializer},
         tags=["Cart"],
     )
+
     def get(self, request, *args, **kwargs):
         return CartService(request=request).get()
 
 
 class CartUpdateDeleteAPIView(APIView):
     permission_classes = [AllowAny]
-
     @swagger_auto_schema(
         request_body=CartUpdateSerializer,
         responses={200: CartListSerializer},
         tags=["Cart"],
     )
     def patch(self, request, *args, **kwargs):
-        return CartService(request=request, product_id=kwargs.get("pk")).patch()
+        return CartUpdateDeleteService(request=request, product_id=kwargs.get("pk")).patch()
 
     @swagger_auto_schema(
         responses={200: CartListSerializer},
         tags=["Cart"],
     )
     def delete(self, request, *args, **kwargs):
-        return CartService(request=request, product_id=kwargs.get("pk")).delete()
-
-
-class CartCheckoutAPIView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    @swagger_auto_schema(
-        responses={201: OrderListSerializer(many=True)},
-        tags=["Cart"],
-        operation_description=(
-            "Checkout: create orders grouped by company from cart items"
-        ),
-    )
-    def post(self, request, *args, **kwargs):
-        return CartService(request=request).checkout()
+        return CartUpdateDeleteService(request=request, product_id=kwargs.get("pk")).delete()

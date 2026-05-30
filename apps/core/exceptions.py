@@ -153,80 +153,10 @@ class UserAlreadyExistsException(BaseAPIException):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-
-class InvalidAuthCredentialsException(BaseAPIException):
-    status_code = status.HTTP_400_BAD_REQUEST
-    default_message = _("Invalid authentication credentials")
-    default_message_key = "invalid_credentials"
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-
-class MissingFieldException(BaseAPIException):
-    status_code = status.HTTP_400_BAD_REQUEST
-    default_message = _("This field is missing")
-    default_message_key = "this_field_is_missing"
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-
 class ObjectIsNotAvailableException(BaseAPIException):
     status_code = status.HTTP_400_BAD_REQUEST
     default_message = _("The object is not available")
     default_message_key = "object_is_not_available"
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-
-class MissingParamsException(BaseAPIException):
-    status_code = status.HTTP_400_BAD_REQUEST
-    default_message = _("Missing params")
-    default_message_key = "missing_params"
-
-
-class OldPasswordRequiredException(BaseAPIException):
-    status_code = status.HTTP_400_BAD_REQUEST
-    default_message = _("Old password required")
-    default_message_key = "old_password_required"
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-
-class PasswordIncorrectException(BaseAPIException):
-    status_code = status.HTTP_400_BAD_REQUEST
-    default_message = _("Incorrect old password")
-    default_message_key = "incorrect_old_password"
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-
-class NewPasswordRequiredException(BaseAPIException):
-    status_code = status.HTTP_400_BAD_REQUEST
-    default_message = _("New password required")
-    default_message_key = "new_password_required"
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-
-class PasswordsDontMatchException(BaseAPIException):
-    status_code = status.HTTP_400_BAD_REQUEST
-    default_message = _("Passwords do not match")
-    default_message_key = "passwords_do_not_match"
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-
-class PermissionDeniedException(BaseAPIException):
-    status_code = status.HTTP_403_FORBIDDEN
-    default_message = _("Permission denied")
-    default_message_key = "permission_denied"
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

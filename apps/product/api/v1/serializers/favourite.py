@@ -1,13 +1,13 @@
 from rest_framework import serializers
 
-from apps.product.api.v1.serializers.products import ProductListSerializer
-
 
 class FavouriteListSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    product = ProductListSerializer(read_only=True)
-
+    id = serializers.IntegerField(source='product.id')
+    name = serializers.CharField(source='product.name')
+    description = serializers.CharField(source='product.description')
+    slug = serializers.CharField(source='product.slug')
+    owner = serializers.CharField(source='product.owner')
+    category = serializers.CharField(source='product.category')
 
 class FavouriteCreateSerializer(serializers.Serializer):
-    product_id = serializers.IntegerField()
-    is_favourite = serializers.BooleanField()
+    product = serializers.IntegerField()

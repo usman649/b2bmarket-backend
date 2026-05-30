@@ -10,16 +10,11 @@ from apps.product.models import (
     CharacteristicConstructor,
     Favourite,
     Product,
-    ProductAttributeValue,
-    ProductAttributeValueConstructor,
-    ProductConstructor,
-    Unit,
-    Variant,
-    VariantAttributeStock,
-    VariantAttributeStockConstructor,
-    VariantConstructor,
-    VariantMedia,
-    VariantMediaConstructor,
+    ProductVariant,
+    ProductVariantMedia,
+    UnitOfMeasure,
+    Favourite,
+    Cart
 )
 
 
@@ -142,30 +137,16 @@ class VariantConstructorAdmin(admin.ModelAdmin):
         "is_active",
     )
     list_filter = ("is_active",)
-    search_fields = ("product_constructor__name", "sku_variant")
-    inlines = [VariantMediaConstructorInline]
+    search_fields = ("key", "value", "attribute__name")
 
+@admin.register(Favourite)
+class FavouriteAdmin(admin.ModelAdmin):
+    list_display = ("id", "user", "product", "session_key")
+    list_filter = ("user", "product", "session_key")
+    search_fields = ("user", "product", "session_key")
 
-@admin.register(CharacteristicConstructor)
-class CharacteristicConstructorAdmin(admin.ModelAdmin):
-    list_display = ("id", "name", "value", "variant_constructor")
-    search_fields = ("id", "name", "value")
-
-
-@admin.register(ProductAttributeValueConstructor)
-class ProductAttributeValueConstructorAdmin(admin.ModelAdmin):
-    list_display = ("id", "variant_constructor", "attribute", "attribute_value")
-
-
-@admin.register(VariantAttributeStock)
-class VariantAttributeStockAdmin(admin.ModelAdmin):
-    list_display = ("id", "variant", "quantity")
-    list_filter = ("variant",)
-    search_fields = ("variant__product__name",)
-
-
-@admin.register(VariantAttributeStockConstructor)
-class VariantAttributeStockConstructorAdmin(admin.ModelAdmin):
-    list_display = ("id", "variant_constructor", "quantity")
-    list_filter = ("variant_constructor",)
-    search_fields = ("variant_constructor__product_constructor__name",)
+@admin.register(Cart)
+class CartAdmin(admin.ModelAdmin):
+    list_display = ("id", "user", "product", "session_key",'quantity')
+    list_filter = ("user", "product", "session_key")
+    search_fields = ("user", "product", "session_key")
