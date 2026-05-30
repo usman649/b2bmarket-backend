@@ -1,0 +1,56 @@
+from django.contrib.auth.hashers import make_password
+from rest_framework import serializers
+
+from apps.authentication.models import User
+from apps.core.exceptions import ValidationError
+
+
+class UserMeSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    full_name = serializers.CharField()
+    email = serializers.CharField()
+
+
+class UserLoginSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField()
+
+    def validate(self, attrs):
+        user = User.objects.authenticate(
+            email=attrs.get("email"), password=attrs.get("password")
+        )
+        if not user:
+            raise ValidationError(
+                message="Invalid email or password",
+                message_key="invalid_email_or_password",
+            )
+        attrs["user"] = user
+        return attrs
+
+
+class UserRegisterSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("id", "full_name", "email", "password")
+        extra_kwargs = {
+            "password": {"write_only": True},
+            "email": {"validators": []},
+        }
+
+    def create(self, validated_data):
+        validated_data["password"] = make_password(validated_data["password"])
+        return super().create(validated_data)
+
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = (
+            "id",
+            "full_name",
+            "email",
+        )
+
+
+class UserRefreshTokenSerializer(serializers.Serializer):
+    refresh_token = serializers.CharField()
