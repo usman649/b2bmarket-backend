@@ -13,4 +13,37 @@ urlpatterns = [
         views.UserRefreshTokenView.as_view(),
         name="users-token-refresh",
     ),
+    path("users/update/", views.UserUpdateView.as_view(), name="users-update"),
+    path(
+        "users/update/password/",
+        views.UserUpdatePasswordView.as_view(),
+        name="users-update-password",
+    ),
+    path("users/email/", views.UserUpdateEmailView.as_view(), name="users-email"),
+    path(
+        "users/otp/verify/email/",
+        views.OTPVerifyEmailView.as_view(),
+        name="users-verify-email",
+    ),
+    path("users/", views.UsersListView.as_view(), name="users-list"),
+    path(
+        "users/<int:pk>/",
+        views.UsersDetailUpdateDeleteView.as_view(),
+        name="users-detail",
+    ),
+    path(
+        "users/forget-password/",
+        views.ForgetPasswordRequestView.as_view(),
+        name="users-forget-password",
+    ),
+    path(
+        "users/forget-password/resend/",
+        views.ForgetPasswordResendView.as_view(),
+        name="users-forget-password-resend",
+    ),
+    path(
+        "users/forget-password/verify/",
+        views.ForgetPasswordVerifyView.as_view(),
+        name="users-forget-password-verify",
+    ),
 ]

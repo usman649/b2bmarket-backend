@@ -1,11 +1,14 @@
+from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
+from apps.core.permissions import IsAdminOrSuperAdmin
 from apps.product.api.v1.serializers.categories import (
+    CategoryBreadcrumbHelperSerializer,
     CategoryCreateSerializer,
     CategoryListSerializer,
-    CategoryUpdateSerializer, CategoryBreadcrumbHelperSerializer,
+    CategoryUpdateSerializer,
 )
 from apps.product.api.v1.services.categories import CategoryService
 
@@ -19,7 +22,9 @@ class CategoryPublicDetailView(APIView):
         operation_description="Public category detail",
     )
     def get(self, request, *args, **kwargs):
-        return CategoryService(request=request).get_public_child_categories(*args, **kwargs)
+        return CategoryService(request=request).get_public_child_categories(
+            *args, **kwargs
+        )
 
 
 class CategoriesPublicListView(APIView):
@@ -29,13 +34,25 @@ class CategoriesPublicListView(APIView):
         responses={200: CategoryListSerializer},
         tags=["Category"],
         operation_description="All public categories list",
+        manual_parameters=[
+            openapi.Parameter(
+                name="is_popular",
+                in_=openapi.IN_QUERY,
+                description="Filter products by is_popular",
+                type=openapi.TYPE_BOOLEAN,
+            )
+        ],
     )
     def get(self, request, *args, **kwargs):
         return CategoryService(request=request).get_public_categories(*args, **kwargs)
 
 
 class CategoryListCreateView(APIView):
-    permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsAuthenticated(), IsAdminOrSuperAdmin()]
+        return [IsAuthenticated()]
 
     @swagger_auto_schema(
         responses={200: CategoryListSerializer},
@@ -56,7 +73,11 @@ class CategoryListCreateView(APIView):
 
 
 class CategoryChildListUpdateDeleteView(APIView):
-    permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method in ("PATCH", "DELETE"):
+            return [IsAuthenticated(), IsAdminOrSuperAdmin()]
+        return [IsAuthenticated()]
 
     @swagger_auto_schema(
         responses={200: CategoryListSerializer},
@@ -96,14 +117,15 @@ class CategoryBreadcrumbView(APIView):
             *args, **kwargs
         )
 
+
 class CategoryPublicBreadcrumbView(APIView):
     permission_classes = [AllowAny]
+
     @swagger_auto_schema(
         responses={200: CategoryBreadcrumbHelperSerializer},
         tags=["Category"],
         operation_description="API to get active category breadcrumb",
     )
-
     def get(self, request, *args, **kwargs):
         return CategoryService(request=request).get_public_category_breadcrumbs(
             *args, **kwargs

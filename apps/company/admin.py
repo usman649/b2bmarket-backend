@@ -5,7 +5,7 @@ from .models import (
     CompanyCertificate,
     CompanyGallery,
     CompanyMember,
-    CompanyMemberPermission,
+    Feature,
     Industry,
     Region,
 )
@@ -38,11 +38,6 @@ class CompanyMemberInline(admin.TabularInline):
     extra = 0
 
 
-class CompanyMemberPermissionInline(admin.TabularInline):
-    model = CompanyMemberPermission
-    extra = 1
-
-
 @admin.register(Company)
 class CompanyAdmin(admin.ModelAdmin):
     list_display = ("id", "name", "status", "region")
@@ -70,13 +65,12 @@ class CompanyGalleryAdmin(admin.ModelAdmin):
 
 @admin.register(CompanyMember)
 class CompanyMemberAdmin(admin.ModelAdmin):
-    list_display = ("id", "user", "company")
+    list_display = ("id", "user", "company", "is_owner")
     search_fields = ("user__email", "company__name")
-    inlines = (CompanyMemberPermissionInline,)
 
 
-@admin.register(CompanyMemberPermission)
-class CompanyMemberPermissionAdmin(admin.ModelAdmin):
-    list_display = ("id", "member", "permission")
-    search_fields = ("member__user__email", "member__company__name", "permission")
-    list_filter = ("permission",)
+@admin.register(Feature)
+class FeatureAdmin(admin.ModelAdmin):
+    list_display = ("id", "name", "company")
+    search_fields = ("name",)
+    list_filter = ("name",)

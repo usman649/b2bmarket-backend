@@ -5,17 +5,21 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "channels>=4.3.2",
+    "channels-redis>=4.3.0",
+    "daphne>=4.1.2",
     "django>=6.0.3",
+    "django-ckeditor>=6.7.3",
     "django-cors-headers>=4.9.0",
     "django-filter>=25.2",
     "django-modeltranslation>=0.20.2",
     "djangorestframework>=3.17.1",
     "djangorestframework-simplejwt>=5.5.1",
     "drf-yasg>=1.21.15",
-    "gunicorn>=25.3.0",
     "psycopg2-binary>=2.9.11",
     "python-dotenv>=1.2.2",
     "redis>=7.4.0",
+    "websockets>=16.0",
 ]
 
 [dependency-groups]

@@ -15,7 +15,7 @@ def merge_session_to_db(user, request):
         Favourite.objects.filter(user=user).values_list("product_id", flat=True)
     )
     session_favourite.filter(product_id__in=existing_id).delete()
-    session_favourite.update(user=user, session_key=None)
+    session_favourite.update(user=user, session_key="")
 
 
 @transaction.atomic

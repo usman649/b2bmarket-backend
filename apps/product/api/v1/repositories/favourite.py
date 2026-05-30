@@ -18,14 +18,9 @@ class FavouriteRepository:
         return Favourite.objects.filter(**filters).exists()
 
     def create_favourite(self, product, user=None, session_key=None):
-        data = {"product": product}
-
-        if user:
-            data["user"] = user
-        elif session_key:
-            data["session_key"] = session_key
-
-        return Favourite.objects.create(**data)
+        return Favourite.objects.create(
+            product=product, user=user, session_key=session_key
+        )
 
     def get_favourite_list(self, user=None, session_key=None):
         filters = {}

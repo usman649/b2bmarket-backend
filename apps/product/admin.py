@@ -2,18 +2,24 @@ from django.contrib import admin
 
 from apps.product.models import (
     Attribute,
-    AttributeUnit,
     AttributeValue,
     Cart,
     CartItem,
     Category,
     Characteristic,
+    CharacteristicConstructor,
     Favourite,
     Product,
     ProductAttributeValue,
+    ProductAttributeValueConstructor,
+    ProductConstructor,
     Unit,
     Variant,
+    VariantAttributeStock,
+    VariantAttributeStockConstructor,
+    VariantConstructor,
     VariantMedia,
+    VariantMediaConstructor,
 )
 
 
@@ -26,13 +32,6 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Unit)
 class UnitAdmin(admin.ModelAdmin):
-    list_display = ("id", "unit")
-    search_fields = ("unit",)
-    list_filter = ("unit",)
-
-
-@admin.register(AttributeUnit)
-class AttributeUnitAdmin(admin.ModelAdmin):
     list_display = ("id", "unit")
     search_fields = ("unit",)
     list_filter = ("unit",)
@@ -106,6 +105,67 @@ class CartAdmin(admin.ModelAdmin):
 
 @admin.register(CartItem)
 class CartItemAdmin(admin.ModelAdmin):
-    list_display = ("id", "cart", "product", "quantity")
-    list_filter = ("cart", "product")
+    list_display = ("id", "cart", "product", "attribute_stock", "quantity", "company")
+    list_filter = ("cart", "product", "company")
     search_fields = ("cart", "product")
+    autocomplete_fields = ["product", "attribute_stock", "company", "cart"]
+
+
+@admin.register(ProductConstructor)
+class ProductConstructorAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "name",
+        "owner",
+        "category",
+        "price_type",
+        "status",
+        "is_active",
+    )
+    list_filter = ("status", "is_active", "price_type", "product_type")
+    search_fields = ("name", "sku")
+
+
+class VariantMediaConstructorInline(admin.TabularInline):
+    model = VariantMediaConstructor
+    extra = 1
+
+
+@admin.register(VariantConstructor)
+class VariantConstructorAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "product_constructor",
+        "sku_variant",
+        "price_override",
+        "stock_quantity",
+        "is_active",
+    )
+    list_filter = ("is_active",)
+    search_fields = ("product_constructor__name", "sku_variant")
+    inlines = [VariantMediaConstructorInline]
+
+
+@admin.register(CharacteristicConstructor)
+class CharacteristicConstructorAdmin(admin.ModelAdmin):
+    list_display = ("id", "name", "value", "variant_constructor")
+    search_fields = ("id", "name", "value")
+
+
+@admin.register(ProductAttributeValueConstructor)
+class ProductAttributeValueConstructorAdmin(admin.ModelAdmin):
+    list_display = ("id", "variant_constructor", "attribute", "attribute_value")
+
+
+@admin.register(VariantAttributeStock)
+class VariantAttributeStockAdmin(admin.ModelAdmin):
+    list_display = ("id", "variant", "quantity")
+    list_filter = ("variant",)
+    search_fields = ("variant__product__name",)
+
+
+@admin.register(VariantAttributeStockConstructor)
+class VariantAttributeStockConstructorAdmin(admin.ModelAdmin):
+    list_display = ("id", "variant_constructor", "quantity")
+    list_filter = ("variant_constructor",)
+    search_fields = ("variant_constructor__product_constructor__name",)

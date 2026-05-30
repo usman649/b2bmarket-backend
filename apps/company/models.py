@@ -34,6 +34,10 @@ class Company(CreatedUpdatedAbstractModel):
         default=CompanyStatus.DRAFT,
     )
 
+    description_moderator = models.TextField(
+        blank=True, default=""
+    )  # moderator nima uchun statusni tanlaganini yozishi uchun description
+
     phone = models.CharField(max_length=30, blank=True)
     email = models.EmailField(blank=True)
 
@@ -125,6 +129,7 @@ class CompanyMember(CreatedUpdatedAbstractModel):
         on_delete=models.CASCADE,
         related_name="members",
     )
+    is_owner = models.BooleanField(default=False)
 
     class Meta:
         constraints = [
@@ -138,33 +143,23 @@ class CompanyMember(CreatedUpdatedAbstractModel):
         return f"{self.user.email} -> {self.company.name}"
 
     def has_permission(self, permission: str) -> bool:
-        return self.permissions.filter(permission=permission).exists()
+        if permission == "manage_members":
+            return self.is_owner
+        return True
 
 
-class CompanyMemberPermission(CreatedUpdatedAbstractModel):
-    class PermissionType(models.TextChoices):
-        MANAGE_SALES = "manage_sales", _("Manage sales")
-        MANAGE_MEMBERS = "manage_members", _("Manage members")
-        MANAGE_PRODUCTS = "manage_products", _("Manage products")
-        MANAGE_COMPANY_INFO = "manage_company_info", _("Manage company info")
-
-    member = models.ForeignKey(
-        CompanyMember,
+class Feature(CreatedUpdatedAbstractModel):
+    company = models.ForeignKey(
+        Company,
         on_delete=models.CASCADE,
-        related_name="permissions",
+        related_name="features",
     )
-    permission = models.CharField(
-        max_length=50,
-        choices=PermissionType.choices,
-    )
+    name = models.CharField(max_length=255)
 
     class Meta:
-        constraints = [
-            models.UniqueConstraint(
-                fields=["member", "permission"],
-                name="unique_company_member_permission",
-            )
+        indexes = [
+            models.Index(fields=["company"]),
         ]
 
-    def __str__(self) -> str:
-        return f"{self.member} -> {self.permission}"
+    def __str__(self):
+        return self.name

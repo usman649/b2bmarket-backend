@@ -1,10 +1,30 @@
 from django.urls import path
 
+from apps.company.api.v1.views.certificates import (
+    CompanyCertificateCreateView,
+    CompanyCertificateDetailUpdateDeleteView,
+    CompanyCertificateListView,
+)
 from apps.company.api.v1.views.companies import (
     CompanyCreateListView,
     CompanyDetailUpdateDeleteView,
     CompanyProductView,
     CompanyStatisticsView,
+    DraftCompaniesView,
+    DraftCompanyDetailView,
+    PublicCompanyDetailView,
+    PublicCompanyListView,
+    RegionListView,
+    SellerCompanyView,
+)
+from apps.company.api.v1.views.galleries import (
+    CompanyGalleryCreateView,
+    CompanyGalleryDetailUpdateDeleteView,
+    CompanyGalleryListView,
+)
+from apps.company.api.v1.views.members import (
+    CompanyMemberCreateListView,
+    CompanyMemberDetailDeleteView,
 )
 
 urlpatterns = [
@@ -24,8 +44,78 @@ urlpatterns = [
         name="company-detail",
     ),
     path(
-        "product/<int:id>/",
+        "<int:id>/product/",
         CompanyProductView.as_view(),
         name="company-product",
+    ),
+    path(
+        "seller/",
+        SellerCompanyView.as_view(),
+        name="seller-company",
+    ),
+    path(
+        "certificate/",
+        CompanyCertificateCreateView.as_view(),
+        name="company-certificate",
+    ),
+    path(
+        "certificate/<int:id>/",
+        CompanyCertificateDetailUpdateDeleteView.as_view(),
+        name="company-certificate-detail",
+    ),
+    path(
+        "certificates/<int:id>/",
+        CompanyCertificateListView.as_view(),
+        name="company-certificate-list",
+    ),
+    path(
+        "gallery/",
+        CompanyGalleryCreateView.as_view(),
+        name="company-gallery",
+    ),
+    path(
+        "gallery/<int:id>/",
+        CompanyGalleryDetailUpdateDeleteView.as_view(),
+        name="company-gallery-detail",
+    ),
+    path(
+        "galleries/<int:id>/",
+        CompanyGalleryListView.as_view(),
+        name="company-gallery-list",
+    ),
+    path(
+        "region/",
+        RegionListView.as_view(),
+        name="region-list",
+    ),
+    path(
+        "draft/",
+        DraftCompaniesView.as_view(),
+        name="draft-companies",
+    ),
+    path(
+        "draft/<int:id>/",
+        DraftCompanyDetailView.as_view(),
+        name="draft-company-patch",
+    ),
+    path(
+        "public/<int:id>/",
+        PublicCompanyDetailView.as_view(),
+        name="public-company-detail",
+    ),
+    path(
+        "public/",
+        PublicCompanyListView.as_view(),
+        name="public-company-list",
+    ),
+    path(
+        "members/",
+        CompanyMemberCreateListView.as_view(),
+        name="company-members",
+    ),
+    path(
+        "members/<int:id>/",
+        CompanyMemberDetailDeleteView.as_view(),
+        name="company-members-detail",
     ),
 ]

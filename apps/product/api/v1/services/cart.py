@@ -3,25 +3,33 @@ import uuid
 from rest_framework import status
 
 from apps.core.exceptions import (
-    ObjectAlreadyExistsException,
     ObjectIsNotAvailableException,
     ObjectNotFoundException,
 )
 from apps.core.services import BaseService
+from apps.order.api.v1.repositories.order import OrderRepository
 from apps.product.api.v1.repositories.cart import CartRepository
 from apps.product.api.v1.serializers.cart import (
     CartCreateSerializer,
+    CartGroupSerializer,
     CartItemSerializer,
     CartListSerializer,
     CartUpdateSerializer,
 )
+from apps.product.models import CartItem
 
 
 class CartService(BaseService):
     def __init__(self, request, product_id=None):
         super().__init__(request)
         self.db = CartRepository()
+        self.order_db = OrderRepository()
         self.product_id = product_id
+
+    def _get_available_quantity(self, product_variant, attribute_stock=None):
+        if attribute_stock:
+            return attribute_stock.quantity
+        return product_variant.stock_quantity
 
     def post(self, *args, **kwargs):
         serializer = CartCreateSerializer(
@@ -30,12 +38,27 @@ class CartService(BaseService):
         )
         serializer.is_valid(raise_exception=True)
 
-        product = serializer.validated_data.get("product")
+        product_variant = serializer.validated_data.get("product")
         quantity = serializer.validated_data.get("quantity")
+        attribute_stock = serializer.validated_data.get("attribute_stock")
+        deadline = serializer.validated_data.get("deadline")
 
-        product_variant = self.db.get_product_variant(product)
-        if not product_variant or quantity > product_variant.stock_quantity:
-            raise ObjectIsNotAvailableException("Object is not available")
+        raw_attributes = serializer.validated_data.get("attributes", [])
+        attributes = [
+            {
+                "attribute": a["attribute"].id,
+                "value_option": a["value_option"].id if a.get("value_option") else None,
+                "value": a.get("value", ""),
+            }
+            for a in raw_attributes
+        ]
+
+        if attribute_stock and attribute_stock.variant != product_variant:
+            raise ObjectIsNotAvailableException(
+                "Attribute stock does not belong to this variant"
+            )
+
+        available = self._get_available_quantity(product_variant, attribute_stock)
 
         if self.request.user.is_authenticated:
             cart = self.db.get_cart(user=self.request.user.id)
@@ -50,20 +73,58 @@ class CartService(BaseService):
             if not cart:
                 cart = self.db.create_cart(session_key=session_key)
 
-        if self.db.cart_product_exists(product=product, cart=cart):
-            raise ObjectAlreadyExistsException("Object already exists")
+        cart_filter = {"cart": cart, "product": product_variant}
+        if attribute_stock:
+            cart_filter["attribute_stock"] = attribute_stock
 
-        cart_item = self.db.create_cart_item(
-            cart=cart,
-            product=product,
-            quantity=quantity,
+        # Find existing item with matching attributes to avoid overwriting
+        # different variant selections (e.g. size L vs size M) on the same product
+        existing_item = None
+        normalized_new = sorted(
+            attributes,
+            key=lambda a: (a.get("attribute", 0), a.get("value_option") or 0, a.get("value", "")),
         )
+        for item in CartItem.objects.filter(**cart_filter):
+            normalized_existing = sorted(
+                item.attributes or [],
+                key=lambda a: (a.get("attribute", 0), a.get("value_option") or 0, a.get("value", "")),
+            )
+            if normalized_new == normalized_existing:
+                existing_item = item
+                break
+
+        if existing_item:
+            if quantity <= 0:
+                existing_item.delete()
+                cart_item = None
+            else:
+                if not product_variant or quantity > available:
+                    raise ObjectIsNotAvailableException("Object is not available")
+                existing_item.quantity = quantity
+                existing_item.attributes = attributes
+                existing_item.deadline = deadline
+                existing_item.save(update_fields=["quantity", "attributes", "deadline"])
+                cart_item = existing_item
+        else:
+            if quantity <= 0:
+                raise ObjectNotFoundException("Object not found in cart")
+            if not product_variant or quantity > available:
+                raise ObjectIsNotAvailableException("Object is not available")
+            cart_item = self.db.create_cart_item(
+                cart=cart,
+                product=product_variant,
+                quantity=quantity,
+                company=product_variant.product.owner,
+                attribute_stock=attribute_stock,
+                attributes=attributes,
+                deadline=deadline,
+            )
 
         response = self.get_response_object(
-            cart_item,
-            CartItemSerializer,
+            cart_item or cart,
+            CartItemSerializer if cart_item else CartListSerializer,
             context={"request": self.request},
-            status_code=status.HTTP_201_CREATED,
+            status_code=status.HTTP_200_OK,
         )
 
         if not self.request.user.is_authenticated:
@@ -79,14 +140,18 @@ class CartService(BaseService):
 
     def get(self, *args, **kwargs):
         if self.request.user.is_authenticated:
-            cart = self.db.get_cart_list(user=self.request.user)
+            grouped = self.db.get_cart_items_grouped_by_company(user=self.request.user)
         else:
             session_key = self.request.COOKIES.get("sessionid")
-            cart = self.db.get_cart_list(session_key=session_key)
+            grouped = self.db.get_cart_items_grouped_by_company(session_key=session_key)
+
+        groups_list = [
+            {"company": company, "items": items} for company, items in grouped.items()
+        ]
 
         return self.get_response(
-            cart,
-            CartListSerializer,
+            groups_list,
+            CartGroupSerializer,
             context={"request": self.request},
             many=True,
             status_code=status.HTTP_200_OK,
@@ -137,7 +202,11 @@ class CartService(BaseService):
         if not product_variant:
             raise ObjectIsNotAvailableException("Object is not available")
 
-        if int(quantity) > product_variant.stock_quantity:
+        available = self._get_available_quantity(
+            product_variant, cart_item.attribute_stock
+        )
+
+        if int(quantity) > available:
             raise ObjectIsNotAvailableException("Object is not available")
 
         cart_item = self.db.update_cart_quantity(cart_item, quantity)
@@ -148,3 +217,52 @@ class CartService(BaseService):
             context={"request": self.request},
             status_code=status.HTTP_200_OK,
         )
+
+    def checkout(self, *args, **kwargs):
+        grouped = self.db.get_cart_items_grouped_by_company(user=self.request.user)
+
+        if not grouped:
+            raise ObjectNotFoundException("Cart is empty")
+
+        order_ids = []
+        for company, items in grouped.items():
+            items_data = []
+            for item in items:
+                if item.product:
+                    item_data = {
+                        "product_variant": item.product,
+                        "quantity": item.quantity,
+                    }
+                    if item.attribute_stock:
+                        item_data["attribute_stock"] = item.attribute_stock
+                    if item.attributes:
+                        item_data["attributes"] = item.attributes
+                    items_data.append(item_data)
+
+            if items_data:
+                order_type = self._detect_order_type(items_data)
+                order = self.order_db.create_order_from_cart_group(
+                    buyer=self.request.user,
+                    company=company,
+                    items_data=items_data,
+                    order_type=order_type,
+                )
+                self._create_order_conversation(order)
+                order_ids.append(order.id)
+
+        self.db.clear_cart(user=self.request.user)
+
+        from apps.order.api.v1.repositories.order import OrderRepository
+
+        orders = OrderRepository().get_all_by_ids(order_ids)
+
+        from apps.order.api.v1.serializers.order import OrderListSerializer
+
+        return self.get_response(
+            orders,
+            OrderListSerializer,
+            context={"request": self.request},
+            many=True,
+            status_code=status.HTTP_201_CREATED,
+        )
+
